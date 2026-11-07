@@ -35,3 +35,4 @@ Se decide **sustituir Spring Boot / Spring Modulith por NestJS con adaptador Fas
   * Compatibilidad nativa con esquemas Zod en runtime y OpenAPI 3.0.
 * **Mitigación de riesgos:**
   * Los límites entre módulos se protegen mediante Clean Architecture y reglas de ESLint (`dependency-cruiser`).
+

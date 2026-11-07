@@ -8,6 +8,13 @@
 
 **Input**: User description: "001-autenticacion-y-rbac — autenticación segura, control de acceso por rol y por recurso, representación autorizada de pacientes y auditoría de accesos a información clínica."
 
+## Clarifications
+
+### Session 2026-11-07
+
+- Q: ¿Cómo deben administrarse los permisos de los roles en esta versión? → A: Matriz fija por rol; el administrador solo asigna o retira roles a los usuarios.
+- Q: ¿Qué alcance debe tener un auditor autorizado sobre los registros de auditoría? → A: Alcance asignado por módulo o paciente; no existe auditor global en esta versión.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Inicio y cierre de sesión seguro (Priority: P1)
@@ -120,7 +127,7 @@ verificar que cada evento tiene los campos obligatorios y que no puede alterarse
 1. **Given** una acción sensible, **When** se ejecuta, **Then** se crea un registro de auditoría
    con usuario, timestamp UTC, IP de origen, acción, recurso y resultado.
 2. **Given** un auditor autorizado, **When** consulta por rango de fechas, usuario, acción o
-   recurso, **Then** obtiene la traza filtrada.
+   recurso, **Then** obtiene la traza filtrada dentro de su alcance asignado.
 3. **Given** un usuario sin permiso de auditoría, **When** intenta modificar o eliminar registros,
    **Then** la operación es denegada y auditada.
 4. **Given** un intento de acceso no autorizado, **When** ocurre, **Then** queda registrado con el
@@ -219,7 +226,8 @@ duplicar documento o correo; intentar quitar el último administrador.
   propios datos; un representante solo a los pacientes con representación activa; el personal solo
   al alcance asignado.
 - **FR-012**: El sistema MUST impedir el escalamiento de privilegios; solo un administrador
-  autorizado puede asignar roles o permisos.
+  autorizado puede asignar o retirar roles a los usuarios. La matriz Rol–Permiso es fija y no
+  editable en esta versión.
 - **FR-013**: El sistema MUST reevaluar los permisos en cada solicitud y MUST aplicar los cambios
   de rol o permiso en la siguiente solicitud del usuario.
 - **FR-014**: El sistema MUST responder con mensajes genéricos ante recursos no autorizados o
@@ -254,7 +262,8 @@ duplicar documento o correo; intentar quitar el último administrador.
 - **FR-024**: Los registros de auditoría MUST ser de solo adición; ningún usuario de la aplicación
   puede modificarlos o eliminarlos.
 - **FR-025**: El sistema MUST permitir que un auditor autorizado consulte y filtre los registros
-  por rango de fechas, usuario, acción y recurso, con paginación.
+  dentro de su alcance asignado (módulos o pacientes), por rango de fechas, usuario, acción y
+  recurso, con paginación.
 - **FR-026**: El sistema MUST auditar también los accesos a la propia auditoría y los intentos
   denegados.
 - **FR-027**: El sistema MUST registrar `usuario_id`, `timestamp` en UTC e `ip_origen` en toda
@@ -264,8 +273,9 @@ duplicar documento o correo; intentar quitar el último administrador.
 
 - **FR-028**: El sistema MUST permitir que un administrador cree, active, desactive y bloquee
   cuentas, rechazando documentos o correos duplicados.
-- **FR-029**: El sistema MUST permitir que un administrador asigne y retire roles y permisos, sin
-  poder eliminar el último administrador activo.
+- **FR-029**: El sistema MUST permitir que un administrador asigne y retire roles a los usuarios,
+  sin poder eliminar el último administrador activo. La matriz Rol–Permiso es fija y no editable
+  en esta versión.
 - **FR-030**: El sistema MUST permitir que un administrador revoque sesiones activas de un usuario.
 - **FR-031**: El sistema MUST aplicar minimización de datos: solo se solicitan y almacenan los
   datos personales necesarios para la autenticación, autorización y auditoría.
@@ -287,17 +297,20 @@ duplicar documento o correo; intentar quitar el último administrador.
   fijación de sesión.
 - **C-008**: Las solicitudes que cambian estado MUST estar protegidas contra CSRF.
 - **C-009**: Los secretos y credenciales de infraestructura MUST NOT residir en el código fuente.
-- **C-010**: El acceso a la auditoría MUST estar restringido al rol Auditor autorizado y MUST ser
-  auditado.
+- **C-010**: El acceso a la auditoría MUST estar restringido al rol Auditor autorizado, dentro de
+  su alcance asignado, y MUST ser auditado.
 
 ### Key Entities *(include if feature involves data)*
 
 - **Usuario**: Persona con cuenta en el sistema. Atributos: identificador, tipo y número de
   documento, nombres, correo, teléfono, estado (activo, inactivo, bloqueado), roles asignados y
   último acceso.
-- **Rol**: Conjunto de permisos asignados a un usuario. Atributos: código, nombre, descripción y
-  permisos.
-- **Permiso**: Autorización sobre un recurso y una acción. Atributos: recurso, acción y alcance.
+- **Rol**: Conjunto predefinido de permisos. Atributos: código, nombre, descripción y permisos
+  predefinidos (matriz fija no editable en esta versión).
+- **Permiso**: Autorización sobre un recurso y una acción. Atributos: recurso, acción y alcance
+  (global, por módulo o por paciente).
+- **AlcanceAuditoría**: Delimitación de los registros que un auditor puede consultar. Atributos:
+  auditor, tipo de alcance (módulo o paciente) y referencia del alcance.
 - **Sesión**: Período de acceso autenticado. Atributos: usuario, inicio, último uso, expiración,
   IP de origen, agente de usuario y estado.
 - **Representación**: Autorización de una persona para actuar en nombre de un paciente. Atributos:
@@ -327,7 +340,8 @@ duplicar documento o correo; intentar quitar el último administrador.
 - **SC-006**: El 100% de las sesiones expira según la política de FR-003.
 - **SC-007**: El 100% de los intentos con contraseña incorrecta es rechazado y, tras cinco fallos
   en 15 minutos, la cuenta queda bloqueada.
-- **SC-008**: Un auditor autorizado obtiene la traza completa de un paciente en menos de 2 minutos.
+- **SC-008**: Un auditor autorizado obtiene la traza completa de un paciente dentro de su alcance
+  en menos de 2 minutos.
 - **SC-009**: El 100% de las capacidades protegidas exige autenticación; solo el inicio de sesión,
   la recuperación de contraseña y el estado de salud del sistema son públicos.
 - **SC-010**: Las pantallas de inicio de sesión, recuperación y administración de cuentas cumplen
@@ -357,8 +371,11 @@ duplicar documento o correo; intentar quitar el último administrador.
 - La retención de auditoría se define según la normativa aplicable; para esta versión se asume un
   mínimo de 5 años.
 - El sistema es de un solo hospital; no se contempla multiinquilino.
-- El catálogo de roles es fijo para esta versión; el administrador puede asignar roles y permisos,
-  pero la creación de roles personalizados queda fuera del alcance.
+- El catálogo de roles y la matriz Rol–Permiso son fijos para esta versión; el administrador asigna
+  o retira roles a los usuarios, pero no crea roles ni modifica permisos. La creación de roles
+  personalizados y la edición de la matriz quedan fuera del alcance.
+- El auditor autorizado tiene un alcance asignado por módulo o paciente; no existe un rol de
+  auditor global en esta versión.
 - El entorno de producción exige HTTPS; el entorno local de desarrollo puede usar HTTP.
 - Los datos personales se limitan a los necesarios para autenticación, autorización y auditoría.
 
