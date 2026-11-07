@@ -10,3 +10,7 @@ dist-pruebas/
 .DS_Store
 Thumbs.db
 *.log
+
+# Entregables y temporales de presentación
+.ppt-build/
+

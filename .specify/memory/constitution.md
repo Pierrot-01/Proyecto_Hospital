@@ -51,7 +51,11 @@ La asignación de cupos médicos está protegida en tres capas:
 6. **🛑 Regla 6 (Binarios Pesados Fuera de la BD):** Rayos X y PDFs van a MinIO S3 con presigned URLs de 15 minutos.
 7. **🛑 Regla 7 (End-to-End Type Safety):** Prohibido `any`. Todo validado con Zod y OpenAPI 3.0.
 8. **🛑 Regla 8 (Cero Fugas de Memoria en Frontend):** Toda consulta asíncrona usa TanStack Query con `AbortSignal` y estados *Skeleton*.
-9. **🛑 Regla 9 (Privacidad Médica Ley N° 29733):** Tokens JWT en cookies `HttpOnly; SameSite=Strict; Secure`. Texto clínico para RAG desidentificado.
+9. **🛑 Regla 9 (Privacidad Médica Ley N° 29733, HTTPS y Auditoría Clínica):**
+   * Tokens JWT exclusivamente en cookies seguras `HttpOnly; SameSite=Strict; Secure`. Prohibido taxativamente el uso de `localStorage` o `sessionStorage` para guardar tokens de sesión o datos médicos.
+   * Transporte seguro: Toda comunicación cliente-servidor exige HTTPS estricto y encabezados HSTS.
+   * Texto clínico para RAG desidentificado antes de procesarse.
+   * **Trazabilidad Forense de Informes:** Toda modificación de estado de un informe médico (aprobación, rechazo, firma facultativa) debe registrar obligatoriamente `usuario_id`, `timestamp` en UTC e `ip_origen` en la tabla de auditoría.
 10. **🛑 Regla 10 (Resiliencia con Outbox Pattern):** Fallas en correo o SMS jamás abortan una cita médica confirmada.
 
 ---
@@ -103,4 +107,4 @@ specs/
 2. Ningún agente (Antigravity ni OpenCode) ni desarrollador puede alterar este documento unilateralmente.
 3. Toda enmienda debe registrarse como un **ADR (Architecture Decision Record)** formal y contar con la autorización explícita de Jhony Sulca Mendoza.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-11-07 | **Estatus**: VIGENTE E INMUTABLE
+**Versión**: 1.1.0 (Enmienda ADR-002) | **Ratificada**: 2026-11-07 | **Estatus**: VIGENTE E INMUTABLE

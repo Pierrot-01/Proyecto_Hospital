@@ -2,7 +2,8 @@
 
 **Fecha:** 2026-11-07  
 **Estado:** Aprobado  
-**Decisores:** Jhony Sulca Mendoza, Antigravity (Arquitecto), OpenCode (Implementador)  
+**Decisores:** Jhony Sulca Mendoza, Antigravity (Arquitecto)  
+**Revisor:** OpenCode (Implementador)  
 
 ---
 
@@ -46,3 +47,4 @@ El código de referencia de Angular se archiva en `Docs/referencia/boilerplate-a
   * Flexibilidad total para implementar el visor de radiografías en HTML5 Canvas y microinteracciones fluidas con Motion.
 * **Mitigación de riesgos:**
   * Se mantiene la disciplina de Clean Architecture en el frontend separando la capa de presentación de la capa de casos de uso y llamadas API mediante hooks de TanStack Query y adaptadores tipados.
+
