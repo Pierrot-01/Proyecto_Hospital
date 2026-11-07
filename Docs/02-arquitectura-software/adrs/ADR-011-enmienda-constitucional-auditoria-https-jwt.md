@@ -1,4 +1,4 @@
-# ADR-002: Enmienda Constitucional — Auditoría de Informes, HTTPS Estricto y Prohibición de Web Storage para JWT
+# ADR-011: Enmienda Constitucional — Auditoría de Informes, HTTPS Estricto y Prohibición de Web Storage para JWT
 
 **Fecha:** 2026-11-07  
 **Estado:** Aprobado  
@@ -46,3 +46,4 @@ Se aprueba formalmente la **Enmienda Constitucional #001** a `.specify/memory/co
   * Trazabilidad legal completa para auditorías del Ministerio de Salud (MINSA).
 * **Mitigación de riesgos:**
   * Los tests unitarios y de integración de cada caso de uso clínico deben incluir la aserción del registro de auditoría (`audit_log`).
+

@@ -1,5 +1,13 @@
 # Decisiones arquitectónicas
 
+> [!NOTE]
+> **Historial y Trazabilidad de ADRs:**  
+> Las decisiones `ADR-001` a `ADR-009` en la tabla inferior corresponden al análisis preliminar de la **Fase 01**.  
+> Los ADRs formales a partir de la consolidación SDD se numeran de forma continua a partir de **`ADR-010`** en [`Docs/02-arquitectura-software/adrs/`](../02-arquitectura-software/adrs/):
+> * **ADR-010:** Rechazo de Angular y Adopción Definitiva de React 19 + Radix UI.
+> * **ADR-011:** Enmienda Constitucional — Auditoría de Informes, HTTPS Estricto y Prohibición de Web Storage para JWT.
+> * **ADR-012:** Adopción de NestJS (Fastify) y Sustitución de Spring Boot (Supera al ADR-002 preliminar).
+
 | ID | Decisión arquitectónica | Driver relacionado | Justificación | Resultado |
 |---|---|---|---|---|
 | ADR-001 | Monolito modular + workers | DA01 – Rendimiento; DA06 – Mantenibilidad | Mantener integridad transaccional simple y facilitar desarrollo y evolución controlada. El volumen esperado no obliga a microservicios. | Backend monolítico organizado en módulos: Identidad, Citas, Laboratorio, Imágenes, Notificaciones, Auditoría, Administración. Workers para tareas asíncronas. |

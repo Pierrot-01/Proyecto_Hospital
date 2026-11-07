@@ -1,4 +1,4 @@
-# ADR-001: Rechazo de Angular y Adopción Definitiva de React 19 + Radix UI
+# ADR-010: Rechazo de Angular y Adopción Definitiva de React 19 + Radix UI
 
 **Fecha:** 2026-11-07  
 **Estado:** Aprobado  

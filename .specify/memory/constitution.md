@@ -107,4 +107,4 @@ specs/
 2. Ningún agente (Antigravity ni OpenCode) ni desarrollador puede alterar este documento unilateralmente.
 3. Toda enmienda debe registrarse como un **ADR (Architecture Decision Record)** formal y contar con la autorización explícita de Jhony Sulca Mendoza.
 
-**Versión**: 1.1.0 (Enmienda ADR-002) | **Ratificada**: 2026-11-07 | **Estatus**: VIGENTE E INMUTABLE
+**Versión**: 1.1.0 (Enmienda ADR-011) | **Ratificada**: 2026-11-07 | **Estatus**: VIGENTE E INMUTABLE
