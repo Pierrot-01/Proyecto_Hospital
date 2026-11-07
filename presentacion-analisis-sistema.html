@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análisis de Sistema — Proyecto HRA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface-2: #222240;
+      --accent: #6c63ff;
+      --accent-light: #8b83ff;
+      --accent-glow: rgba(108, 99, 255, 0.3);
+      --text: #e8e8f0;
+      --text-muted: #9999b3;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --orange: #fb923c;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .presentation {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    .slide-content {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    /* Slide backgrounds */
+    .slide::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slide-content { position: relative; z-index: 1; }
+
+    /* Typography */
+    .slide-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #fff 0%, var(--accent-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--accent-light);
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      line-height: 1.6;
+      max-width: 800px;
+    }
+
+    .subtitle strong { color: var(--text); }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(108, 99, 255, 0.15);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .card h3 { margin-bottom: 8px; }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(108, 99, 255, 0.15);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--accent-light);
+      font-weight: 700;
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    tr:hover td { background: rgba(108, 99, 255, 0.05); }
+
+    td:first-child {
+      color: var(--accent-light);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Highlighted box */
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(108,99,255,0.1) 0%, rgba(34,211,238,0.08) 100%);
+      border: 1px solid rgba(108, 99, 255, 0.25);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-top: 16px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .highlight-box strong { color: var(--cyan); }
+
+    /* Flowchart */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border: 1px solid rgba(108,99,255,0.2);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .flow-arrow {
+      color: var(--accent);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    /* Why box */
+    .why-box {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .why-box .label {
+      color: var(--warning);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .how-box {
+      background: var(--surface);
+      border-left: 4px solid var(--cyan);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .how-box .label {
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .backed-box {
+      background: var(--surface);
+      border-left: 4px solid var(--success);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .backed-box .label {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .backed-box .ref-pill {
+      display: inline-block;
+      background: rgba(74,222,128,0.12);
+      color: var(--success);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+
+    /* List */
+    .custom-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .custom-list li {
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .custom-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .custom-list li strong { color: var(--text); }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      transition: width 0.5s ease;
+      z-index: 100;
+    }
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      bottom: 30px;
+      right: 40px;
+      display: flex;
+      gap: 12px;
+      z-index: 50;
+    }
+
+    .nav button {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(108,99,255,0.3);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav button:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.1);
+    }
+
+    .slide-counter {
+      position: fixed;
+      bottom: 38px;
+      left: 40px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      z-index: 50;
+    }
+
+    .slide-counter strong { color: var(--accent-light); }
+
+    /* Pill tags */
+    .pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin: 2px;
+    }
+
+    .pill-accent { background: rgba(108,99,255,0.2); color: var(--accent-light); }
+    .pill-cyan { background: rgba(34,211,238,0.15); color: var(--cyan); }
+    .pill-pink { background: rgba(244,114,182,0.15); color: var(--pink); }
+    .pill-orange { background: rgba(251,146,60,0.15); color: var(--orange); }
+    .pill-green { background: rgba(74,222,128,0.15); color: var(--success); }
+
+    /* Badge number */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 30px 24px; }
+      h1 { font-size: 2rem; }
+      h2 { font-size: 1.6rem; }
+      .card-grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="presentation" id="presentation">
+
+  <!-- SLIDE 0: Portada -->
+  <div class="slide active" data-slide="0">
+    <div class="slide-content" style="text-align: center;">
+      <div class="slide-tag">Fase 01 · Análisis de Sistema</div>
+      <h1 style="font-size: 3.2rem;">Sistema Web para Gestión de Citas Médicas y Resultados</h1>
+      <p class="subtitle" style="max-width: 700px; margin: 16px auto 30px;">
+        Hospital Regional Docente de Las Mercedes<br>
+        Arquitectura de Software (IS-488) · UNSCH
+      </p>
+      <p style="color: var(--accent-light); font-weight: 600; font-size: 1.1rem;">Jhony Alberto Sulca Mendoza</p>
+      <div style="margin-top: 40px; color: var(--text-muted); font-size: 0.85rem;">
+        Presiona <span class="pill pill-accent">→</span> o haz clic en los botones para avanzar
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: ¿Qué se hizo en esta fase? -->
+  <div class="slide" data-slide="1">
+    <div class="slide-content">
+      <div class="slide-tag">Introducción</div>
+      <h2>¿Qué se hizo en el Análisis de Sistema?</h2>
+      <p class="subtitle">
+        Antes de diseñar o programar algo, se estudió el problema del hospital para entender 
+        <strong>quiénes</strong> usan el sistema, <strong>qué</strong> necesitan, 
+        <strong>cómo</strong> debe comportarse y <strong>qué limitaciones</strong> tiene.
+      </p>
+
+      <div class="flow">
+        <div class="flow-step">👥 Actores</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">📝 Historias de usuario</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">⚙️ Requisitos funcionales</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">📊 Atributos de calidad</div>
+        <span class="flow-arrow">+</span>
+        <div class="flow-step">🚫 Restricciones</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">🎯 Drivers</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">✅ Decisiones</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">🔬 Escenarios</div>
+      </div>
+
+      <div class="highlight-box" style="margin-top: 24px;">
+        <strong>Idea clave:</strong> Todo está conectado en cadena. Nada se inventó sin fundamento. 
+        Cada decisión tiene un driver, cada driver viene de un atributo o restricción, y cada atributo responde a una necesidad real del hospital.
+      </div>
+
+      <div class="backed-box" style="margin-top: 16px;">
+        <div class="label">📚 Metodología general que respalda esta cadena</div>
+        <span class="ref-pill">ADD 3.0</span> <span class="ref-pill">Bass, Clements & Kazman</span> <span class="ref-pill">IEEE 42010</span><br>
+        El proceso sigue el método <strong style="color: var(--text);">Attribute-Driven Design (ADD 3.0)</strong> del SEI/Carnegie Mellon, descrito en el libro <em>"Software Architecture in Practice"</em> (Bass, Clements & Kazman). La idea es: primero entiendes los drivers (atributos + restricciones que más pesan) y después tomas decisiones arquitectónicas que los resuelvan. La norma <strong style="color: var(--text);">ISO/IEC/IEEE 42010</strong> define cómo documentar la arquitectura de forma trazable.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: Actores -->
+  <div class="slide" data-slide="2">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 1</div>
+      <h2>👥 Actores — ¿Quiénes van a usar el sistema?</h2>
+      <p class="subtitle">Se identificaron <strong>11 actores</strong> (9 personas + 2 servicios externos).</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Código</th><th>Actor</th><th>¿Qué necesita?</th></tr></thead>
+          <tbody>
+            <tr><td>ACT-01</td><td>Paciente</td><td>Reservar citas, ver resultados, recibir avisos</td></tr>
+            <tr><td>ACT-02</td><td>Representante autorizado</td><td>Actuar en nombre de otro paciente (menor, etc.)</td></tr>
+            <tr><td>ACT-03</td><td>Agente de admisión</td><td>Registrar pacientes y gestionar citas presenciales</td></tr>
+            <tr><td>ACT-04</td><td>Personal de laboratorio</td><td>Registrar resultados de análisis clínicos</td></tr>
+            <tr><td>ACT-05</td><td>Personal de imágenes</td><td>Registrar estudios (rayos X, ecografía, tomografía)</td></tr>
+            <tr><td>ACT-06</td><td>Profesional validador</td><td>Aprobar o rechazar informes antes de publicarlos</td></tr>
+            <tr><td>ACT-07</td><td>Profesional médico</td><td>Ver información de citas y resultados del paciente</td></tr>
+            <tr><td>ACT-08</td><td>Administrador</td><td>Configurar especialidades, horarios, roles, permisos</td></tr>
+            <tr><td>ACT-09</td><td>Auditor</td><td>Ver registros de accesos y modificaciones</td></tr>
+            <tr><td>ACT-10</td><td>Servicio de correo</td><td>Enviar notificaciones (confirmaciones, avisos)</td></tr>
+            <tr><td>ACT-11</td><td>Almacenamiento de objetos</td><td>Guardar PDFs e imágenes diagnósticas</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="why-box" style="margin-top: 16px;">
+        <div class="label">¿Por qué se separaron ciertos actores?</div>
+        <strong style="color: var(--text);">Representante ≠ Paciente</strong> → actúa por otro sin compartir credenciales (seguridad propia).<br>
+        <strong style="color: var(--text);">Lab ≠ Imágenes</strong> → manejan estudios distintos (análisis clínicos vs. rayos X/ecografía).<br>
+        <strong style="color: var(--text);">Validador ≠ Médico</strong> → los informes necesitan aprobación antes de publicarse.
+      </div>
+
+      <div class="how-box">
+        <div class="label">¿Cómo se realizaría?</div>
+        Se levanta información de los procesos actuales del hospital, se entrevista a cada área (admisión, laboratorio, imágenes, dirección) y se mapea quién interactúa con qué parte del sistema. Los servicios externos (correo, almacenamiento) se identifican porque el sistema depende de ellos para funcionar.
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">UML — Diagramas de casos de uso</span> <span class="ref-pill">Ingeniería de requisitos</span><br>
+        La identificación de actores es una técnica de <strong style="color: var(--text);">UML (Unified Modeling Language)</strong>, específicamente de los <strong style="color: var(--text);">diagramas de casos de uso</strong> (Jacobson, 1992). Se clasifica a los actores en primarios (personas que usan el sistema) y secundarios (sistemas externos que el sistema necesita). Esto viene de la <strong style="color: var(--text);">Ingeniería de Requisitos</strong> tradicional.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Historias de usuario -->
+  <div class="slide" data-slide="3">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 2</div>
+      <h2>📝 Historias de Usuario — ¿Qué necesita cada actor?</h2>
+      <p class="subtitle">Se definieron <strong>13 historias de usuario</strong> (HU01–HU13) que traducen las necesidades de cada actor en funcionalidades concretas.</p>
+
+      <div class="two-col">
+        <div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>ID</th><th>Historia (resumida)</th></tr></thead>
+              <tbody>
+                <tr><td>HU01</td><td>Paciente consulta disponibilidad de citas</td></tr>
+                <tr><td>HU02</td><td>Paciente reserva, reprograma o cancela citas</td></tr>
+                <tr><td>HU03</td><td>Paciente consulta y descarga resultados</td></tr>
+                <tr><td>HU04</td><td>Admisión registra y busca pacientes</td></tr>
+                <tr><td>HU05</td><td>Lab registra resultados de análisis</td></tr>
+                <tr><td>HU06</td><td>Imágenes adjunta informes PDF y fotos</td></tr>
+                <tr><td>HU07</td><td>Validador aprueba/rechaza informes</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>ID</th><th>Historia (resumida)</th></tr></thead>
+              <tbody>
+                <tr><td>HU08</td><td>Admin gestiona especialidades, horarios, roles</td></tr>
+                <tr><td>HU09</td><td>Paciente recibe avisos de citas y resultados</td></tr>
+                <tr><td>HU10</td><td>Representante consulta citas/resultados del otro</td></tr>
+                <tr><td>HU11</td><td>Paciente solicita representación autorizada</td></tr>
+                <tr><td>HU12</td><td>Paciente revoca una autorización</td></tr>
+                <tr><td>HU13</td><td>Auditor consulta registros de accesos</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-box" style="margin-top: 16px;">
+        <div class="label">¿Por qué historias de usuario?</div>
+        Porque están escritas desde la perspectiva del usuario: <em>"Como [actor], quiero [acción], para [beneficio]"</em>. Son el puente entre lo que el actor necesita y lo que el sistema debe hacer.
+      </div>
+
+      <div class="how-box">
+        <div class="label">¿Cómo se realizaría?</div>
+        Por cada actor identificado, se pregunta: ¿qué tareas necesita completar con el sistema? Cada respuesta se convierte en una historia de usuario con formato estándar. Se detectó que dos historias del documento original eran redundantes (ambas sobre descargar resultados) y se unificaron en HU03.
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">Scrum / Metodologías ágiles</span> <span class="ref-pill">Mike Cohn — User Stories Applied</span><br>
+        El formato <strong style="color: var(--text);">"Como [actor], quiero [acción], para [beneficio]"</strong> es el estándar de <strong style="color: var(--text);">historias de usuario ágiles</strong>, popularizado por Mike Cohn en <em>"User Stories Applied"</em> (2004). Es la técnica recomendada por <strong style="color: var(--text);">Scrum</strong> y <strong style="color: var(--text);">XP</strong> para capturar requisitos desde la perspectiva del usuario sin tecnicismos.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Requisitos funcionales -->
+  <div class="slide" data-slide="4">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 3</div>
+      <h2>⚙️ Requisitos Funcionales — ¿Qué debe hacer el sistema?</h2>
+      <p class="subtitle">Se derivaron <strong>13 requisitos funcionales</strong> (RF01–RF13) a partir de las historias de usuario.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>ID</th><th>Requisito</th><th>Sale de...</th></tr></thead>
+          <tbody>
+            <tr><td>RF01</td><td>Registrar pacientes sin cuentas duplicadas</td><td>HU04</td></tr>
+            <tr><td>RF02</td><td>Autenticación y autorización por roles</td><td>HU10, HU13</td></tr>
+            <tr><td>RF03</td><td>Consultar disponibilidad de citas</td><td>HU01</td></tr>
+            <tr><td>RF04</td><td>Reservar cupos sin doble asignación</td><td>HU02</td></tr>
+            <tr><td>RF05</td><td>Reprogramar y cancelar citas</td><td>HU02</td></tr>
+            <tr><td>RF06</td><td>Registrar resultados de laboratorio</td><td>HU05</td></tr>
+            <tr><td>RF07</td><td>Adjuntar PDFs e imágenes a estudios</td><td>HU06</td></tr>
+            <tr><td>RF08</td><td>Validar informes antes de publicarlos</td><td>HU07</td></tr>
+            <tr><td>RF09</td><td>Consultar y descargar resultados publicados</td><td>HU03</td></tr>
+            <tr><td>RF10</td><td>Enviar notificaciones asíncronas</td><td>HU09</td></tr>
+            <tr><td>RF11</td><td>Administrar servicios, horarios, roles</td><td>HU08</td></tr>
+            <tr><td>RF12</td><td>Registrar auditoría de accesos</td><td>HU13</td></tr>
+            <tr><td>RF13</td><td>Representación autorizada (solicitar/revocar)</td><td>HU10-12</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="why-box" style="margin-top: 16px;">
+        <div class="label">¿Por qué derivar requisitos de las historias?</div>
+        Las historias son narrativas informales. Los requisitos formalizan exactamente qué debe hacer el sistema. Además, algunos ya anticipan problemas técnicos: RF04 dice "prevención de doble asignación concurrente", lo cual la arquitectura tendrá que resolver.
+      </div>
+
+      <div class="how-box">
+        <div class="label">¿Cómo se realizaría?</div>
+        Se toma cada historia de usuario y se extrae la funcionalidad que el sistema necesita implementar. Se verifica que cada HU tenga al menos un RF que la cubra y que cada RF tenga al menos una HU que lo justifique. Nada queda suelto.
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">IEEE 830 (SRS)</span> <span class="ref-pill">Matriz de trazabilidad</span><br>
+        La especificación de requisitos funcionales sigue el estándar <strong style="color: var(--text);">IEEE 830 (SRS — Software Requirements Specification)</strong>. La conexión HU↔RF se verifica con una <strong style="color: var(--text);">matriz de trazabilidad de requisitos</strong>, que es una práctica estándar de ingeniería de software para asegurar cobertura completa: cada necesidad tiene un requisito y viceversa.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Atributos de calidad -->
+  <div class="slide" data-slide="5">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 4</div>
+      <h2>📊 Atributos de Calidad — ¿Cómo debe comportarse?</h2>
+      <p class="subtitle">Se identificaron <strong>9 atributos de calidad</strong> (AC01–AC09). Estos definen el <strong>comportamiento</strong> que esperamos del sistema, más allá de las funciones.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>AC01 · Rendimiento</h3>
+          <p>Las consultas deben responder rápido, incluso con muchos usuarios al mismo tiempo.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📈</div>
+          <h3>AC02 · Escalabilidad</h3>
+          <p>Debe soportar más usuarios sin que el servicio se degrade.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🟢</div>
+          <h3>AC03 · Disponibilidad</h3>
+          <p>Debe estar disponible en horario de atención.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔒</div>
+          <h3>AC04 · Seguridad</h3>
+          <p>Los datos de pacientes deben estar protegidos contra accesos no autorizados.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎯</div>
+          <h3>AC05 · Integridad</h3>
+          <p>Solo UNA reserva por cupo, aunque 100 personas intenten al mismo tiempo.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>AC06 · Confiabilidad</h3>
+          <p>Si falla el correo, la cita NO se pierde. La operación ya confirmada se mantiene.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔧</div>
+          <h3>AC07 · Mantenibilidad</h3>
+          <p>Cambiar un módulo sin romper otros.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📱</div>
+          <h3>AC08 · Accesibilidad</h3>
+          <p>Funcionar bien en celulares y cumplir WCAG 2.2 AA.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💾</div>
+          <h3>AC09 · Recuperación</h3>
+          <p>Restaurar el sistema desde un respaldo si algo falla catastróficamente.</p>
+        </div>
+      </div>
+
+      <div class="why-box" style="margin-top: 16px;">
+        <div class="label">¿Por qué son los más importantes?</div>
+        Porque los atributos de calidad son los que realmente guían la arquitectura. Dos sistemas con los mismos RF pueden tener arquitecturas muy diferentes si uno prioriza rendimiento y otro seguridad.
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">ISO/IEC 25010 (SQuaRE)</span> <span class="ref-pill">Bass, Clements & Kazman</span><br>
+        Los 9 atributos están alineados con el modelo de calidad <strong style="color: var(--text);">ISO/IEC 25010 (SQuaRE)</strong>, que define las características de calidad de un producto de software (rendimiento, seguridad, mantenibilidad, etc.). El libro <em>"Software Architecture in Practice"</em> de Bass, Clements & Kazman los llama <strong style="color: var(--text);">quality attributes</strong> y los posiciona como el factor #1 que determina la arquitectura.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Restricciones -->
+  <div class="slide" data-slide="6">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 5</div>
+      <h2>🚫 Restricciones — ¿Qué NO se puede hacer?</h2>
+      <p class="subtitle">Se identificaron <strong>8 restricciones</strong> (RC01–RC08). Son limitaciones que no se pueden negociar y definen el alcance real del proyecto.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <span class="pill pill-accent">RC01</span>
+          <h3>Aplicación web</h3>
+          <p>Debe ser web, no una app nativa para celular. Se accede desde cualquier navegador moderno.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-cyan">RC02</span>
+          <h3>Control de versiones</h3>
+          <p>El código debe estar en Git con documentación.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-pink">RC03</span>
+          <h3>Protección de datos</h3>
+          <p>Cumplir la ley peruana de protección de datos personales.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-orange">RC04</span>
+          <h3>Sin historia clínica electrónica</h3>
+          <p>No es una HCE completa ni hace diagnóstico automático.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-green">RC05</span>
+          <h3>Estudios iniciales</h3>
+          <p>Solo laboratorio, radiografía, ecografía y tomografía.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-accent">RC06</span>
+          <h3>Sin PACS/DICOM</h3>
+          <p>Los documentos se manejan como PDF e imágenes, no como integración de imagenología completa.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-cyan">RC07</span>
+          <h3>Sin integraciones externas reales</h3>
+          <p>No se conecta realmente a RENIEC, SIS ni HIS en esta versión.</p>
+        </div>
+        <div class="card">
+          <span class="pill pill-pink">RC08</span>
+          <h3>Atención presencial</h3>
+          <p>Se mantiene como alternativa para personas sin conectividad.</p>
+        </div>
+      </div>
+
+      <div class="how-box" style="margin-top: 16px;">
+        <div class="label">¿Cómo se identificaron?</div>
+        Se revisaron los requisitos del curso, las limitaciones técnicas del hospital (no tiene PACS), el alcance acordado del proyecto y la legislación aplicable. Cada restricción limita las opciones de diseño.
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">ADD 3.0 — Constraints</span> <span class="ref-pill">Rozanski & Woods</span><br>
+        En <strong style="color: var(--text);">ADD 3.0</strong>, las restricciones (constraints) son entradas del proceso de diseño junto con los drivers. <strong style="color: var(--text);">Rozanski & Woods</strong> en <em>"Software Systems Architecture"</em> las definen como decisiones que ya están tomadas y no se pueden cambiar (tecnología impuesta, normativa legal, alcance fijo). Condicionan la arquitectura sin ser negociables.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Drivers arquitectónicos -->
+  <div class="slide" data-slide="7">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 6</div>
+      <h2>🎯 Drivers Arquitectónicos — ¿Qué influye MÁS en la arquitectura?</h2>
+      <p class="subtitle">Se filtraron <strong>7 drivers</strong> (DA01–DA07) de los atributos de calidad y restricciones. Son los factores que más condicionan cómo se estructura el sistema.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>ID</th><th>Driver (en simple)</th><th>Origen</th></tr></thead>
+          <tbody>
+            <tr><td>DA01</td><td>Responder rápido aunque haya muchos usuarios</td><td>AC01, AC02</td></tr>
+            <tr><td>DA02</td><td>Solo UNA reserva por cupo (concurrencia)</td><td>AC05</td></tr>
+            <tr><td>DA03</td><td>Proteger datos de pacientes contra accesos no autorizados</td><td>AC04</td></tr>
+            <tr><td>DA04</td><td>Guardar PDFs/imágenes separados de las tablas de datos</td><td>RC06, AC01</td></tr>
+            <tr><td>DA05</td><td>Si falla el correo, la cita NO se pierde</td><td>AC06</td></tr>
+            <tr><td>DA06</td><td>Cambiar un módulo sin romper los demás</td><td>AC07</td></tr>
+            <tr><td>DA07</td><td>Poder restaurar todo desde un respaldo</td><td>AC09</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="why-box" style="margin-top: 16px;">
+        <div class="label">¿Por qué no usar todos los atributos directamente?</div>
+        Porque no todos condicionan la estructura del sistema de la misma forma. Los drivers son <strong style="color: var(--text);">solo los que más influyen</strong> en las decisiones de arquitectura. Son el filtro que nos dice: "esto sí o sí va a cambiar cómo diseñamos el sistema".
+      </div>
+
+      <div class="how-box">
+        <div class="label">¿Cómo se seleccionaron?</div>
+        Se analizó cada atributo y restricción preguntando: ¿esto obliga a elegir una tecnología, un patrón o una estructura concreta? Si la respuesta es sí → es un driver. Si no condiciona la arquitectura (ej: el sistema debe ser web) se deja como restricción pero no como driver principal.
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">ADD 3.0 — Architectural Drivers</span> <span class="ref-pill">ATAM</span><br>
+        El concepto de <strong style="color: var(--text);">architectural driver</strong> viene de <strong style="color: var(--text);">ADD 3.0 (Attribute-Driven Design)</strong> del SEI. Son los factores que más influyen en la forma del sistema. El método <strong style="color: var(--text);">ATAM (Architecture Tradeoff Analysis Method)</strong> también los usa para evaluar si la arquitectura responde correctamente a los atributos de calidad prioritarios.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Decisiones arquitectónicas -->
+  <div class="slide" data-slide="8">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 7</div>
+      <h2>✅ Decisiones Arquitectónicas — ¿Qué se decidió y por qué?</h2>
+      <p class="subtitle">Se tomaron <strong>9 decisiones</strong> (ADR-001 a ADR-009). Cada una responde a un driver concreto.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Decisión</th><th>¿Qué se eligió?</th><th>¿Por qué? (Driver)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>ADR-001</td>
+              <td>Monolito modular + workers</td>
+              <td>DA01, DA06 → el volumen (~1000 usuarios) no justifica microservicios, pero sí necesitamos módulos separados</td>
+            </tr>
+            <tr>
+              <td>ADR-002</td>
+              <td>Spring Boot + Spring Modulith</td>
+              <td>DA06 → permite verificar automáticamente que los módulos no se mezclen</td>
+            </tr>
+            <tr>
+              <td>ADR-003</td>
+              <td>Clean Architecture</td>
+              <td>DA06 → separar reglas de negocio de tecnología para cambiar uno sin afectar lo otro</td>
+            </tr>
+            <tr>
+              <td>ADR-004</td>
+              <td>PostgreSQL + transacciones ACID</td>
+              <td>DA02 → restricciones de unicidad para que no se dupliquen reservas</td>
+            </tr>
+            <tr>
+              <td>ADR-005</td>
+              <td>Autorización por objeto + auditoría</td>
+              <td>DA03 → cada recurso se protege individualmente, se registra quién accedió a qué</td>
+            </tr>
+            <tr>
+              <td>ADR-006</td>
+              <td>Almacenamiento S3 (MinIO)</td>
+              <td>DA04 → PDFs e imágenes fuera de las tablas de la BD, sin PACS</td>
+            </tr>
+            <tr>
+              <td>ADR-007</td>
+              <td>Eventos asíncronos</td>
+              <td>DA05 → si falla el correo, la cita ya está guardada y el evento se reintenta después</td>
+            </tr>
+            <tr>
+              <td>ADR-008</td>
+              <td>REST / OpenAPI</td>
+              <td>DA03, DA06 → APIs documentadas y preparadas para interoperabilidad futura</td>
+            </tr>
+            <tr>
+              <td>ADR-009</td>
+              <td>Pruebas de carga + observabilidad</td>
+              <td>DA01 → medir antes de escalar, no asumir que funciona sin evidencia</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="how-box" style="margin-top: 16px;">
+        <div class="label">¿Cómo se tomaron las decisiones?</div>
+        Para cada driver se evaluaron las opciones disponibles (ej: microservicios vs. monolito vs. monolito modular). Se eligió la opción que mejor responde al driver con la menor complejidad posible. Se documentó el razonamiento en formato ADR (Architecture Decision Record).
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">ADR — Michael Nygard</span> <span class="ref-pill">ADD 3.0</span> <span class="ref-pill">Clean Architecture — Robert C. Martin</span><br>
+        Cada decisión se documenta como un <strong style="color: var(--text);">ADR (Architecture Decision Record)</strong>, formato propuesto por <strong style="color: var(--text);">Michael Nygard</strong> (2011). El proceso de evaluar opciones por driver es parte de <strong style="color: var(--text);">ADD 3.0</strong>. Las decisiones específicas se apoyan en: <strong style="color: var(--text);">Clean Architecture</strong> (Robert C. Martin), patrones de <strong style="color: var(--text);">Spring Modulith</strong> (documentación oficial de Spring), y principios <strong style="color: var(--text);">ACID</strong> de bases de datos relacionales.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Escenarios de calidad -->
+  <div class="slide" data-slide="9">
+    <div class="slide-content">
+      <div class="slide-tag">Paso 8</div>
+      <h2>🔬 Escenarios de Calidad — ¿Cómo se verifica que se cumple?</h2>
+      <p class="subtitle">Se definieron <strong>9 escenarios</strong> (EQ-01 a EQ-09) con métricas concretas. Porque decir "el sistema debe ser rápido" no es verificable.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Código</th><th>Atributo</th><th>¿Qué se verifica? (en simple)</th><th>Métrica clave</th></tr></thead>
+          <tbody>
+            <tr><td>EQ-01</td><td><span class="pill pill-accent">Rendimiento</span></td><td>Que responda rápido bajo carga</td><td>95% en ≤ 3s con 200 usuarios</td></tr>
+            <tr><td>EQ-02</td><td><span class="pill pill-cyan">Escalabilidad</span></td><td>Que soporte más usuarios sin caerse</td><td>Hasta 1000 usuarios, misma métrica</td></tr>
+            <tr><td>EQ-03</td><td><span class="pill pill-green">Disponibilidad</span></td><td>Que esté disponible cuando se necesite</td><td>99% mensual en horario de atención</td></tr>
+            <tr><td>EQ-04</td><td><span class="pill pill-pink">Seguridad</span></td><td>Que nadie vea datos de otro paciente</td><td>100% de intentos no autorizados rechazados</td></tr>
+            <tr><td>EQ-05</td><td><span class="pill pill-orange">Integridad</span></td><td>100 personas al mismo cupo → solo 1 reserva</td><td>Exactamente 1 confirmación, resto 409</td></tr>
+            <tr><td>EQ-06</td><td><span class="pill pill-accent">Confiabilidad</span></td><td>Si falla correo → cita se mantiene</td><td>Evento se reintenta al restaurar servicio</td></tr>
+            <tr><td>EQ-07</td><td><span class="pill pill-cyan">Mantenibilidad</span></td><td>Cambiar un módulo sin romper otros</td><td>Pruebas pasan + reglas Spring Modulith</td></tr>
+            <tr><td>EQ-08</td><td><span class="pill pill-green">Accesibilidad</span></td><td>Que funcione en celulares</td><td>WCAG 2.2 AA, viewport desde 360px</td></tr>
+            <tr><td>EQ-09</td><td><span class="pill pill-pink">Recuperación</span></td><td>Que se pueda restaurar desde respaldo</td><td>RPO y RTO definidos, simulacro medible</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="how-box" style="margin-top: 16px;">
+        <div class="label">¿Cómo se verificaría cada escenario?</div>
+        Cada escenario tiene un procedimiento: EQ-01 y EQ-02 se prueban con <strong style="color: var(--text);">k6</strong> (herramienta de pruebas de carga), EQ-04 con pruebas de acceso no autorizado, EQ-05 con prueba de cupo disputado en BD, EQ-06 simulando caída del correo, y EQ-09 con un simulacro de restauración.
+      </div>
+
+      <div class="backed-box">
+        <div class="label">📚 Respaldado por</div>
+        <span class="ref-pill">Quality Attribute Scenarios — SEI</span> <span class="ref-pill">Bass, Clements & Kazman</span> <span class="ref-pill">k6 · Grafana Labs</span><br>
+        Los escenarios siguen la plantilla de <strong style="color: var(--text);">Quality Attribute Scenarios</strong> del SEI (fuente, estímulo, condición, respuesta, medida). Es el formato del libro <em>"Software Architecture in Practice"</em>. Las herramientas de verificación son: <strong style="color: var(--text);">k6</strong> (Grafana Labs) para pruebas de carga, <strong style="color: var(--text);">Spring Actuator + Micrometer</strong> para métricas, <strong style="color: var(--text);">OpenTelemetry</strong> para trazas distribuidas, y auditorías WCAG con <strong style="color: var(--text);">Lighthouse / axe-core</strong> para accesibilidad.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: Trazabilidad -->
+  <div class="slide" data-slide="10">
+    <div class="slide-content">
+      <div class="slide-tag">Cierre</div>
+      <h2>🔗 Trazabilidad — Todo conectado</h2>
+      <p class="subtitle">El análisis no es una lista suelta de cosas. Es una <strong>cadena donde cada pieza justifica la siguiente</strong>.</p>
+
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 24px; max-width: 800px;">
+        <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem;">
+          👥 <strong>11 Actores</strong> → ¿Quiénes usan el sistema?
+        </div>
+        <div class="flow-arrow" style="text-align: center;">↓</div>
+        <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem;">
+          📝 <strong>13 Historias de usuario</strong> → ¿Qué necesita cada uno?
+        </div>
+        <div class="flow-arrow" style="text-align: center;">↓</div>
+        <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem;">
+          ⚙️ <strong>13 Requisitos funcionales</strong> → ¿Qué debe hacer el sistema?
+        </div>
+        <div class="flow-arrow" style="text-align: center;">↓</div>
+        <div style="display: flex; gap: 16px; justify-content: center;">
+          <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem; flex: 1;">
+            📊 <strong>9 Atributos de calidad</strong><br>¿Cómo debe comportarse?
+          </div>
+          <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem; flex: 1;">
+            🚫 <strong>8 Restricciones</strong><br>¿Qué NO se puede hacer?
+          </div>
+        </div>
+        <div class="flow-arrow" style="text-align: center;">↓</div>
+        <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem;">
+          🎯 <strong>7 Drivers arquitectónicos</strong> → ¿Qué influye más en la arquitectura?
+        </div>
+        <div class="flow-arrow" style="text-align: center;">↓</div>
+        <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem;">
+          ✅ <strong>9 Decisiones arquitectónicas</strong> → ¿Qué se eligió y por qué?
+        </div>
+        <div class="flow-arrow" style="text-align: center;">↓</div>
+        <div class="flow-step" style="text-align: center; padding: 16px; font-size: 1rem;">
+          🔬 <strong>9 Escenarios de calidad</strong> → ¿Cómo se verifica que se cumple?
+        </div>
+      </div>
+
+      <div class="highlight-box" style="margin-top: 24px; text-align: center; font-size: 1.1rem;">
+        <strong>Nada se inventó sin fundamento.</strong><br>
+        Cada decisión tiene un driver → cada driver tiene un atributo o restricción → cada atributo responde a una necesidad real del hospital.
+      </div>
+
+      <div class="backed-box" style="margin-top: 16px;">
+        <div class="label">📚 Estándar y metodología que respalda la trazabilidad</div>
+        <span class="ref-pill">ISO/IEC/IEEE 42010</span> <span class="ref-pill">Matriz RTM (CMMI-DEV)</span> <span class="ref-pill">ADD 3.0</span><br>
+        La trazabilidad bidireccional (desde las necesidades del usuario hasta el código y los escenarios) cumple con la norma <strong style="color: var(--text);">ISO/IEC/IEEE 42010</strong> y las mejores prácticas de <strong style="color: var(--text);">CMMI-DEV</strong>. Esto asegura que no existan decisiones arquitectónicas arbitrarias ni requisitos huérfanos.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="slide-counter">
+  <span id="currentSlide"><strong>1</strong></span> / <span id="totalSlides"></span>
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()" id="btnPrev" title="Anterior">←</button>
+  <button onclick="nextSlide()" id="btnNext" title="Siguiente">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentIndex = 0;
+
+  document.getElementById('totalSlides').textContent = totalSlides;
+
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.remove('active', 'prev');
+      if (i === index) {
+        slide.classList.add('active');
+      } else if (i < index) {
+        slide.classList.add('prev');
+      }
+    });
+    currentIndex = index;
+    document.getElementById('currentSlide').innerHTML = `<strong>${index + 1}</strong>`;
+    document.getElementById('progressBar').style.width = `${((index + 1) / totalSlides) * 100}%`;
+  }
+
+  function nextSlide() {
+    if (currentIndex < totalSlides - 1) showSlide(currentIndex + 1);
+  }
+
+  function prevSlide() {
+    if (currentIndex > 0) showSlide(currentIndex - 1);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (diff > 50) nextSlide();
+    if (diff < -50) prevSlide();
+  });
+
+  showSlide(0);
+</script>
+
+</body>
+</html>
