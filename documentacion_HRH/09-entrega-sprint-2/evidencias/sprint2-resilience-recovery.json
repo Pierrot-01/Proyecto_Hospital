@@ -1,0 +1,68 @@
+{
+  "verifiedAt": "2026-11-28T04:57:59.524Z",
+  "cacheInvalidation": {
+    "cacheKey": "cache:availability:ce9e0856-d42d-4bf9-afea-2ecd8f42f0bb:all:2026-11-30:2026-12-12",
+    "existsBefore": 1,
+    "ttlBefore": 60,
+    "bookingStatus": 201,
+    "existsAfter": 0,
+    "invalidated": true
+  },
+  "eq06MailHogConfirmedForCIT2026000004": true,
+  "eq09RestoredDbCheck": {
+    "restoredDatabase": "hhrh_restore_check",
+    "dumpDurationMs": 238.3,
+    "restoreDurationMs": 581.6,
+    "dumpBytes": 121086,
+    "restoredCounts": {
+      "users": {
+        "restored": 24,
+        "currentLoadDb": 24
+      },
+      "roles": {
+        "restored": 9,
+        "currentLoadDb": 9
+      },
+      "patients": {
+        "restored": 20,
+        "currentLoadDb": 20
+      },
+      "specialties": {
+        "restored": 3,
+        "currentLoadDb": 3
+      },
+      "doctors": {
+        "restored": 3,
+        "currentLoadDb": 3
+      },
+      "doctor_schedules": {
+        "restored": 15,
+        "currentLoadDb": 15
+      },
+      "appointments": {
+        "restored": 4,
+        "currentLoadDb": 5
+      },
+      "outbox": {
+        "restored": 27,
+        "currentLoadDb": 28
+      },
+      "audit_events": {
+        "restored": 143,
+        "currentLoadDb": 145
+      }
+    },
+    "auditChainOutput": "Cadena de auditoría válida (143 eventos)."
+  },
+  "hhrhDemoIsolationCheck": {
+    "demoUsers9000": 15,
+    "loadUsers8800InDemo": 0,
+    "specialties": 14,
+    "doctors": 8,
+    "appointments": 5,
+    "diagnosticResults": 10,
+    "diagnosticAssets": 5,
+    "representations": 1,
+    "auditEvents": 231
+  }
+}

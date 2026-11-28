@@ -273,7 +273,6 @@ export const CreateRepresentationRequestSchema = z
     scopes: z.array(RepresentationScopeSchema).min(1),
     startsAt: UtcDateTimeSchema,
     endsAt: UtcDateTimeSchema,
-    evidenceObjectKey: z.string().max(512).nullable().optional(),
   })
   .refine((value) => new Date(value.endsAt) > new Date(value.startsAt), {
     message: 'La fecha de fin debe ser posterior a la de inicio.',
@@ -286,6 +285,7 @@ export const CreateRepresentationRequestSchema = z
 
 export const ApproveRepresentationRequestSchema = z
   .object({
+    verificationReference: z.string().trim().min(1),
     startsAt: UtcDateTimeSchema,
     endsAt: UtcDateTimeSchema,
   })
@@ -326,23 +326,6 @@ export const RepresentationListQuerySchema = PaginationSchema.extend({
 
 export const RepresentationListResponseSchema = PaginatedSchema(RepresentationSummarySchema);
 
-export const EvidenceUploadUrlRequestSchema = z.object({
-  fileName: z.string().min(1).max(200),
-  mimeType: z.enum(['application/pdf', 'image/jpeg', 'image/png']),
-  sizeBytes: z.number().int().min(1).max(10 * 1024 * 1024),
-});
-
-export const EvidenceUploadUrlResponseSchema = z.object({
-  uploadUrl: z.string().url(),
-  objectKey: z.string().min(1),
-  expiresAt: UtcDateTimeSchema,
-  requiredHeaders: z.record(z.string(), z.string()),
-});
-
-export const EvidenceDownloadUrlResponseSchema = z.object({
-  downloadUrl: z.string().url(),
-  expiresAt: UtcDateTimeSchema,
-});
 
 /* -------------------------------------------------------------------------------------------------
  * Auditoría
@@ -455,9 +438,6 @@ export type RepresentationSummary = z.infer<typeof RepresentationSummarySchema>;
 export type RepresentationListQuery = z.infer<typeof RepresentationListQuerySchema>;
 export type RepresentationListResponse = z.infer<typeof RepresentationListResponseSchema>;
 
-export type EvidenceUploadUrlRequest = z.infer<typeof EvidenceUploadUrlRequestSchema>;
-export type EvidenceUploadUrlResponse = z.infer<typeof EvidenceUploadUrlResponseSchema>;
-export type EvidenceDownloadUrlResponse = z.infer<typeof EvidenceDownloadUrlResponseSchema>;
 
 export type AuditEventQuery = z.infer<typeof AuditEventQuerySchema>;
 export type AuditEvent = z.infer<typeof AuditEventSchema>;

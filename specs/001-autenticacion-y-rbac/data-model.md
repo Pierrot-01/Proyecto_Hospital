@@ -8,8 +8,7 @@
 > Convención: las tablas usan `snake_case` en inglés para mantener consistencia con Drizzle y con
 > los nombres definidos en `research.md`. Las entidades del dominio (`Usuario`, `Sesion`,
 > `Representacion`, `EventoAuditoria`) se mapean explícitamente en los repositorios de
-> infraestructura. Ningún binario se almacena en la base de datos: solo `object_key`, `mime_type`,
-> `sha256` y `size_bytes`.
+> infraestructura. La acreditación presencial se registra en la representación mediante una referencia mínima.
 
 ---
 
@@ -27,7 +26,6 @@ erDiagram
     PATIENTS ||--o{ REPRESENTATIONS : recibe
     USERS ||--o{ REPRESENTATIONS : representa
     REPRESENTATIONS ||--o{ REPRESENTATION_SCOPES : delimita
-    REPRESENTATIONS ||--o{ REPRESENTATION_EVIDENCE : respalda
     USERS ||--o{ AUDIT_EVENTS : ejecuta
     USERS ||--o{ AUDITOR_SCOPES : recibe
     OUTBOX }o--|| USERS : referencia
@@ -243,6 +241,7 @@ en la misma transacción. Si llega un refresh token cuyo hash ya no coincide con
 | `starts_at` | `timestamptz` | NULL | Inicio de vigencia (al aprobar). |
 | `ends_at` | `timestamptz` | NULL | Fin de vigencia. |
 | `requested_by` | `uuid` | FK `users(id)` ON DELETE SET NULL, NULL | Solicitante. |
+| `verification_reference` | `text` | NULL hasta aprobación | Referencia o descripción mínima de la constancia revisada. |
 | `granted_by` | `uuid` | FK `users(id)` ON DELETE SET NULL, NULL | Agente que aprobó. |
 | `revoked_by` | `uuid` | FK `users(id)` ON DELETE SET NULL, NULL | Quien revocó. |
 | `revoked_at` | `timestamptz` | NULL | Momento de revocación. |
@@ -272,7 +271,8 @@ en la misma transacción. Si llega un refresh token cuyo hash ya no coincide con
 **Transiciones**
 
 ```text
-PENDIENTE --(aprobar, agente de admisión)--> ACTIVA
+PENDIENTE --(filiación y facultad confirmadas, registrar referencia del verificador)--> ACTIVA
+PENDIENTE --(aprobar caso derivado, registrar agente y constancia de Admisión)--> ACTIVA
 PENDIENTE --(rechazar, agente de admisión)--> RECHAZADA
 ACTIVA    --(revocar, paciente | responsable legal | admin)--> REVOCADA
 ACTIVA    --(ends_at alcanzado, job diario)--> VENCIDA
@@ -300,21 +300,11 @@ cuyo recurso esté cubierto por los `scope_code` activos.
 
 ---
 
-### 2.11 `representation_evidence` — Evidencia documental
+### 2.11 Acreditación presencial y antecedentes
 
-| Columna | Tipo | Restricciones | Descripción |
-| :--- | :--- | :--- | :--- |
-| `id` | `uuid` | PK | Identificador. |
-| `representation_id` | `uuid` | FK `representations(id)` ON DELETE CASCADE, NOT NULL | Representación. |
-| `object_key` | `text` | NOT NULL, UNIQUE | Ruta en MinIO (`representations/{id}/{uuid}.pdf`). |
-| `mime_type` | `varchar(100)` | NOT NULL, CHECK en (`application/pdf`, `image/jpeg`, `image/png`) | Tipo. |
-| `sha256` | `char(64)` | NOT NULL | Integridad. |
-| `size_bytes` | `bigint` | NOT NULL, CHECK `> 0 AND <= 10485760` | Máximo 10 MiB. |
-| `uploaded_by` | `uuid` | FK `users(id)` ON DELETE SET NULL, NULL | Quien subió. |
-| `created_at` | `timestamptz` | NOT NULL, DEFAULT `now()` | Alta. |
+Al aprobar una solicitud pendiente se exige una referencia con contenido, se toma el agente de su sesión y se confirman los alcances solicitados. En una sola transacción se registran la referencia, el agente, la vigencia, la transición a activa y el evento de auditoría. Si falla la escritura, la solicitud permanece pendiente.
 
-**Regla**: el binario vive en MinIO. La API solo emite URLs prefirmadas de 15 minutos y audita
-cada emisión como `EVIDENCE_ACCESS`.
+Los registros anteriores de `representation_evidence` y sus eventos se conservan como antecedentes. La referencia puede ser nula en acreditaciones anteriores. Las nuevas aprobaciones exigen constancia revisada, sin archivo adjunto.
 
 ---
 

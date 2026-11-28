@@ -11,7 +11,7 @@
 
 En la fase inicial de análisis (Fase 01), el `ADR-002` proponía el uso de Java con Spring Boot y Spring Modulith para el backend modular.
 
-Posteriormente, durante el análisis de viabilidad técnica y definición del Stack Tecnológico Definitivo (`tecnologia/02-stack-tecnologico-definitivo.md` y `README_FIRST.md`), se identificaron las siguientes necesidades críticas:
+Posteriormente, durante el análisis de viabilidad técnica y definición del Stack Tecnológico Definitivo (`Docs/07-investigacion-tecnologica/02-stack-tecnologico-definitivo.md` y `README_FIRST.md`), se identificaron las siguientes necesidades críticas:
 1. **End-to-End Type Safety:** Capacidad de compartir esquemas de validación Zod y contratos de datos directamente entre el cliente web (React 19) y el servidor sin capas intermedias complejas de generación de código multimodelo (Java $\leftrightarrow$ TypeScript).
 2. **Huella de Memoria y Latencia:** Necesidad de alto throughput con Fastify para atender los picos de conexión a las 05:00 AM para reserva de citas médicas.
 3. **Clean Architecture Estricta en TypeScript:** Mantener el dominio del negocio libre de dependencias externas en TypeScript puro (`domain/`).

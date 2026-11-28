@@ -1,0 +1,1005 @@
+openapi: 3.0.3
+info:
+  title: HHRH — API de Citas Médicas y Programación Asistencial
+  version: 1.0.0
+  description: |
+    Contrato canónico OpenAPI 3.0.3 para los módulos de consulta de disponibilidad, reserva y
+    cancelación de citas médicas, boleta de atención y programación asistencial (especialidades,
+    médicos, horarios semanales y bloqueos por fuerza mayor) del Hospital Regional Docente de
+    Las Mercedes.
+
+    - Autenticación por cookie `HttpOnly; SameSite=Strict` (`hr_session`), salvo `GET /availability` (`@Public()`).
+    - Protección CSRF mediante cabecera `X-CSRF-Token` en operaciones mutantes.
+    - Errores estandarizados en formato RFC 7807 (`application/problem+json`).
+
+servers:
+  - url: /api/v1
+    description: API principal del monolito modular
+
+security:
+  - cookieAuth: []
+
+tags:
+  - name: Disponibilidad
+  - name: Citas
+  - name: Especialidades
+  - name: Médicos
+  - name: Programación Médica
+
+paths:
+  /availability:
+    get:
+      tags: [Disponibilidad]
+      operationId: getAvailability
+      summary: Consultar cupos médicos disponibles (público)
+      description: |
+        Retorna cupos futuros disponibles en zona horaria institucional `America/Lima` (UTC-5),
+        excluyendo citas activas y fechas bloqueadas por fuerza mayor. Utiliza caché Redis (`EX 60`)
+        invalidado al reservar o cancelar citas.
+      security: []
+      parameters:
+        - name: specialtyId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: doctorId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: dateFrom
+          in: query
+          description: Fecha inicial ISO (`YYYY-MM-DD`). Por defecto hoy en `America/Lima`.
+          schema:
+            type: string
+            format: date
+        - name: dateTo
+          in: query
+          description: Fecha final ISO (`YYYY-MM-DD`). Por defecto +14 días.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista de cupos disponibles.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /appointments:
+    get:
+      tags: [Citas]
+      operationId: listAppointments
+      summary: Listar citas del paciente o representado
+      description: |
+        Roles autorizados: `PACIENTE`, `REPRESENTANTE` (con vigencia activa y alcance `CITAS`),
+        `AGENTE_ADMISION` (debe especificar `patientId`).
+      parameters:
+        - name: patientId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AppointmentStatus'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de citas del paciente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAppointmentsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags: [Citas]
+      operationId: bookAppointment
+      summary: Reservar una cita médica con protección anti doble reserva
+      description: |
+        Roles autorizados: `PACIENTE`, `REPRESENTANTE` (alcance `CITAS`), `AGENTE_ADMISION`.
+        Protegida por candado distribuido en Redis, transacción ACID con `pg_advisory_xact_lock`,
+        índice único parcial en PostgreSQL, evento Outbox `APPOINTMENT_CONFIRMED` y auditoría inmutable.
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookAppointmentRequest'
+      responses:
+        '201':
+          description: Cita reservada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookAppointmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /appointments/{id}/cancel:
+    post:
+      tags: [Citas]
+      operationId: cancelAppointment
+      summary: Cancelar una cita médica activa
+      description: |
+        Roles autorizados: `PACIENTE`, `REPRESENTANTE` (alcance `CITAS`), `AGENTE_ADMISION`.
+        Aplica política de anticipación de 24 horas para pacientes/representantes.
+      parameters:
+        - $ref: '#/components/parameters/AppointmentId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAppointmentRequest'
+      responses:
+        '200':
+          description: Cita cancelada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelAppointmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /appointments/{id}/ticket:
+    get:
+      tags: [Citas]
+      operationId: getAppointmentTicket
+      summary: Obtener boleta/comprobante de cita médica
+      description: |
+        Roles autorizados: `PACIENTE`, `REPRESENTANTE` (alcance `CITAS`), `AGENTE_ADMISION`.
+      parameters:
+        - $ref: '#/components/parameters/AppointmentId'
+      responses:
+        '200':
+          description: Comprobante de cita médica.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentTicket'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /specialties:
+    get:
+      tags: [Especialidades]
+      operationId: listSpecialties
+      summary: Listar especialidades médicas
+      parameters:
+        - name: includeInactive
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: Catálogo de especialidades.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpecialtyResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/specialties:
+    post:
+      tags: [Especialidades]
+      operationId: createSpecialty
+      summary: Crear especialidad médica (solo ADMINISTRADOR)
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSpecialtyRequest'
+      responses:
+        '201':
+          description: Especialidad creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialtyResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/specialties/{id}:
+    put:
+      tags: [Especialidades]
+      operationId: updateSpecialty
+      summary: Actualizar especialidad médica (solo ADMINISTRADOR)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSpecialtyRequest'
+      responses:
+        '200':
+          description: Especialidad actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialtyResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /doctors:
+    get:
+      tags: [Médicos]
+      operationId: listDoctors
+      summary: Listar profesionales médicos registrados
+      parameters:
+        - name: specialtyId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: includeInactive
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: Lista de médicos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DoctorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/doctors:
+    post:
+      tags: [Médicos]
+      operationId: registerDoctor
+      summary: Vincular usuario con rol MEDICO a una especialidad y CMP (solo ADMINISTRADOR)
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterDoctorRequest'
+      responses:
+        '201':
+          description: Médico vinculado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DoctorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/schedules:
+    get:
+      tags: [Programación Médica]
+      operationId: listAdminSchedules
+      summary: Listar turnos semanales configurados (solo ADMINISTRADOR)
+      parameters:
+        - name: specialtyId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: doctorId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: dayOfWeek
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 7
+      responses:
+        '200':
+          description: Lista de horarios semanales.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags: [Programación Médica]
+      operationId: configureAdminSchedule
+      summary: Configurar turno semanal de médico y consultorio (solo ADMINISTRADOR)
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigureScheduleRequest'
+      responses:
+        '201':
+          description: Turno semanal creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/schedules/block:
+    post:
+      tags: [Programación Médica]
+      operationId: blockDoctorSchedule
+      summary: Bloquear agenda de médico por fuerza mayor y cancelar citas afectadas (solo ADMINISTRADOR)
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockScheduleRequest'
+      responses:
+        '200':
+          description: Agenda bloqueada y citas notificadas vía Outbox.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockScheduleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/schedules/unblock:
+    post:
+      tags: [Programación Médica]
+      operationId: unblockDoctorSchedule
+      summary: Desbloquear agenda de médico previamente bloqueada (solo ADMINISTRADOR)
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnblockScheduleRequest'
+      responses:
+        '200':
+          description: Bloqueo levantado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnblockScheduleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: hr_session
+
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 32
+        maxLength: 128
+    AppointmentId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+
+  responses:
+    BadRequest:
+      description: Solicitud mal formada.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Unauthorized:
+      description: Sin sesión válida.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: Rol o alcance no autorizado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: Recurso no encontrado o fuera de alcance (FR-014).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: Conflicto de cupo, horario o estado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    UnprocessableEntity:
+      description: Error de validación de negocio.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    TooManyRequests:
+      description: Límite de solicitudes excedido (`RATE_LIMITED`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        instance:
+          type: string
+        requestId:
+          type: string
+
+    AppointmentStatus:
+      type: string
+      enum: [RESERVADA, CONFIRMADA, EN_ATENCION, ATENDIDA, AUSENTE, CANCELADA, CANCELADA_HOSPITAL]
+
+    BookingChannel:
+      type: string
+      enum: [WEB, VENTANILLA]
+
+    AvailableSlot:
+      type: object
+      required: [doctorId, doctorName, cmpNumber, specialtyId, specialtyName, dateTime, consultorio, durationMinutes]
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        doctorName:
+          type: string
+        cmpNumber:
+          type: string
+        specialtyId:
+          type: string
+          format: uuid
+        specialtyName:
+          type: string
+        dateTime:
+          type: string
+          format: date-time
+        consultorio:
+          type: string
+        durationMinutes:
+          type: integer
+
+    AvailabilityResponse:
+      type: object
+      required: [slots, total]
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailableSlot'
+        total:
+          type: integer
+
+    BookAppointmentRequest:
+      type: object
+      required: [doctorId, specialtyId, dateTime]
+      properties:
+        patientId:
+          type: string
+          format: uuid
+        doctorId:
+          type: string
+          format: uuid
+        specialtyId:
+          type: string
+          format: uuid
+        dateTime:
+          type: string
+          format: date-time
+        bookingChannel:
+          $ref: '#/components/schemas/BookingChannel'
+
+    BookAppointmentResponse:
+      type: object
+      required: [id, code, status, dateTime]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        status:
+          $ref: '#/components/schemas/AppointmentStatus'
+        dateTime:
+          type: string
+          format: date-time
+
+    AppointmentResponse:
+      type: object
+      required: [id, code, patientId, patientName, patientDocument, doctorId, doctorName, specialtyId, specialtyName, dateTime, status, consultorio, bookingChannel, createdAt, canCancel]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        patientId:
+          type: string
+          format: uuid
+        patientName:
+          type: string
+        patientDocument:
+          type: string
+        doctorId:
+          type: string
+          format: uuid
+        doctorName:
+          type: string
+        specialtyId:
+          type: string
+          format: uuid
+        specialtyName:
+          type: string
+        dateTime:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/AppointmentStatus'
+        consultorio:
+          type: string
+        bookingChannel:
+          $ref: '#/components/schemas/BookingChannel'
+        cancellationReason:
+          type: string
+        cancelledAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        canCancel:
+          type: boolean
+
+    PaginatedAppointmentsResponse:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppointmentResponse'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+
+    CancelAppointmentRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 255
+
+    CancelAppointmentResponse:
+      type: object
+      required: [id, code, status, cancelledAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        status:
+          $ref: '#/components/schemas/AppointmentStatus'
+        cancelledAt:
+          type: string
+          format: date-time
+
+    AppointmentTicket:
+      type: object
+      required: [appointmentId, ticketCode, hospitalName, patient, doctor, schedule, bookingChannel, issuedAt, instructions, qrPayload]
+      properties:
+        appointmentId:
+          type: string
+          format: uuid
+        ticketCode:
+          type: string
+        hospitalName:
+          type: string
+        patient:
+          type: object
+          required: [id, fullName, documentType, documentNumber]
+          properties:
+            id:
+              type: string
+              format: uuid
+            fullName:
+              type: string
+            documentType:
+              type: string
+            documentNumber:
+              type: string
+        doctor:
+          type: object
+          required: [id, fullName, cmpNumber, specialty]
+          properties:
+            id:
+              type: string
+              format: uuid
+            fullName:
+              type: string
+            cmpNumber:
+              type: string
+            specialty:
+              type: string
+        schedule:
+          type: object
+          required: [dateTime, dateFormatted, timeFormatted, consultorio]
+          properties:
+            dateTime:
+              type: string
+              format: date-time
+            dateFormatted:
+              type: string
+            timeFormatted:
+              type: string
+            consultorio:
+              type: string
+        bookingChannel:
+          $ref: '#/components/schemas/BookingChannel'
+        issuedAt:
+          type: string
+          format: date-time
+        instructions:
+          type: array
+          items:
+            type: string
+        qrPayload:
+          type: string
+
+    CreateSpecialtyRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+
+    UpdateSpecialtyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        active:
+          type: boolean
+
+    SpecialtyResponse:
+      type: object
+      required: [id, code, name, active]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        active:
+          type: boolean
+
+    RegisterDoctorRequest:
+      type: object
+      required: [userId, specialtyId, cmpNumber]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        specialtyId:
+          type: string
+          format: uuid
+        cmpNumber:
+          type: string
+        rneNumber:
+          type: string
+          nullable: true
+
+    DoctorResponse:
+      type: object
+      required: [id, userId, fullName, cmpNumber, specialtyId, specialtyName, active]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        cmpNumber:
+          type: string
+        rneNumber:
+          type: string
+          nullable: true
+        specialtyId:
+          type: string
+          format: uuid
+        specialtyName:
+          type: string
+        active:
+          type: boolean
+
+    ConfigureScheduleRequest:
+      type: object
+      required: [doctorId, dayOfWeek, startTime, endTime, slotDurationMinutes, consultorio]
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        dayOfWeek:
+          type: integer
+          minimum: 1
+          maximum: 7
+        startTime:
+          type: string
+          example: '08:00'
+        endTime:
+          type: string
+          example: '12:00'
+        slotDurationMinutes:
+          type: integer
+        consultorio:
+          type: string
+
+    ScheduleResponse:
+      type: object
+      required: [scheduleId, doctorId, doctorName, cmpNumber, specialtyId, specialtyName, dayOfWeek, startTime, endTime, slotDurationMinutes, consultorio]
+      properties:
+        scheduleId:
+          type: string
+          format: uuid
+        doctorId:
+          type: string
+          format: uuid
+        doctorName:
+          type: string
+        cmpNumber:
+          type: string
+        specialtyId:
+          type: string
+          format: uuid
+        specialtyName:
+          type: string
+        dayOfWeek:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: string
+        slotDurationMinutes:
+          type: integer
+        consultorio:
+          type: string
+
+    BlockScheduleRequest:
+      type: object
+      required: [doctorId, date, reason]
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        reason:
+          type: string
+
+    BlockScheduleResponse:
+      type: object
+      required: [doctorId, date, cancelledAppointmentsCount]
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        cancelledAppointmentsCount:
+          type: integer
+
+    UnblockScheduleRequest:
+      type: object
+      required: [doctorId, date]
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+
+    UnblockScheduleResponse:
+      type: object
+      required: [doctorId, date, unblocked]
+      properties:
+        doctorId:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        unblocked:
+          type: boolean

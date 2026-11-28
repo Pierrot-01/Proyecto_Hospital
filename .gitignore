@@ -2,6 +2,9 @@
 node_modules/
 dist/
 dist-pruebas/
+test-results/
+playwright-report/
+coverage/
 .angular/cache/
 
 # IDE y sistema
@@ -10,7 +13,10 @@ dist-pruebas/
 .DS_Store
 Thumbs.db
 *.log
+.env
+.env.*
+!.env.example
 
 # Entregables y temporales de presentación
-.ppt-build/
+documentacion_HRH/sustentacion-fase-01/.ppt-build/
 

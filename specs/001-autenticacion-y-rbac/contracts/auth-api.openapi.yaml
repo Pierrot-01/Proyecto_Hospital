@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API de Identidad y Acceso — Hospital Regional Docente de Las Mercedes
-  version: 1.0.0
+  version: 2.0.0
   description: |
     Contrato de la feature `001-autenticacion-y-rbac`.
 
@@ -357,6 +357,7 @@ paths:
       tags: [Usuarios]
       operationId: updateUser
       summary: Actualizar datos de una cuenta (solo administrador)
+      description: Al activar una cuenta sin contraseña establecida se exige correo registrado y se encola un enlace de un solo uso para establecerla. El token no se devuelve en la respuesta. Canal de primer acceso del personal aprobado el 2026-11-26.
       parameters:
         - $ref: '#/components/parameters/UserId'
         - $ref: '#/components/parameters/CsrfHeader'
@@ -486,6 +487,27 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /users/{userId}/revoke-sessions:
+    post:
+      tags: [Sesiones]
+      operationId: revokeUserSessionsAlias
+      summary: Alias compatible para revocar todas las sesiones de una cuenta (solo administrador)
+      description: |
+        Alias compatible con `/users/{userId}/sessions/revoke` expuesto por `UsersController`
+        para revocar todas las sesiones activas de una cuenta con auditoría obligatoria.
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '204':
+          description: Sesiones revocadas.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /representations:
     get:
       tags: [Representaciones]
@@ -523,7 +545,11 @@ paths:
       summary: Solicitar una representación
       description: |
         Solo el paciente, su responsable legal o un agente de admisión pueden solicitarla. Un
-        representante no puede delegar en cadena. La solicitud nace en estado `PENDIENTE`.
+        representante no puede delegar en cadena. Conforme a US3 y FR-016, el otorgamiento
+        del titular adulto autenticado o una verificación suficiente de filiación y facultad
+        con evidencia trazable permiten estado `ACTIVA` dentro del alcance y vigencia autorizados.
+        Las solicitudes derivadas a Admisión nacen `PENDIENTE` hasta aprobación con constancia.
+        Una coincidencia de identidad o vínculo interno sin verificación suficiente no concede acceso.
       parameters:
         - $ref: '#/components/parameters/CsrfHeader'
       requestBody:
@@ -581,7 +607,8 @@ paths:
       operationId: approveRepresentation
       summary: Aprobar una representación (agente de admisión)
       description: |
-        Exige evidencia cargada y verificada. Activa la representación con fecha de inicio y fin.
+        Registra la constancia revisada y activa los alcances de la solicitud durante la vigencia indicada.
+        El servidor identifica al agente mediante su sesión y audita la aprobación en la misma transacción.
         El agente no puede aprobar una representación de la que sea representante.
       parameters:
         - $ref: '#/components/parameters/RepresentationId'
@@ -605,8 +632,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          description: Falta la referencia de la constancia o los datos de aprobación son inválidos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
         '409':
-          description: La representación no está en estado `PENDIENTE` o no tiene evidencia.
+          description: La representación ya no está pendiente.
           content:
             application/problem+json:
               schema:
@@ -682,61 +715,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-
-  /representations/{representationId}/evidence/upload-url:
-    post:
-      tags: [Representaciones]
-      operationId: createEvidenceUploadUrl
-      summary: Obtener URL prefirmada para subir evidencia
-      description: |
-        Emite una URL `PUT` de MinIO válida por 15 minutos. Solo se aceptan PDF, JPEG y PNG de
-        hasta 10 MiB. Cada emisión se audita como `EVIDENCE_ACCESS`.
-      parameters:
-        - $ref: '#/components/parameters/RepresentationId'
-        - $ref: '#/components/parameters/CsrfHeader'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EvidenceUploadUrlRequest'
-      responses:
-        '200':
-          description: URL prefirmada emitida.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EvidenceUploadUrlResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-
-  /representations/{representationId}/evidence/download-url:
-    get:
-      tags: [Representaciones]
-      operationId: createEvidenceDownloadUrl
-      summary: Obtener URL prefirmada para descargar evidencia
-      description: Emite una URL `GET` de MinIO válida por 15 minutos y audita el acceso.
-      parameters:
-        - $ref: '#/components/parameters/RepresentationId'
-      responses:
-        '200':
-          description: URL prefirmada emitida.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EvidenceDownloadUrlResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
 
   /audit/events:
     get:
@@ -1359,15 +1337,16 @@ components:
         endsAt:
           type: string
           format: date-time
-        evidenceObjectKey:
-          type: string
-          nullable: true
-          description: Clave devuelta por la URL prefirmada de carga.
 
     ApproveRepresentationRequest:
       type: object
-      required: [startsAt, endsAt]
+      required: [startsAt, endsAt, verificationReference]
       properties:
+        verificationReference:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Referencia o descripción mínima de la constancia revisada por admisión.
         startsAt:
           type: string
           format: date-time
@@ -1437,6 +1416,8 @@ components:
           nullable: true
         hasEvidence:
           type: boolean
+          deprecated: true
+          description: Indicador histórico de archivo adjunto. La aprobación actual admite constancia presencial.
         createdAt:
           type: string
           format: date-time
@@ -1458,49 +1439,6 @@ components:
           type: integer
         total:
           type: integer
-
-    EvidenceUploadUrlRequest:
-      type: object
-      required: [fileName, mimeType, sizeBytes]
-      properties:
-        fileName:
-          type: string
-          maxLength: 200
-        mimeType:
-          type: string
-          enum: [application/pdf, image/jpeg, image/png]
-        sizeBytes:
-          type: integer
-          minimum: 1
-          maximum: 10485760
-
-    EvidenceUploadUrlResponse:
-      type: object
-      required: [uploadUrl, objectKey, expiresAt, requiredHeaders]
-      properties:
-        uploadUrl:
-          type: string
-          format: uri
-        objectKey:
-          type: string
-        expiresAt:
-          type: string
-          format: date-time
-        requiredHeaders:
-          type: object
-          additionalProperties:
-            type: string
-
-    EvidenceDownloadUrlResponse:
-      type: object
-      required: [downloadUrl, expiresAt]
-      properties:
-        downloadUrl:
-          type: string
-          format: uri
-        expiresAt:
-          type: string
-          format: date-time
 
     AuditEvent:
       type: object

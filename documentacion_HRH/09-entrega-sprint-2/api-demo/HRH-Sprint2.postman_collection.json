@@ -1,0 +1,3459 @@
+{
+  "info": {
+    "name": "HRH · Sprint 2 · API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generada desde 58 operaciones OpenAPI. Catálogo para ejecución individual, NO ejecutar completo: requiere varios roles e IDs. Usa primero la carpeta de lectura pública. Las mutaciones requieren confirmación explícita del entorno aislado. Cookies gestionadas por Postman; CSRF se obtiene antes de cada mutación."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const base = pm.variables.replaceIn('{{baseUrl}}').replace(/\\/$/, '');",
+          "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):[0-9]+\\/api\\/v1$/.test(base)) {",
+          "  pm.execution.skipRequest(); throw new Error('Solo se permiten APIs locales con puerto explícito.');",
+          "}",
+          "const method = pm.request.method;",
+          "const url = pm.variables.replaceIn(pm.request.url.toString());",
+          "const sessionAction = /\\/auth\\/(login|logout|refresh)$/.test(url);",
+          "const mutation = !['GET', 'HEAD', 'OPTIONS'].includes(method);",
+          "if (/\\/auth\\/login$/.test(url) && (!pm.variables.get('documentNumber') || !pm.variables.get('password'))) {",
+          "  pm.execution.skipRequest(); throw new Error('Completa documentNumber y password localmente antes del login.');",
+          "}",
+          "if (mutation && !sessionAction && (pm.environment.get('allowMutations') !== 'true' || pm.environment.get('isolatedEnvironmentConfirmed') !== 'true')) {",
+          "  pm.execution.skipRequest(); throw new Error('Operación bloqueada: confirmar entorno aislado y allowMutations en el entorno local.');",
+          "}",
+          "if (url.includes('{{') || url.includes('}}')) {",
+          "  pm.execution.skipRequest(); throw new Error('Completa las variables de ruta antes de enviar.');",
+          "}",
+          "if (mutation) {",
+          "  const response = await pm.sendRequest({url: base + '/auth/csrf', method: 'GET'});",
+          "  if (response.code !== 200 || !response.json().csrfToken) {",
+          "    pm.execution.skipRequest(); throw new Error('No se obtuvo CSRF; no se envió la operación.');",
+          "  }",
+          "  pm.request.headers.upsert({key: 'X-CSRF-Token', value: response.json().csrfToken});",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 · Lectura pública (sin credenciales)",
+      "item": [
+        {
+          "name": "01 · Obtener CSRF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/csrf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Token CSRF y vencimiento presentes', () => {const body=pm.response.json();pm.expect(body.csrfToken).to.be.a('string').and.not.empty;pm.expect(body.expiresAt).to.be.a('string');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 · Validación: fecha inválida",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/availability?dateFrom=fecha-invalida&dateTo=fecha-invalida"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Error estructurado', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "auth · Catálogo (ejecución individual por rol)",
+      "item": [
+        {
+          "name": "GET /health — Estado de salud del sistema",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            },
+            "description": "Estado de salud del sistema\n\n\n\nContrato: auth-api.openapi.yaml · getHealth. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/csrf — Obtener token CSRF para la sesión actual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/csrf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "csrf"
+              ],
+              "query": []
+            },
+            "description": "Obtener token CSRF para la sesión actual\n\nDevuelve el token *double-submit* que debe enviarse en `X-CSRF-Token` en toda\noperación que cambia estado. Rota junto con el refresh token.\n\n\nContrato: auth-api.openapi.yaml · getCsrfToken. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/login — Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "description": "Iniciar sesión\n\nValida credenciales, aplica bloqueo tras 5 fallos en 15 minutos y establece las cookies\n`hr_session` y `hr_refresh`. El mensaje de error es genérico ante cualquier fallo.\n\n\nContrato: auth-api.openapi.yaml · login. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"{{documentNumber}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/logout — Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ],
+              "query": []
+            },
+            "description": "Cerrar sesión\n\nInvalida la sesión en el servidor y limpia las cookies.\n\nContrato: auth-api.openapi.yaml · logout. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/refresh — Renovar la sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ],
+              "query": []
+            },
+            "description": "Renovar la sesión\n\nRota el refresh token y el secreto CSRF. Si se detecta reutilización de un refresh token\nya rotado, la sesión se revoca y se audita `SESSION_REUSE_DETECTED`.\n\n\nContrato: auth-api.openapi.yaml · refreshSession. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/me — Perfil y permisos del usuario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ],
+              "query": []
+            },
+            "description": "Perfil y permisos del usuario autenticado\n\n\n\nContrato: auth-api.openapi.yaml · getCurrentUser. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/password/forgot — Solicitar recuperación de contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password/forgot",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password",
+                "forgot"
+              ],
+              "query": []
+            },
+            "description": "Solicitar recuperación de contraseña\n\nRespuesta genérica con independencia de si la cuenta existe. El correo se encola en\n`outbox`; una falla de SMTP no afecta la respuesta.\n\n\nContrato: auth-api.openapi.yaml · requestPasswordReset. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"{{documentNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([202]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/password/reset — Restablecer contraseña con token de un solo uso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password",
+                "reset"
+              ],
+              "query": []
+            },
+            "description": "Restablecer contraseña con token de un solo uso\n\n\n\nContrato: auth-api.openapi.yaml · resetPassword. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/password/change — Cambiar la contraseña propia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/password/change",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password",
+                "change"
+              ],
+              "query": []
+            },
+            "description": "Cambiar la contraseña propia\n\nInvalida todas las demás sesiones activas del usuario.\n\nContrato: auth-api.openapi.yaml · changePassword. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{currentPassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/sessions — Listar las sesiones activas propias",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ],
+              "query": []
+            },
+            "description": "Listar las sesiones activas propias\n\n\n\nContrato: auth-api.openapi.yaml · listOwnSessions. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /auth/sessions/{sessionId} — Revocar una sesión propia",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions",
+                "{{sessionId}}"
+              ],
+              "query": []
+            },
+            "description": "Revocar una sesión propia\n\n\n\nContrato: auth-api.openapi.yaml · revokeOwnSession. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"sessionId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /users — Listar usuarios (solo administrador)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "role",
+                  "value": "{{role}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "q",
+                  "value": "{{q}}",
+                  "disabled": true,
+                  "description": "Búsqueda por documento, nombres o correo."
+                }
+              ]
+            },
+            "description": "Listar usuarios (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · listUsers. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users — Crear cuenta (solo administrador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": []
+            },
+            "description": "Crear cuenta (solo administrador)\n\nLa cuenta se crea en estado `INACTIVO` hasta su activación explícita.\n\nContrato: auth-api.openapi.yaml · createUser. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"{{documentNumber}}\",\n  \"firstName\": \"{{firstName}}\",\n  \"lastName\": \"{{lastName}}\",\n  \"roles\": [\n    \"PACIENTE\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /users/{userId} — Obtener una cuenta (solo administrador)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ],
+              "query": []
+            },
+            "description": "Obtener una cuenta (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · getUser. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"userId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /users/{userId} — Actualizar datos de una cuenta (solo administrador)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ],
+              "query": []
+            },
+            "description": "Actualizar datos de una cuenta (solo administrador)\n\nAl activar una cuenta sin contraseña establecida se exige correo registrado y se encola un enlace de un solo uso para establecerla. El token no se devuelve en la respuesta. Canal de primer acceso del personal aprobado el 2026-11-26.\n\nContrato: auth-api.openapi.yaml · updateUser. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"userId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /users/{userId}/roles — Reemplazar los roles de una cuenta (solo administrador)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "roles"
+              ],
+              "query": []
+            },
+            "description": "Reemplazar los roles de una cuenta (solo administrador)\n\nReemplaza el conjunto completo de roles. No permite dejar el sistema sin ningún\nadministrador activo. Cada cambio se audita como `ROLE_ASSIGNED` / `ROLE_REVOKED`.\n\n\nContrato: auth-api.openapi.yaml · replaceUserRoles. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": [\n    \"PACIENTE\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"userId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /users/{userId}/roles/{roleCode} — Retirar un rol de una cuenta (solo administrador)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/roles/{{roleCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "roles",
+                "{{roleCode}}"
+              ],
+              "query": []
+            },
+            "description": "Retirar un rol de una cuenta (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · removeUserRole. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"userId\",\"roleCode\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users/{userId}/unlock — Desbloquear una cuenta (solo administrador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/unlock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "unlock"
+              ],
+              "query": []
+            },
+            "description": "Desbloquear una cuenta (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · unlockUser. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"userId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users/{userId}/sessions/revoke — Revocar todas las sesiones de una cuenta (solo administrador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/sessions/revoke",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "sessions",
+                "revoke"
+              ],
+              "query": []
+            },
+            "description": "Revocar todas las sesiones de una cuenta (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · revokeUserSessions. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"userId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /users/{userId}/revoke-sessions — Alias compatible para revocar todas las sesiones de una cuenta (solo administrador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/revoke-sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}",
+                "revoke-sessions"
+              ],
+              "query": []
+            },
+            "description": "Alias compatible para revocar todas las sesiones de una cuenta (solo administrador)\n\nAlias compatible con `/users/{userId}/sessions/revoke` expuesto por `UsersController`\npara revocar todas las sesiones activas de una cuenta con auditoría obligatoria.\n\n\nContrato: auth-api.openapi.yaml · revokeUserSessionsAlias. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"userId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /representations — Listar representaciones visibles para el usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/representations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "representations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "patientId",
+                  "value": "{{patientId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar representaciones visibles para el usuario\n\nUn paciente ve las que lo representan; un representante ve las que ejerce; un agente de\nadmisión ve las pendientes de verificación; un auditor solo metadatos dentro de su alcance.\n\n\nContrato: auth-api.openapi.yaml · listRepresentations. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /representations — Solicitar una representación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/representations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "representations"
+              ],
+              "query": []
+            },
+            "description": "Solicitar una representación\n\nSolo el paciente, su responsable legal o un agente de admisión pueden solicitarla. Un\nrepresentante no puede delegar en cadena. Conforme a US3 y FR-016, el otorgamiento\ndel titular adulto autenticado o una verificación suficiente de filiación y facultad\ncon evidencia trazable permiten estado `ACTIVA` dentro del alcance y vigencia autorizados.\nLas solicitudes derivadas a Admisión nacen `PENDIENTE` hasta aprobación con constancia.\nUna coincidencia de identidad o vínculo interno sin verificación suficiente no concede acceso.\n\n\nContrato: auth-api.openapi.yaml · createRepresentation. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"representativeDocumentType\": \"DNI\",\n  \"representativeDocumentNumber\": \"{{representativeDocumentNumber}}\",\n  \"scopes\": [\n    \"CITAS\"\n  ],\n  \"startsAt\": \"{{startsAt}}\",\n  \"endsAt\": \"{{endsAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /representations/{representationId} — Obtener una representación",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/representations/{{representationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "representations",
+                "{{representationId}}"
+              ],
+              "query": []
+            },
+            "description": "Obtener una representación\n\n\n\nContrato: auth-api.openapi.yaml · getRepresentation. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"representationId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /representations/{representationId}/approve — Aprobar una representación (agente de admisión)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/representations/{{representationId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "representations",
+                "{{representationId}}",
+                "approve"
+              ],
+              "query": []
+            },
+            "description": "Aprobar una representación (agente de admisión)\n\nRegistra la constancia revisada y activa los alcances de la solicitud durante la vigencia indicada.\nEl servidor identifica al agente mediante su sesión y audita la aprobación en la misma transacción.\nEl agente no puede aprobar una representación de la que sea representante.\n\n\nContrato: auth-api.openapi.yaml · approveRepresentation. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verificationReference\": \"{{verificationReference}}\",\n  \"startsAt\": \"{{startsAt}}\",\n  \"endsAt\": \"{{endsAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"representationId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /representations/{representationId}/reject — Rechazar una representación (agente de admisión)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/representations/{{representationId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "representations",
+                "{{representationId}}",
+                "reject"
+              ],
+              "query": []
+            },
+            "description": "Rechazar una representación (agente de admisión)\n\n\n\nContrato: auth-api.openapi.yaml · rejectRepresentation. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"{{reason}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"representationId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /representations/{representationId}/revoke — Revocar una representación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/representations/{{representationId}}/revoke",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "representations",
+                "{{representationId}}",
+                "revoke"
+              ],
+              "query": []
+            },
+            "description": "Revocar una representación\n\nSolo el paciente, su responsable legal o un administrador. Aplica de inmediato a nuevas\nsolicitudes y en un máximo de 60 segundos a las sesiones activas del representante.\n\n\nContrato: auth-api.openapi.yaml · revokeRepresentation. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"{{reason}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"representationId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /audit/events — Consultar eventos de auditoría dentro del alcance del auditor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "from",
+                  "value": "{{from}}",
+                  "disabled": true,
+                  "description": "Inicio del rango (UTC, inclusive)."
+                },
+                {
+                  "key": "to",
+                  "value": "{{to}}",
+                  "disabled": true,
+                  "description": "Fin del rango (UTC, inclusive)."
+                },
+                {
+                  "key": "actorUserId",
+                  "value": "{{actorUserId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "eventType",
+                  "value": "{{eventType}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "resourceType",
+                  "value": "{{resourceType}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "resourceId",
+                  "value": "{{resourceId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "result",
+                  "value": "{{result}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Consultar eventos de auditoría dentro del alcance del auditor\n\nSolo el rol `AUDITOR` con alcances activos. Un auditor sin alcances no ve ningún evento.\nCada consulta se audita como `AUDIT_QUERY`.\n\n\nContrato: auth-api.openapi.yaml · listAuditEvents. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /audit/events/{eventId} — Obtener un evento de auditoría",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit",
+                "events",
+                "{{eventId}}"
+              ],
+              "query": []
+            },
+            "description": "Obtener un evento de auditoría\n\n\n\nContrato: auth-api.openapi.yaml · getAuditEvent. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"eventId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /audit/scopes — Listar alcances de auditoría (solo administrador)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit/scopes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit",
+                "scopes"
+              ],
+              "query": []
+            },
+            "description": "Listar alcances de auditoría (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · listAuditScopes. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /audit/scopes — Otorgar un alcance de auditoría (solo administrador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit/scopes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit",
+                "scopes"
+              ],
+              "query": []
+            },
+            "description": "Otorgar un alcance de auditoría (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · createAuditScope. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auditorUserId\": \"{{auditorUserId}}\",\n  \"scopeType\": \"MODULE\",\n  \"scopeRef\": \"{{scopeRef}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /audit/scopes/{scopeId} — Revocar un alcance de auditoría (solo administrador)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit/scopes/{{scopeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit",
+                "scopes",
+                "{{scopeId}}"
+              ],
+              "query": []
+            },
+            "description": "Revocar un alcance de auditoría (solo administrador)\n\n\n\nContrato: auth-api.openapi.yaml · revokeAuditScope. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"scopeId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "appointments · Catálogo (ejecución individual por rol)",
+      "item": [
+        {
+          "name": "GET /availability — Consultar cupos médicos disponibles (público)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "specialtyId",
+                  "value": "{{specialtyId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "dateFrom",
+                  "value": "{{dateFrom}}",
+                  "disabled": true,
+                  "description": "Fecha inicial ISO (`YYYY-MM-DD`). Por defecto hoy en `America/Lima`."
+                },
+                {
+                  "key": "dateTo",
+                  "value": "{{dateTo}}",
+                  "disabled": true,
+                  "description": "Fecha final ISO (`YYYY-MM-DD`). Por defecto +14 días."
+                }
+              ]
+            },
+            "description": "Consultar cupos médicos disponibles (público)\n\nRetorna cupos futuros disponibles en zona horaria institucional `America/Lima` (UTC-5),\nexcluyendo citas activas y fechas bloqueadas por fuerza mayor. Utiliza caché Redis (`EX 60`)\ninvalidado al reservar o cancelar citas.\n\n\nContrato: appointments-api.openapi.yaml · getAvailability. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /appointments — Listar citas del paciente o representado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "patientId",
+                  "value": "{{patientId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "page",
+                  "value": "{{page}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar citas del paciente o representado\n\nRoles autorizados: `PACIENTE`, `REPRESENTANTE` (con vigencia activa y alcance `CITAS`),\n`AGENTE_ADMISION` (debe especificar `patientId`).\n\n\nContrato: appointments-api.openapi.yaml · listAppointments. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /appointments — Reservar una cita médica con protección anti doble reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "appointments"
+              ],
+              "query": []
+            },
+            "description": "Reservar una cita médica con protección anti doble reserva\n\nRoles autorizados: `PACIENTE`, `REPRESENTANTE` (alcance `CITAS`), `AGENTE_ADMISION`.\nProtegida por candado distribuido en Redis, transacción ACID con `pg_advisory_xact_lock`,\níndice único parcial en PostgreSQL, evento Outbox `APPOINTMENT_CONFIRMED` y auditoría inmutable.\n\n\nContrato: appointments-api.openapi.yaml · bookAppointment. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"specialtyId\": \"{{specialtyId}}\",\n  \"dateTime\": \"{{dateTime}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /appointments/{id}/cancel — Cancelar una cita médica activa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/appointments/{{cancelAppointment_id}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "appointments",
+                "{{cancelAppointment_id}}",
+                "cancel"
+              ],
+              "query": []
+            },
+            "description": "Cancelar una cita médica activa\n\nRoles autorizados: `PACIENTE`, `REPRESENTANTE` (alcance `CITAS`), `AGENTE_ADMISION`.\nAplica política de anticipación de 24 horas para pacientes/representantes.\n\n\nContrato: appointments-api.openapi.yaml · cancelAppointment. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"{{reason}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"cancelAppointment_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /appointments/{id}/ticket — Obtener boleta/comprobante de cita médica",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/appointments/{{getAppointmentTicket_id}}/ticket",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "appointments",
+                "{{getAppointmentTicket_id}}",
+                "ticket"
+              ],
+              "query": []
+            },
+            "description": "Obtener boleta/comprobante de cita médica\n\nRoles autorizados: `PACIENTE`, `REPRESENTANTE` (alcance `CITAS`), `AGENTE_ADMISION`.\n\n\nContrato: appointments-api.openapi.yaml · getAppointmentTicket. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"getAppointmentTicket_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /specialties — Listar especialidades médicas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/specialties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "specialties"
+              ],
+              "query": [
+                {
+                  "key": "includeInactive",
+                  "value": "{{includeInactive}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar especialidades médicas\n\n\n\nContrato: appointments-api.openapi.yaml · listSpecialties. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/specialties — Crear especialidad médica (solo ADMINISTRADOR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/specialties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "specialties"
+              ],
+              "query": []
+            },
+            "description": "Crear especialidad médica (solo ADMINISTRADOR)\n\n\n\nContrato: appointments-api.openapi.yaml · createSpecialty. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{code}}\",\n  \"name\": \"{{name}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /admin/specialties/{id} — Actualizar especialidad médica (solo ADMINISTRADOR)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/specialties/{{updateSpecialty_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "specialties",
+                "{{updateSpecialty_id}}"
+              ],
+              "query": []
+            },
+            "description": "Actualizar especialidad médica (solo ADMINISTRADOR)\n\n\n\nContrato: appointments-api.openapi.yaml · updateSpecialty. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"updateSpecialty_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /doctors — Listar profesionales médicos registrados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "specialtyId",
+                  "value": "{{specialtyId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "includeInactive",
+                  "value": "{{includeInactive}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar profesionales médicos registrados\n\n\n\nContrato: appointments-api.openapi.yaml · listDoctors. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/doctors — Vincular usuario con rol MEDICO a una especialidad y CMP (solo ADMINISTRADOR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "doctors"
+              ],
+              "query": []
+            },
+            "description": "Vincular usuario con rol MEDICO a una especialidad y CMP (solo ADMINISTRADOR)\n\n\n\nContrato: appointments-api.openapi.yaml · registerDoctor. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"specialtyId\": \"{{specialtyId}}\",\n  \"cmpNumber\": \"{{cmpNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /admin/schedules — Listar turnos semanales configurados (solo ADMINISTRADOR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/schedules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "schedules"
+              ],
+              "query": [
+                {
+                  "key": "specialtyId",
+                  "value": "{{specialtyId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "doctorId",
+                  "value": "{{doctorId}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "dayOfWeek",
+                  "value": "{{dayOfWeek}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar turnos semanales configurados (solo ADMINISTRADOR)\n\n\n\nContrato: appointments-api.openapi.yaml · listAdminSchedules. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/schedules — Configurar turno semanal de médico y consultorio (solo ADMINISTRADOR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/schedules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "schedules"
+              ],
+              "query": []
+            },
+            "description": "Configurar turno semanal de médico y consultorio (solo ADMINISTRADOR)\n\n\n\nContrato: appointments-api.openapi.yaml · configureAdminSchedule. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"dayOfWeek\": 1,\n  \"startTime\": \"08:00\",\n  \"endTime\": \"12:00\",\n  \"slotDurationMinutes\": 1,\n  \"consultorio\": \"{{consultorio}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/schedules/block — Bloquear agenda de médico por fuerza mayor y cancelar citas afectadas (solo ADMINISTRADOR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/schedules/block",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "schedules",
+                "block"
+              ],
+              "query": []
+            },
+            "description": "Bloquear agenda de médico por fuerza mayor y cancelar citas afectadas (solo ADMINISTRADOR)\n\n\n\nContrato: appointments-api.openapi.yaml · blockDoctorSchedule. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"{{date}}\",\n  \"reason\": \"{{reason}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /admin/schedules/unblock — Desbloquear agenda de médico previamente bloqueada (solo ADMINISTRADOR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/schedules/unblock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "schedules",
+                "unblock"
+              ],
+              "query": []
+            },
+            "description": "Desbloquear agenda de médico previamente bloqueada (solo ADMINISTRADOR)\n\n\n\nContrato: appointments-api.openapi.yaml · unblockDoctorSchedule. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"{{date}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "diagnostics · Catálogo (ejecución individual por rol)",
+      "item": [
+        {
+          "name": "GET /diagnostics/laboratory/results — Listar resultados cargados del servicio de laboratorio (incluye observaciones y versión vigente)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/laboratory/results",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "laboratory",
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "patientDocument",
+                  "value": "{{patientDocument}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar resultados cargados del servicio de laboratorio (incluye observaciones y versión vigente)\n\n\n\nContrato: diagnostics-api.openapi.yaml · listLaboratoryResults. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /diagnostics/laboratory/results — Cargar informe analítico de laboratorio en PDF por streaming multipart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/laboratory/results",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "laboratory",
+                "results"
+              ],
+              "query": []
+            },
+            "description": "Cargar informe analítico de laboratorio en PDF por streaming multipart\n\n\n\nContrato: diagnostics-api.openapi.yaml · uploadLaboratoryResult. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "patientDocument",
+                  "type": "text",
+                  "value": "{{patientDocument}}",
+                  "disabled": false
+                },
+                {
+                  "key": "patientId",
+                  "type": "text",
+                  "value": "{{patientId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "area",
+                  "type": "text",
+                  "value": "{{area}}",
+                  "disabled": false
+                },
+                {
+                  "key": "examCode",
+                  "type": "text",
+                  "value": "{{examCode}}",
+                  "disabled": false
+                },
+                {
+                  "key": "examName",
+                  "type": "text",
+                  "value": "{{examName}}",
+                  "disabled": false
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Selecciona archivo local DEMO válido; se envía como multipart.",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /diagnostics/laboratory/results/{id}/file — Rectificar archivo PDF de laboratorio en PENDIENTE_VALIDACION o RECHAZADO",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/laboratory/results/{{rectifyLaboratoryResultFile_id}}/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "laboratory",
+                "results",
+                "{{rectifyLaboratoryResultFile_id}}",
+                "file"
+              ],
+              "query": []
+            },
+            "description": "Rectificar archivo PDF de laboratorio en PENDIENTE_VALIDACION o RECHAZADO\n\n\n\nContrato: diagnostics-api.openapi.yaml · rectifyLaboratoryResultFile. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "expectedVersion",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Selecciona archivo local DEMO válido; se envía como multipart.",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"rectifyLaboratoryResultFile_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /diagnostics/imaging/studies — Listar estudios cargados del servicio de imágenes (incluye observaciones y versión vigente)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/imaging/studies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "imaging",
+                "studies"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "{{status}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                },
+                {
+                  "key": "patientDocument",
+                  "value": "{{patientDocument}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar estudios cargados del servicio de imágenes (incluye observaciones y versión vigente)\n\n\n\nContrato: diagnostics-api.openapi.yaml · listImagingStudies. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /diagnostics/imaging/studies — Cargar estudio de imágenes (informe PDF + hasta 3 placas JPEG/PNG) por multipart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/imaging/studies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "imaging",
+                "studies"
+              ],
+              "query": []
+            },
+            "description": "Cargar estudio de imágenes (informe PDF + hasta 3 placas JPEG/PNG) por multipart\n\n\n\nContrato: diagnostics-api.openapi.yaml · uploadImagingStudy. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "patientDocument",
+                  "type": "text",
+                  "value": "{{patientDocument}}",
+                  "disabled": false
+                },
+                {
+                  "key": "patientId",
+                  "type": "text",
+                  "value": "{{patientId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "modality",
+                  "type": "text",
+                  "value": "{{modality}}",
+                  "disabled": false
+                },
+                {
+                  "key": "studyCode",
+                  "type": "text",
+                  "value": "{{studyCode}}",
+                  "disabled": false
+                },
+                {
+                  "key": "studyName",
+                  "type": "text",
+                  "value": "{{studyName}}",
+                  "disabled": false
+                },
+                {
+                  "key": "report",
+                  "type": "file",
+                  "src": [],
+                  "description": "Selecciona archivo local DEMO válido; se envía como multipart.",
+                  "disabled": false
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": [],
+                  "description": "Selecciona archivo local DEMO válido; se envía como multipart.",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /diagnostics/imaging/studies/{id}/file — Rectificar informe PDF e imágenes clave en PENDIENTE_VALIDACION o RECHAZADO",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/imaging/studies/{{rectifyImagingStudyFile_id}}/file",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "imaging",
+                "studies",
+                "{{rectifyImagingStudyFile_id}}",
+                "file"
+              ],
+              "query": []
+            },
+            "description": "Rectificar informe PDF e imágenes clave en PENDIENTE_VALIDACION o RECHAZADO\n\n\n\nContrato: diagnostics-api.openapi.yaml · rectifyImagingStudyFile. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "expectedVersion",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "replaceImages",
+                  "type": "text",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "report",
+                  "type": "file",
+                  "src": [],
+                  "description": "Selecciona archivo local DEMO válido; se envía como multipart.",
+                  "disabled": false
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": [],
+                  "description": "Selecciona archivo local DEMO válido; se envía como multipart.",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"rectifyImagingStudyFile_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /diagnostics/validation/pending — Listar estudios pendientes de validación facultativa",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/validation/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "validation",
+                "pending"
+              ],
+              "query": [
+                {
+                  "key": "serviceType",
+                  "value": "{{serviceType}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar estudios pendientes de validación facultativa\n\n\n\nContrato: diagnostics-api.openapi.yaml · listPendingDiagnosticValidations. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /diagnostics/validation/{id}/preview — Emitir URLs temporales internas (300 s) de lectura de informe y placas para revisión médica",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/validation/{{previewDiagnosticStudyForValidation_id}}/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "validation",
+                "{{previewDiagnosticStudyForValidation_id}}",
+                "preview"
+              ],
+              "query": []
+            },
+            "description": "Emitir URLs temporales internas (300 s) de lectura de informe y placas para revisión médica\n\n\n\nContrato: diagnostics-api.openapi.yaml · previewDiagnosticStudyForValidation. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"previewDiagnosticStudyForValidation_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /diagnostics/validation/{id}/validate — Aprobar con firma HMAC-SHA256 o rechazar con observación técnica un estudio diagnóstico",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/validation/{{validateDiagnosticStudy_id}}/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "validation",
+                "{{validateDiagnosticStudy_id}}",
+                "validate"
+              ],
+              "query": []
+            },
+            "description": "Aprobar con firma HMAC-SHA256 o rechazar con observación técnica un estudio diagnóstico\n\n\n\nContrato: diagnostics-api.openapi.yaml · validateDiagnosticStudy. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"validateDiagnosticStudy_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /diagnostics/results/contexts — Listar contextos de pacientes accesibles (titular y representados con alcance RESULTADOS vigente)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/results/contexts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "results",
+                "contexts"
+              ],
+              "query": []
+            },
+            "description": "Listar contextos de pacientes accesibles (titular y representados con alcance RESULTADOS vigente)\n\n\n\nContrato: diagnostics-api.openapi.yaml · listAccessibleDiagnosticPatientContexts. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of []) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /diagnostics/results/patient/{patientId} — Listar estudios diagnósticos de un paciente titular o representado autorizado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/results/patient/{{patientId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "results",
+                "patient",
+                "{{patientId}}"
+              ],
+              "query": [
+                {
+                  "key": "serviceType",
+                  "value": "{{serviceType}}",
+                  "disabled": true,
+                  "description": "Opcional: habilitar después de completar"
+                }
+              ]
+            },
+            "description": "Listar estudios diagnósticos de un paciente titular o representado autorizado\n\n\n\nContrato: diagnostics-api.openapi.yaml · listPatientDiagnosticResults. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"patientId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /diagnostics/results/{id}/download — Generar URL prefirmada temporal (900 s) para descargar informe PDF validado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/results/{{generateDiagnosticReportDownloadUrl_id}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "results",
+                "{{generateDiagnosticReportDownloadUrl_id}}",
+                "download"
+              ],
+              "query": []
+            },
+            "description": "Generar URL prefirmada temporal (900 s) para descargar informe PDF validado\n\n\n\nContrato: diagnostics-api.openapi.yaml · generateDiagnosticReportDownloadUrl. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"generateDiagnosticReportDownloadUrl_id\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /diagnostics/results/{id}/assets/{assetId}/download — Generar URL prefirmada temporal (900 s) para descargar imagen clave validada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json, application/problem+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/diagnostics/results/{{generateDiagnosticAssetDownloadUrl_id}}/assets/{{assetId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostics",
+                "results",
+                "{{generateDiagnosticAssetDownloadUrl_id}}",
+                "assets",
+                "{{assetId}}",
+                "download"
+              ],
+              "query": []
+            },
+            "description": "Generar URL prefirmada temporal (900 s) para descargar imagen clave validada\n\n\n\nContrato: diagnostics-api.openapi.yaml · generateDiagnosticAssetDownloadUrl. Completa variables y cuerpo con datos del entorno aislado. Los ejemplos no son fixtures provisionados. Usa el rol que exige la API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const key of [\"generateDiagnosticAssetDownloadUrl_id\",\"assetId\"]) { if (!pm.variables.get(key)) { pm.execution.skipRequest(); throw new Error('Completa la variable de ruta: ' + key); } }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estado exitoso documentado', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "if (pm.response.code >= 400) { pm.test('Error Problem Details', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json')); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+name: hhrh-infra
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: hhrh-postgres
+    environment:
+      POSTGRES_DB: hhrh
+      POSTGRES_USER: hhrh_admin
+      POSTGRES_PASSWORD: hhrh_admin_password
+    ports:
+      - '5432:5432'
+    volumes:
+      - hhrh-pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hhrh_admin -d hhrh']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: hhrh-redis
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '6379:6379'
+    volumes:
+      - hhrh-redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: hhrh-minio:RELEASE.2025-10-15T17-29-55Z
+    pull_policy: build
+    build:
+      context: ./minio
+    container_name: hhrh-minio
+    command: server /data --console-address ':9001'
+    environment:
+      MINIO_ROOT_USER: hhrh_minio
+      MINIO_ROOT_PASSWORD: hhrh_minio_password
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - hhrh-miniodata:/data
+      - ./minio/policies:/policies:ro
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', 'http://localhost:9000/minio/health/ready']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: hhrh-mailhog
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+volumes:
+  hhrh-pgdata:
+  hhrh-redisdata:
+  hhrh-miniodata:

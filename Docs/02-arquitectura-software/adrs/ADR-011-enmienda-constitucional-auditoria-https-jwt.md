@@ -9,7 +9,7 @@
 
 ## 1. Contexto y Problema
 
-Durante la revisión cruzada del mensaje #004 en el buzón `.agents/inbox/`, el agente OpenCode detectó dos compromisos regulatorios y una salvaguarda de seguridad presentes en el documento fuente `sdd metodologi/05-constitucion-oficial-proyecto.md` que debían quedar formalmente blindados en `.specify/memory/constitution.md`:
+Durante la revisión cruzada del mensaje #004 en el buzón `.agents/inbox/`, el agente OpenCode detectó dos compromisos regulatorios y una salvaguarda de seguridad presentes en el documento fuente `Docs/06-metodologia-sdd/05-constitucion-oficial-proyecto.md` que debían quedar formalmente blindados en `.specify/memory/constitution.md`:
 
 1. La exigencia de trazabilidad y no repudio para informes médicos clínicos (auditoría forense).
 2. La obligación de transporte seguro mediante HTTPS estricto en todos los endpoints cliente-servidor.

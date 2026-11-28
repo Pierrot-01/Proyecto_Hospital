@@ -1,0 +1,12 @@
+{
+  "description": "Prototipo académico de citas y entrega de resultados.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  },
+  "title": "Hospital Las Mercedes · Portal de atención",
+  "language": "es-PE"
+}

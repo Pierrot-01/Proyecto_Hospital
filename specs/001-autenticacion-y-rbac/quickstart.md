@@ -46,7 +46,7 @@ DATABASE_ADMIN_URL=postgresql://hhrh_admin:hhrh_admin_password@localhost:5432/hh
 # Redis
 REDIS_URL=redis://localhost:6379
 
-# MinIO
+# MinIO del entorno compartido (configuración histórica; V-06 usa acreditación presencial)
 MINIO_ENDPOINT=localhost
 MINIO_PORT=9000
 MINIO_USE_SSL=false
@@ -192,17 +192,16 @@ Cobertura mínima: **80% en `domain/`** (Compuerta 4).
 
 ### V-06. Representación autorizada
 
-1. Crear `PACIENTE` y `REPRESENTANTE`.
-2. `POST /representations` como paciente con alcance `CITAS`.
-3. `POST /representations/{id}/evidence/upload-url` y subir el PDF a MinIO.
-4. `POST /representations/{id}/approve` como `AGENTE_ADMISION`.
-5. **Esperado**: `200`, estado `ACTIVA`, `startsAt`/`endsAt` definidos.
-6. El representante consulta citas del paciente: `200` dentro del alcance.
-7. `POST /representations/{id}/revoke` como paciente.
-8. **Esperado**: nuevas solicitudes del representante → `403`; sesiones activas pierden acceso en
-   ≤ 60 segundos.
+1. Preparar dos casos con el simulador académico y alcance `CITAS`. Con filiación y facultad confirmadas, esperar activación automática y registro del origen de la verificación. Con identidad coincidente pero evidencia insuficiente, esperar estado pendiente y acceso denegado. Repetir con el verificador indisponible. Continuar los pasos de revisión manual con una solicitud pendiente.
+2. Como agente de admisión, intentar aprobar sin constancia o con una referencia en blanco. Esperar rechazo de validación y comprobar que continúa pendiente.
+3. Enviar `POST /representations/{id}/approve` con fechas válidas y `verificationReference` (ejemplo ficticio: «Constancia de tutela revisada en ventanilla»). Usar la sesión del agente y el token CSRF.
+4. Comprobar estado activo, agente verificador tomado de la sesión, vigencia, alcance y auditoría. Intentar aprobar con una cuenta sin permiso y verificar que el intento no modifica el vínculo.
+5. En el recorrido integrado, comprobar acceso a citas del paciente y denegación a resultados. Revocar y comprobar que la siguiente solicitud de acceso por representación se deniega.
+6. Con otra solicitud, rechazarla desde admisión y verificar que no concede acceso. El recorrido completo se realiza sin subir ni descargar archivos de acreditación.
 
 ### V-07. Administración de cuentas
+
+**Primer acceso del personal (canal aprobado el 2026-11-26):** tras crear la cuenta INACTIVA con correo, activarla mediante `PATCH /users/{id}`. Comprobar que el correo lleva al origen `WEB_PUBLIC_ORIGIN`, ruta `/reset-password`, con token exclusivamente en fragmento. Abrir el enlace, establecer contraseña, iniciar sesión y comprobar los permisos asignados. Sin correo, la activación devuelve 422; comprobar también caducidad, uso único y reintento SMTP. La prueba de API no sustituye la comprobación de este recorrido en navegador.
 
 1. Autenticarse como `ADMINISTRADOR`.
 2. `POST /users` con documento nuevo → `201`, estado `INACTIVO`.
@@ -257,7 +256,7 @@ pnpm --filter @hhrh/contracts openapi:check
 pnpm --filter @hhrh/contracts openapi:lint
 ```
 
-**Esperado**: sin diferencias entre Zod y el YAML; OpenAPI 3.0.3 válido.
+**Esperado**: el YAML publicado coincide con la copia canónica y supera el lint. Verificar además con Zod que una constancia en blanco falla y una referencia válida se acepta.
 
 ---
 
@@ -269,8 +268,8 @@ pnpm --filter @hhrh/contracts openapi:lint
 | `403 AUTH_CSRF_INVALID` | Falta `X-CSRF-Token` o la cookie `hr_csrf` | Llamar `GET /auth/csrf` y reenviar. |
 | Correos no llegan | Worker de Outbox detenido | Revisar logs de `outbox.worker` y MailHog. |
 | `permission denied for table audit_events` al migrar | Rol sin privilegios | Ejecutar migraciones con `DATABASE_ADMIN_URL`. |
-| Imágenes no cargan | Bucket o CORS de MinIO | Verificar `MINIO_BUCKET_EVIDENCE` y política CORS. |
-| `openapi:check` falla | YAML editado a mano | Regenerar desde Zod. |
+| La aprobación sigue pendiente | Constancia vacía o sesión sin permiso | Revisar la referencia y la identidad del agente de admisión. |
+| `openapi:check` falla | YAML editado a mano | Regenerar la copia publicada desde el YAML canónico. |
 
 ---
 

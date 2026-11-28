@@ -1,0 +1,936 @@
+openapi: 3.0.3
+info:
+  title: API Clínica de Diagnósticos (Carga, Validación Médica y Entrega MinIO) — Hospital Regional Docente de Las Mercedes
+  version: 1.0.0
+  description: |
+    Contrato unificado de las features `004-carga-resultados-laboratorio`, `005-validacion-medica`
+    y `006-entrega-resultados-minio`.
+
+    Invariantes arquitectónicos:
+    - La ingesta y rectificación de binarios clínicos emplea exclusivamente `multipart/form-data`
+      por streaming (`@fastify/multipart`) con cálculo de SHA-256 en vuelo hacia MinIO S3.
+    - Límites estrictos (RC05 y RC06): informe PDF <= 10 MB (`application/pdf`), hasta 3 imágenes
+      representativas JPEG/PNG <= 5 MB cada una (`image/jpeg`, `image/png`).
+    - Control optimista de versiones (`expectedVersion`) + bloqueo transaccional en PostgreSQL:
+      ninguna rectificación sobrescribe silenciosamente otra rectificación ni un informe `VALIDADO`.
+    - Todo cambio de estado (`APPROVE` / `REJECT` / carga / rectificación) se ejecuta dentro de
+      `DiagnosticsUnitOfWork` registrando auditoría encadenada y, en aprobación, evento `outbox`.
+    - La entrega al paciente o representante acreditado emite URLs prefirmadas con TTL <= 900 s.
+  contact:
+    name: Equipo de Arquitectura — Proyecto HRH
+  license:
+    name: Uso académico interno
+
+servers:
+  - url: https://api.hospital-las-mercedes.local/api/v1
+    description: Producción (HTTPS obligatorio + HSTS)
+  - url: http://localhost:3000/api/v1
+    description: Desarrollo local
+
+tags:
+  - name: Laboratorio (004)
+  - name: Imágenes Diagnósticas (004)
+  - name: Validación Médica (005)
+  - name: Entrega de Resultados (006)
+
+security:
+  - cookieAuth: []
+
+paths:
+  /diagnostics/laboratory/results:
+    get:
+      tags: [Laboratorio (004)]
+      operationId: listLaboratoryResults
+      summary: Listar resultados cargados del servicio de laboratorio (incluye observaciones y versión vigente)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/DiagnosticStatus'
+        - name: patientDocument
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 12
+      responses:
+        '200':
+          description: Lista de resultados de laboratorio ordenados por última actualización.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosticResultItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    post:
+      tags: [Laboratorio (004)]
+      operationId: uploadLaboratoryResult
+      summary: Cargar informe analítico de laboratorio en PDF por streaming multipart
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadLabResultMultipartRequest'
+      responses:
+        '201':
+          description: Informe almacenado en MinIO y registrado en PENDIENTE_VALIDACION.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadLabResultResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /diagnostics/laboratory/results/{id}/file:
+    put:
+      tags: [Laboratorio (004)]
+      operationId: rectifyLaboratoryResultFile
+      summary: Rectificar archivo PDF de laboratorio en PENDIENTE_VALIDACION o RECHAZADO
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - $ref: '#/components/parameters/ResultIdPath'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RectifyLabResultMultipartRequest'
+      responses:
+        '200':
+          description: Informe rectificado exitosamente con nueva versión y hash SHA-256.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RectifyDiagnosticResultResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /diagnostics/imaging/studies:
+    get:
+      tags: [Imágenes Diagnósticas (004)]
+      operationId: listImagingStudies
+      summary: Listar estudios cargados del servicio de imágenes (incluye observaciones y versión vigente)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/DiagnosticStatus'
+        - name: patientDocument
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 12
+      responses:
+        '200':
+          description: Lista de estudios de imágenes ordenados por última actualización.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosticResultItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    post:
+      tags: [Imágenes Diagnósticas (004)]
+      operationId: uploadImagingStudy
+      summary: Cargar estudio de imágenes (informe PDF + hasta 3 placas JPEG/PNG) por multipart
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadImagingStudyMultipartRequest'
+      responses:
+        '201':
+          description: Estudio e imágenes clave almacenados en PENDIENTE_VALIDACION.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadImagingStudyResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /diagnostics/imaging/studies/{id}/file:
+    put:
+      tags: [Imágenes Diagnósticas (004)]
+      operationId: rectifyImagingStudyFile
+      summary: Rectificar informe PDF e imágenes clave en PENDIENTE_VALIDACION o RECHAZADO
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - $ref: '#/components/parameters/ResultIdPath'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RectifyImagingStudyMultipartRequest'
+      responses:
+        '200':
+          description: Estudio rectificado exitosamente con nueva versión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RectifyDiagnosticResultResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /diagnostics/validation/pending:
+    get:
+      tags: [Validación Médica (005)]
+      operationId: listPendingDiagnosticValidations
+      summary: Listar estudios pendientes de validación facultativa
+      parameters:
+        - name: serviceType
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/DiagnosticServiceType'
+      responses:
+        '200':
+          description: Lista cronológica de estudios en PENDIENTE_VALIDACION.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosticResultItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /diagnostics/validation/{id}/preview:
+    get:
+      tags: [Validación Médica (005)]
+      operationId: previewDiagnosticStudyForValidation
+      summary: Emitir URLs temporales internas (300 s) de lectura de informe y placas para revisión médica
+      parameters:
+        - $ref: '#/components/parameters/ResultIdPath'
+      responses:
+        '200':
+          description: Enlaces internos temporales de previsualización generados y auditados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewValidationResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /diagnostics/validation/{id}/validate:
+    post:
+      tags: [Validación Médica (005)]
+      operationId: validateDiagnosticStudy
+      summary: Aprobar con firma HMAC-SHA256 o rechazar con observación técnica un estudio diagnóstico
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+        - $ref: '#/components/parameters/ResultIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateReportRequest'
+      responses:
+        '200':
+          description: Decisión médica registrada atómicamente con auditoría (y Outbox en aprobación).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosticResultItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /diagnostics/results/contexts:
+    get:
+      tags: [Entrega de Resultados (006)]
+      operationId: listAccessibleDiagnosticPatientContexts
+      summary: Listar contextos de pacientes accesibles (titular y representados con alcance RESULTADOS vigente)
+      responses:
+        '200':
+          description: Lista de pacientes accesibles para consulta de resultados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessiblePatientContextsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /diagnostics/results/patient/{patientId}:
+    get:
+      tags: [Entrega de Resultados (006)]
+      operationId: listPatientDiagnosticResults
+      summary: Listar estudios diagnósticos de un paciente titular o representado autorizado
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: serviceType
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/DiagnosticServiceType'
+      responses:
+        '200':
+          description: Historial diagnóstico con estado seguro según rol del solicitante.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosticResultItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /diagnostics/results/{id}/download:
+    get:
+      tags: [Entrega de Resultados (006)]
+      operationId: generateDiagnosticReportDownloadUrl
+      summary: Generar URL prefirmada temporal (900 s) para descargar informe PDF validado
+      parameters:
+        - $ref: '#/components/parameters/ResultIdPath'
+      responses:
+        '200':
+          description: URL prefirmada emitida y auditada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadResultResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+  /diagnostics/results/{id}/assets/{assetId}/download:
+    get:
+      tags: [Entrega de Resultados (006)]
+      operationId: generateDiagnosticAssetDownloadUrl
+      summary: Generar URL prefirmada temporal (900 s) para descargar imagen clave validada
+      parameters:
+        - $ref: '#/components/parameters/ResultIdPath'
+        - name: assetId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: URL prefirmada de imagen clave emitida y auditada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadAssetResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: hr_session
+
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+    ResultIdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Unauthorized:
+      description: Sesión inválida o ausente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: Permiso, rol o vínculo de representación insuficiente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: Recurso o archivo físico no encontrado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: Conflicto de inmutabilidad post-validación o versión concurrente desactualizada.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    PayloadTooLarge:
+      description: Archivo excede el límite reglamentario (10 MB PDF o 5 MB imagen).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    UnsupportedMediaType:
+      description: Transporte no multipart, tipo MIME inválido o firma binaria (magic bytes) corrupta.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ValidationError:
+      description: Error de validación en metadatos o reglas de dominio.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    BadGateway:
+      description: Indisponibilidad temporal del almacenamiento de objetos S3/MinIO.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        instance:
+          type: string
+        requestId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+    DiagnosticServiceType:
+      type: string
+      enum: [LABORATORIO, IMAGENES]
+
+    DiagnosticStatus:
+      type: string
+      enum: [PENDIENTE_VALIDACION, VALIDADO, RECHAZADO]
+
+    UploadLabResultMultipartRequest:
+      type: object
+      required: [patientDocument, area, examCode, examName, file]
+      properties:
+        patientDocument:
+          type: string
+          minLength: 8
+          maxLength: 12
+        patientId:
+          type: string
+          format: uuid
+        area:
+          type: string
+          minLength: 2
+          maxLength: 50
+        examCode:
+          type: string
+          minLength: 2
+          maxLength: 50
+        examName:
+          type: string
+          minLength: 3
+          maxLength: 150
+        file:
+          type: string
+          format: binary
+          description: Archivo PDF analítico (<= 10 MB, cabecera %PDF).
+
+    UploadLabResultResponse:
+      type: object
+      required: [id, status, hashSha256, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/DiagnosticStatus'
+        hashSha256:
+          type: string
+          pattern: '^[0-9a-fA-F]{64}$'
+        version:
+          type: integer
+          minimum: 1
+
+    RectifyLabResultMultipartRequest:
+      type: object
+      required: [expectedVersion, file]
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+          description: Versión vigente esperada del estudio para control optimista de concurrencia.
+        file:
+          type: string
+          format: binary
+          description: Nuevo archivo PDF corregido (<= 10 MB, cabecera %PDF).
+
+    UploadImagingStudyMultipartRequest:
+      type: object
+      required: [patientDocument, modality, studyCode, studyName, report]
+      properties:
+        patientDocument:
+          type: string
+          minLength: 8
+          maxLength: 12
+        patientId:
+          type: string
+          format: uuid
+        modality:
+          type: string
+          minLength: 2
+          maxLength: 50
+        studyCode:
+          type: string
+          minLength: 2
+          maxLength: 50
+        studyName:
+          type: string
+          minLength: 3
+          maxLength: 150
+        report:
+          type: string
+          format: binary
+          description: Informe radiológico en PDF (<= 10 MB, cabecera %PDF).
+        images:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+            format: binary
+          description: Hasta 3 imágenes representativas JPEG/PNG (<= 5 MB cada una).
+
+    UploadImagingStudyResponse:
+      type: object
+      required: [id, status, hashSha256, version, assetsCount]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/DiagnosticStatus'
+        hashSha256:
+          type: string
+          pattern: '^[0-9a-fA-F]{64}$'
+        version:
+          type: integer
+          minimum: 1
+        assetsCount:
+          type: integer
+          minimum: 0
+          maximum: 3
+
+    RectifyImagingStudyMultipartRequest:
+      type: object
+      required: [expectedVersion, report]
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+          description: Versión vigente esperada del estudio para control optimista de concurrencia.
+        replaceImages:
+          type: boolean
+          description: Si es true sin adjuntar images, limpia las imágenes previas; si se adjuntan partes images, reemplaza la galería.
+        report:
+          type: string
+          format: binary
+          description: Nuevo informe radiológico PDF (<= 10 MB, cabecera %PDF).
+        images:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+            format: binary
+          description: Nuevas imágenes clave JPEG/PNG opcionales (máximo 3, <= 5 MB cada una).
+
+    RectifyDiagnosticResultResponse:
+      type: object
+      required: [id, status, hashSha256, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/DiagnosticStatus'
+        hashSha256:
+          type: string
+          pattern: '^[0-9a-fA-F]{64}$'
+        version:
+          type: integer
+          minimum: 1
+        assetsCount:
+          type: integer
+          minimum: 0
+          maximum: 3
+
+    PreviewAssetUrlItem:
+      type: object
+      required: [assetId, fileName, mimeType, sizeBytes, assetOrder, previewUrl]
+      properties:
+        assetId:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        mimeType:
+          type: string
+          enum: [image/jpeg, image/png]
+        sizeBytes:
+          type: integer
+          minimum: 1
+          maximum: 5242880
+        assetOrder:
+          type: integer
+          minimum: 1
+          maximum: 3
+        previewUrl:
+          type: string
+          format: uri
+
+    PreviewValidationResponse:
+      type: object
+      required:
+        - resultId
+        - status
+        - version
+        - serviceType
+        - examCode
+        - examName
+        - reportPreviewUrl
+        - reportFileName
+        - reportHashSha256
+        - expiresInSeconds
+        - assets
+      properties:
+        resultId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/DiagnosticStatus'
+        version:
+          type: integer
+          minimum: 1
+        serviceType:
+          $ref: '#/components/schemas/DiagnosticServiceType'
+        examCode:
+          type: string
+        examName:
+          type: string
+        reportPreviewUrl:
+          type: string
+          format: uri
+        reportFileName:
+          type: string
+        reportHashSha256:
+          type: string
+          pattern: '^[0-9a-fA-F]{64}$'
+        expiresInSeconds:
+          type: integer
+          minimum: 1
+          maximum: 900
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviewAssetUrlItem'
+
+    ValidateReportRequest:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [APPROVE, REJECT]
+        expectedVersion:
+          type: integer
+          minimum: 1
+          description: Versión revisada opcional; si se envía y difiere de la versión vigente, retorna 409.
+        rejectionReason:
+          type: string
+          minLength: 10
+          maxLength: 500
+
+    DiagnosticAssetDto:
+      type: object
+      required: [id, fileName, mimeType, sizeBytes, assetOrder]
+      properties:
+        id:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        mimeType:
+          type: string
+        sizeBytes:
+          type: integer
+        assetOrder:
+          type: integer
+
+    AccessiblePatientContext:
+      type: object
+      required: [patientId, documentNumber, fullName, relation]
+      properties:
+        patientId:
+          type: string
+          format: uuid
+        documentNumber:
+          type: string
+        fullName:
+          type: string
+        relation:
+          type: string
+          enum: [TITULAR, REPRESENTADO]
+        representationId:
+          type: string
+          format: uuid
+          nullable: true
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    AccessiblePatientContextsResponse:
+      type: object
+      required: [contexts]
+      properties:
+        contexts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccessiblePatientContext'
+
+    DiagnosticResultItem:
+      type: object
+      required:
+        - id
+        - patientId
+        - serviceType
+        - areaOrModality
+        - examCode
+        - examName
+        - status
+        - version
+        - displayStatus
+        - canDownload
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        patientId:
+          type: string
+          format: uuid
+        patientDocument:
+          type: string
+        patientName:
+          type: string
+        serviceType:
+          $ref: '#/components/schemas/DiagnosticServiceType'
+        areaOrModality:
+          type: string
+        examCode:
+          type: string
+        examName:
+          type: string
+        status:
+          $ref: '#/components/schemas/DiagnosticStatus'
+        version:
+          type: integer
+          minimum: 1
+        displayStatus:
+          type: string
+        canDownload:
+          type: boolean
+        doctorName:
+          type: string
+          nullable: true
+        doctorCmp:
+          type: string
+          nullable: true
+        validatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        qrPayload:
+          type: string
+          nullable: true
+        rejectionReason:
+          type: string
+          nullable: true
+        assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiagnosticAssetDto'
+        createdAt:
+          type: string
+          format: date-time
+
+    DownloadResultResponse:
+      type: object
+      required: [resultId, downloadUrl, expiresInSeconds, fileName, mimeType]
+      properties:
+        resultId:
+          type: string
+          format: uuid
+        downloadUrl:
+          type: string
+          format: uri
+        expiresInSeconds:
+          type: integer
+          minimum: 1
+          maximum: 900
+        fileName:
+          type: string
+        mimeType:
+          type: string
+
+    DownloadAssetResponse:
+      type: object
+      required: [resultId, assetId, downloadUrl, expiresInSeconds, fileName, mimeType]
+      properties:
+        resultId:
+          type: string
+          format: uuid
+        assetId:
+          type: string
+          format: uuid
+        downloadUrl:
+          type: string
+          format: uri
+        expiresInSeconds:
+          type: integer
+          minimum: 1
+          maximum: 900
+        fileName:
+          type: string
+        mimeType:
+          type: string

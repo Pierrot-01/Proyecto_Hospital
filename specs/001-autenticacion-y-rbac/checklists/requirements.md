@@ -6,6 +6,8 @@
 
 ## Content Quality
 
+**Revisión del 15 de noviembre de 2026.** Jhony aprobó el alcance de 001 y el paso al plan técnico. US5 incluye la gestión de cuentas desde la aplicación. En US3, admisión verifica al padre o tutor y registra la constancia, el agente y el alcance autorizado. Las marcas y notas siguientes corresponden a la evaluación histórica del 7 de noviembre.
+
 - [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders

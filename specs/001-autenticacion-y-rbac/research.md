@@ -74,16 +74,11 @@ v1.1.0 y el `spec.md` aprobado.
   - WORM externo: más robusto, pero fuera del alcance y del stack aprobado.
   - Logs de aplicación: no son consultables ni inmutables por sí solos.
 
-## R-006. Evidencia de representación
+## R-006. Constancia de representación
 
-- **Decisión**: Los documentos de evidencia (PDF, JPG, PNG) se suben a MinIO mediante URL
-  prefirmada `PUT` de 15 minutos. La BD guarda `object_key`, `mime_type`, `sha256` y `size_bytes`.
-  La descarga usa URL prefirmada `GET` de 15 minutos y se audita.
-- **Rationale**: Cumple la Regla 6 (binarios fuera de la BD) y la Ley N° 29733. El hash permite
-  verificar integridad.
-- **Alternativas consideradas**:
-  - Guardar el PDF como `bytea`: prohibido por la Constitución.
-  - Servir archivos desde el backend: consume ancho de banda y complica la autorización.
+Admisión registra la referencia mínima de lo revisado, su identidad y el alcance autorizado al aprobar. El diseño anterior de adjuntos se conserva solo para interpretar antecedentes.
+
+---
 
 ## R-007. Rate limiting y bloqueo de cuenta
 
@@ -217,14 +212,9 @@ v1.1.0 y el `spec.md` aprobado.
   - Token en texto plano en BD: riesgo si se filtra la BD.
   - Enlace firmado sin estado: difícil de invalidar tras uso.
 
-## R-020. Auditoría de acceso a evidencia
+## R-020. Auditoría de la acreditación
 
-- **Decisión**: Cada generación de URL prefirmada para evidencia de representación genera un
-  evento `EVIDENCE_ACCESS` con usuario, paciente, representación, objeto y resultado.
-- **Rationale**: La evidencia contiene datos sensibles; su acceso debe ser trazable.
-- **Alternativas consideradas**:
-  - Auditar solo la descarga: no cubre la generación de la URL.
-  - No auditar: incumple trazabilidad.
+La aprobación y el rechazo registran el agente y la representación. Los eventos históricos de acceso a archivos conservan su significado.
 
 ---
 
@@ -237,7 +227,7 @@ v1.1.0 y el `spec.md` aprobado.
 | R-003 | Matriz fija Rol–Permiso | Aprobado (Compuerta 1) |
 | R-004 | Autorización por objeto en persistencia | Aprobado |
 | R-005 | Auditoría append-only con hash chain | Aprobado |
-| R-006 | Evidencia en MinIO con presigned URLs | Aprobado |
+| R-006 | Constancia revisada en admisión | Revisado |
 | R-007 | Rate limiting + bloqueo de cuenta | Aprobado |
 | R-008 | CSRF double-submit + SameSite=Strict | Aprobado |
 | R-009 | Zod fuente + OpenAPI generado | Aprobado |
@@ -251,4 +241,4 @@ v1.1.0 y el `spec.md` aprobado.
 | R-017 | Revocación vía Redis + BD | Aprobado |
 | R-018 | Auditor con alcance asignado | Aprobado (Compuerta 1) |
 | R-019 | Token de recuperación de un solo uso | Aprobado |
-| R-020 | Auditoría de acceso a evidencia | Aprobado |
+| R-020 | Auditoría de la acreditación | Revisado |

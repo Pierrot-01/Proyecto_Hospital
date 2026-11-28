@@ -1,0 +1,6 @@
+# También se aplica al abrir web_HRH directamente en el editor.
+**/coverage/**
+**/dist/**
+**/node_modules/**
+**/playwright-report/**
+**/test-results/**

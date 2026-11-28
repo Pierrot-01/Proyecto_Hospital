@@ -1,0 +1,435 @@
+{
+  "generatedAt": "2026-11-28T05:08:19.088Z",
+  "controllersCount": 16,
+  "implementedEndpointsGlobal": 56,
+  "deliveredScopeEndpoints": 54,
+  "pendingRagEndpoints": 2,
+  "openApiFiles": [
+    "appointments-api.openapi.yaml",
+    "auth-api.openapi.yaml",
+    "diagnostics-api.openapi.yaml"
+  ],
+  "openApiOperations": 58,
+  "deliveredMatchedCount": 54,
+  "deliveredMissingCount": 0,
+  "deliveredCoveragePercent": 100,
+  "globalMatchedCount": 54,
+  "globalMissingCount": 2,
+  "globalCoveragePercent": 96.4,
+  "byModule": {
+    "appointments": {
+      "implemented": 14,
+      "documented": 14,
+      "missing": 0
+    },
+    "diagnostics": {
+      "implemented": 13,
+      "documented": 13,
+      "missing": 0
+    },
+    "identity": {
+      "implemented": 27,
+      "documented": 27,
+      "missing": 0
+    },
+    "rag": {
+      "implemented": 2,
+      "documented": 0,
+      "missing": 2
+    }
+  },
+  "matched": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/schedules",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/admin-schedules.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/schedules",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/admin-schedules.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/schedules/block",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/admin-schedules.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/schedules/unblock",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/admin-schedules.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/appointments",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/appointments.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/appointments",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/appointments.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/appointments/:id/cancel",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/appointments.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/appointments/:id/ticket",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/appointments.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/availability",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/availability.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/doctors",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/doctors.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/doctors",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/doctors.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/specialties",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/specialties.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/specialties",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/specialties.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/admin/specialties/:id",
+      "module": "appointments",
+      "file": "modules/appointments/presentation/controllers/specialties.controller.ts",
+      "openapi": "appointments-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/results/contexts",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/delivery.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/results/patient/:patientId",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/delivery.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/results/:id/download",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/delivery.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/results/:id/assets/:assetId/download",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/delivery.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/imaging/studies",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/imaging.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/diagnostics/imaging/studies",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/imaging.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/diagnostics/imaging/studies/:id/file",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/imaging.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/laboratory/results",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/laboratory.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/diagnostics/laboratory/results",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/laboratory.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/diagnostics/laboratory/results/:id/file",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/laboratory.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/validation/pending",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/validation.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/diagnostics/validation/:id/preview",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/validation.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/diagnostics/validation/:id/validate",
+      "module": "diagnostics",
+      "file": "modules/diagnostics/presentation/controllers/validation.controller.ts",
+      "openapi": "diagnostics-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/audit/events",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/audit.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/csrf",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password/forgot",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password/reset",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/password/change",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/auth.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/health.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/representations",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/representations.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/representations/:id",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/representations.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/representations",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/representations.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/representations/:id/approve",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/representations.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/representations/:id/reject",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/representations.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/representations/:id/revoke",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/representations.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/sessions",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/sessions.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/auth/sessions/:sessionId",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/sessions.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/:id",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/users/:id",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/:id/roles",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/:id/roles/:roleCode",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/:id/unlock",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/:id/revoke-sessions",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/:id/sessions/revoke",
+      "module": "identity",
+      "file": "modules/identity/presentation/controllers/users.controller.ts",
+      "openapi": "auth-api.openapi.yaml"
+    }
+  ],
+  "missing": [
+    {
+      "method": "POST",
+      "path": "/api/v1/rag/query",
+      "module": "rag",
+      "file": "modules/rag/presentation/controllers/rag.controller.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/rag/citas",
+      "module": "rag",
+      "file": "modules/rag/presentation/controllers/rag.controller.ts"
+    }
+  ]
+}

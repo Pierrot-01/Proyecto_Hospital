@@ -1,0 +1,170 @@
+{
+  "generatedAt": "2026-11-28T04:47:45.410Z",
+  "apiBase": "http://localhost:3010/api/v1",
+  "database": "hhrh_load",
+  "redisDb": 2,
+  "dateFrom": "2026-11-30",
+  "dateTo": "2026-12-12",
+  "doctors": [
+    {
+      "doctorId": "1d76b3f3-a50a-46e9-b867-51a5a0b4111c",
+      "specialtyId": "55c937e5-e328-445b-8956-2da46d3af502",
+      "specCode": "LOAD_MED",
+      "cmp": "CMP-LOAD-001"
+    },
+    {
+      "doctorId": "b472cd78-b662-493d-9a96-bc857905726a",
+      "specialtyId": "4f8b2ce3-425d-4666-9f12-863ee4745925",
+      "specCode": "LOAD_PED",
+      "cmp": "CMP-LOAD-002"
+    },
+    {
+      "doctorId": "e509d914-b427-475c-8873-e6a8300e658f",
+      "specialtyId": "ce9e0856-d42d-4bf9-afea-2ecd8f42f0bb",
+      "specCode": "LOAD_CARD",
+      "cmp": "CMP-LOAD-003"
+    }
+  ],
+  "contestedSlot": {
+    "doctorId": "1d76b3f3-a50a-46e9-b867-51a5a0b4111c",
+    "doctorName": "Dr. Dr. LoadUno Sintetico",
+    "cmpNumber": "CMP-LOAD-001",
+    "specialtyId": "55c937e5-e328-445b-8956-2da46d3af502",
+    "specialtyName": "Medicina Interna LOAD",
+    "dateTime": "2026-11-30T13:40:00.000Z",
+    "consultorio": "Consultorio LOAD-1",
+    "durationMinutes": 20
+  },
+  "resilienceSlot": {
+    "doctorId": "1d76b3f3-a50a-46e9-b867-51a5a0b4111c",
+    "doctorName": "Dr. Dr. LoadUno Sintetico",
+    "cmpNumber": "CMP-LOAD-001",
+    "specialtyId": "55c937e5-e328-445b-8956-2da46d3af502",
+    "specialtyName": "Medicina Interna LOAD",
+    "dateTime": "2026-11-30T14:20:00.000Z",
+    "consultorio": "Consultorio LOAD-1",
+    "durationMinutes": 20
+  },
+  "patients": [
+    {
+      "doc": "88000101",
+      "userId": "ddc7e72b-0773-45eb-81ee-1bec76de28bd",
+      "patientId": "e08ae078-5420-437e-9600-3e3efdefc9ec\nINSERT 0 1",
+      "email": "load.pac1@hhrh.local"
+    },
+    {
+      "doc": "88000102",
+      "userId": "a6e2de3a-3745-4f3d-a907-6f95426a6f88",
+      "patientId": "f1221606-1327-488a-b898-5ceeda9806e9\nINSERT 0 1",
+      "email": "load.pac2@hhrh.local"
+    },
+    {
+      "doc": "88000103",
+      "userId": "0530db1f-a1e7-48c1-be04-584765f6cb5c",
+      "patientId": "bc7ce769-d30f-4405-938c-35bb9a570c27\nINSERT 0 1",
+      "email": "load.pac3@hhrh.local"
+    },
+    {
+      "doc": "88000104",
+      "userId": "2e726a45-21a2-4da4-a8b7-d81fda93de35",
+      "patientId": "3b1dd4ac-af1c-4228-b797-2f7feb78ca65\nINSERT 0 1",
+      "email": "load.pac4@hhrh.local"
+    },
+    {
+      "doc": "88000105",
+      "userId": "a91869df-ceee-4bc5-bf91-da2bf83d3315",
+      "patientId": "4aed1ef3-c3c0-41ea-849e-24a63eb99ed0\nINSERT 0 1",
+      "email": "load.pac5@hhrh.local"
+    },
+    {
+      "doc": "88000106",
+      "userId": "7f40ef19-6898-4411-8010-f24d2fdb1b00",
+      "patientId": "5481bc60-ffb9-4b4f-ba40-c2d3c36fe640\nINSERT 0 1",
+      "email": "load.pac6@hhrh.local"
+    },
+    {
+      "doc": "88000107",
+      "userId": "4b407bd0-42c5-46c6-87d4-6a3ded2bcc23",
+      "patientId": "6826fdca-eb1f-44f4-a181-0c24a040fa54\nINSERT 0 1",
+      "email": "load.pac7@hhrh.local"
+    },
+    {
+      "doc": "88000108",
+      "userId": "de026d76-fc9c-4cba-8406-d5d9a61c1c46",
+      "patientId": "fdee270b-53fb-4b39-838b-d167bb607aa0\nINSERT 0 1",
+      "email": "load.pac8@hhrh.local"
+    },
+    {
+      "doc": "88000109",
+      "userId": "549f862c-2e3d-4dfe-975b-824972e32b1f",
+      "patientId": "3a770944-31dc-46a1-a8d6-a3c4bfc039ad\nINSERT 0 1",
+      "email": "load.pac9@hhrh.local"
+    },
+    {
+      "doc": "88000110",
+      "userId": "fa37ce28-5a66-480d-922e-a79a17a14183",
+      "patientId": "53037312-638d-4762-a266-065fe7aeb9e5\nINSERT 0 1",
+      "email": "load.pac10@hhrh.local"
+    },
+    {
+      "doc": "88000111",
+      "userId": "7460ce5e-0602-4ea8-85d8-49936e66d66b",
+      "patientId": "19f1b283-d4e7-48bf-9cd7-5feca50d7340\nINSERT 0 1",
+      "email": "load.pac11@hhrh.local"
+    },
+    {
+      "doc": "88000112",
+      "userId": "e77c0c7e-e54c-46f1-acae-153b6090df3a",
+      "patientId": "ceaaee2e-8c8c-4b14-955f-e5d2a273c2e3\nINSERT 0 1",
+      "email": "load.pac12@hhrh.local"
+    },
+    {
+      "doc": "88000113",
+      "userId": "d6955b59-1016-414f-b21f-72e5faedeb5b",
+      "patientId": "04e2b880-645f-4e35-b3b9-27ff52974514\nINSERT 0 1",
+      "email": "load.pac13@hhrh.local"
+    },
+    {
+      "doc": "88000114",
+      "userId": "79f1c15f-f56a-424c-b5c4-611df9b23b81",
+      "patientId": "10995d0c-05fe-4b50-aea3-691e19073687\nINSERT 0 1",
+      "email": "load.pac14@hhrh.local"
+    },
+    {
+      "doc": "88000115",
+      "userId": "1f909b85-be51-4939-ba87-1088f25f346e",
+      "patientId": "f008f456-03f8-4b2a-9718-083042bfd22c\nINSERT 0 1",
+      "email": "load.pac15@hhrh.local"
+    },
+    {
+      "doc": "88000116",
+      "userId": "7c50d910-41aa-40b1-9045-20c53a2b2c0e",
+      "patientId": "d9a0ec6e-b5f5-4bab-96b9-47e80c19fcab\nINSERT 0 1",
+      "email": "load.pac16@hhrh.local"
+    },
+    {
+      "doc": "88000117",
+      "userId": "cdf8a64a-8eb0-4fe7-9c7f-5526f7774f65",
+      "patientId": "0e5a6248-8022-4fe4-a956-8b8cca0e9160\nINSERT 0 1",
+      "email": "load.pac17@hhrh.local"
+    },
+    {
+      "doc": "88000118",
+      "userId": "5e3c1e88-4222-472a-9342-60a095bd77c7",
+      "patientId": "11fc56a3-5826-4888-9497-32114e265d3a\nINSERT 0 1",
+      "email": "load.pac18@hhrh.local"
+    },
+    {
+      "doc": "88000119",
+      "userId": "4585d051-6b38-4e81-b21c-e619a9d73652",
+      "patientId": "daf3bd1f-02ea-4e83-b536-56762aad62d6\nINSERT 0 1",
+      "email": "load.pac19@hhrh.local"
+    },
+    {
+      "doc": "88000120",
+      "userId": "82d6e283-29e9-4fe5-bfe8-330b03bff7e0",
+      "patientId": "8d59b1e6-6e0f-4a59-a674-0b4afc06e764\nINSERT 0 1",
+      "email": "load.pac20@hhrh.local"
+    }
+  ]
+}

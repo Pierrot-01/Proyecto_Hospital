@@ -1,0 +1,11 @@
+{
+  "name": "hrh-api-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Swagger UI local y Postman para Sprint 2; independiente del backend",
+  "scripts": {
+    "start": "node server.mjs",
+    "generate": "node generate-postman.mjs"
+  },
+  "dependencies": { "swagger-ui-dist": "5.36.0" }
+}

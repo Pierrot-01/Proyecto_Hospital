@@ -1,7 +1,7 @@
 # Contratos — `001-autenticacion-y-rbac`
 
 **Fuente de verdad ejecutable**: `auth.schemas.ts` (Zod).
-**Contrato publicado**: `auth-api.openapi.yaml` (OpenAPI 3.0.3, generado desde Zod).
+**Contrato publicado**: `auth-api.openapi.yaml` (OpenAPI 3.0.3, copia canónica de diseño).
 **Estado**: Fase 1 — pendiente de la firma de la Compuerta 2.
 
 ---
@@ -11,7 +11,7 @@
 | Archivo | Rol | Consumidor |
 | :--- | :--- | :--- |
 | `auth.schemas.ts` | Esquemas Zod y tipos derivados con `z.infer`. | Backend (`nestjs-zod`) y frontend (`z.infer`). |
-| `auth-api.openapi.yaml` | Documento OpenAPI 3.0.3 con 32 operaciones. | Documentación, pruebas de contrato y clientes futuros. |
+| `auth-api.openapi.yaml` | Documento OpenAPI 3.0.3 con 30 operaciones. | Documentación, pruebas de contrato y clientes futuros. |
 | `README.md` | Convenciones y reglas de evolución. | Equipo. |
 
 En la implementación, estos archivos se trasladan a `packages/contracts/src/` y
@@ -89,7 +89,7 @@ Códigos previstos: `AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED`, `AUTH_ACC
 | `GET/PATCH /users`, `PUT /users/{id}/roles` | FR-028…FR-030 |
 | `POST /users/{id}/sessions/revoke` | FR-004, FR-030 |
 | `GET/POST /representations`, `approve`, `reject`, `revoke` | FR-015…FR-021 |
-| `evidence/upload-url`, `evidence/download-url` | Regla 6, R-006, R-020 |
+| Constancia presencial en `approve` y auditoría del agente | FR-016, FR-021, R-006, R-020 |
 | `GET /audit/events`, `GET /audit/events/{id}` | FR-022…FR-027, C-010 |
 | `GET/POST/DELETE /audit/scopes` | FR-025, R-018 |
 | `GET /health` | Operación |
@@ -99,18 +99,17 @@ Códigos previstos: `AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED`, `AUTH_ACC
 ## 4. Generación y verificación
 
 ```bash
-# Generar OpenAPI desde Zod (implementación)
+# Publicar la copia del YAML canónico
 pnpm --filter @hhrh/contracts openapi:generate
 
-# Verificar que el YAML versionado coincide con los esquemas
+# Comparar las dos copias del YAML
 pnpm --filter @hhrh/contracts openapi:check
 
 # Validar el YAML contra OpenAPI 3.0.3
 pnpm --filter @hhrh/contracts openapi:lint
 ```
 
-En CI, `openapi:check` falla si el YAML difiere de los esquemas. El contrato no se edita a mano
-salvo revisión explícita del arquitecto.
+En CI, `openapi:check` compara las copias del YAML. La versión de diseño 2.0.0 sustituye las rutas de archivos por una constancia de aprobación. El API conserva su prefijo existente. Los eventos y adjuntos históricos mantienen su significado. La implantación debe coordinar el cambio del formulario con el endpoint de aprobación antes de activar el recorrido.
 
 ---
 

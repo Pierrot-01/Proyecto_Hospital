@@ -95,7 +95,7 @@ specs/
 ├── 003-programacion-medica/            # HU08, HU09 (Turnos y agendas de especialistas)
 ├── 004-carga-resultados-laboratorio/   # HU04, HU05 (Subida a MinIO S3, firma digital)
 ├── 005-validacion-medica/              # HU06, HU07 (Aprobación facultativa de resultados)
-├── 006-entrega-resultados-minio/       # HU03, RF03 (Visor HTML5 Canvas y descarga segura)
+├── 006-entrega-resultados-minio/       # HU03, RF09 (Visor HTML5 Canvas y descarga segura)
 └── 007-asistente-rag/                  # Módulo IA con pgvector, anonimización y búsqueda semántica
 ```
 

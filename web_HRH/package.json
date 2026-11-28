@@ -1,0 +1,37 @@
+{
+  "name": "hhrh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hospital Regional Docente de Las Mercedes — sistema web",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "pretest": "pnpm build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:coverage": "pnpm --filter @hhrh/api exec vitest run --config vitest.config.ts test/unit --coverage",
+    "test:watch": "vitest",
+    "test:e2e": "pnpm --filter @hhrh/web test:e2e",
+    "lint": "eslint .",
+    "depcruise": "depcruise apps/api/src packages/contracts/src",
+    "openapi:check": "pnpm --filter @hhrh/contracts openapi:check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.16.0",
+    "@types/node": "^22.10.2",
+    "@vitest/coverage-v8": "2.1.9",
+    "dependency-cruiser": "^16.9.0",
+    "eslint": "^9.16.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "globals": "^15.13.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^2.1.8"
+  }
+}

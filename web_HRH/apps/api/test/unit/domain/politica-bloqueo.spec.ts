@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { Usuario } from '../../../src/modules/identity/domain/entities/usuario';
+import {
+  DURACION_BLOQUEO_MINUTOS,
+  PoliticaBloqueo,
+} from '../../../src/modules/identity/domain/services/politica-bloqueo';
+
+function usuarioActivo(ahora: Date): Usuario {
+  return Usuario.crear({
+    id: '00000000-0000-4000-8000-000000000001',
+    tipoDocumento: 'DNI',
+    numeroDocumento: '12345678',
+    nombres: 'Ana',
+    apellidos: 'Pérez',
+    email: null,
+    telefono: null,
+    passwordHash: 'hash',
+    ahora,
+  }).conEstado('ACTIVO', ahora);
+}
+
+describe('PoliticaBloqueo', () => {
+  const politica = new PoliticaBloqueo();
+  const ahora = new Date('2026-01-01T12:00:00.000Z');
+
+  it('no bloquea la cuenta tras 4 intentos fallidos', () => {
+    let usuario = usuarioActivo(ahora);
+
+    for (let intento = 0; intento < 4; intento += 1) {
+      usuario = politica.registrarFallo(usuario, ahora);
+    }
+
+    expect(usuario.intentosFallidos).toBe(4);
+    expect(usuario.estado).toBe('ACTIVO');
+    expect(usuario.bloqueadoHasta).toBeNull();
+  });
+
+  it('bloquea la cuenta 15 minutos al quinto intento fallido', () => {
+    let usuario = usuarioActivo(ahora);
+
+    for (let intento = 0; intento < 5; intento += 1) {
+      usuario = politica.registrarFallo(usuario, ahora);
+    }
+
+    expect(usuario.intentosFallidos).toBe(5);
+    expect(usuario.estado).toBe('BLOQUEADO');
+    expect(usuario.bloqueadoHasta?.getTime()).toBe(
+      ahora.getTime() + DURACION_BLOQUEO_MINUTOS * 60 * 1000,
+    );
+    expect(usuario.estaBloqueado(ahora)).toBe(true);
+  });
+
+  it('reinicia el contador tras un acceso exitoso', () => {
+    let usuario = usuarioActivo(ahora);
+    for (let intento = 0; intento < 3; intento += 1) {
+      usuario = politica.registrarFallo(usuario, ahora);
+    }
+
+    const despues = usuario.conAccesoExitoso(new Date(ahora.getTime() + 60_000));
+
+    expect(despues.intentosFallidos).toBe(0);
+    expect(despues.ultimoFalloEn).toBeNull();
+    expect(despues.estado).toBe('ACTIVO');
+    expect(despues.bloqueadoHasta).toBeNull();
+  });
+});
