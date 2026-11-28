@@ -138,7 +138,6 @@ classDiagram
     SmtpNotificadorAdapter ..|> NotificadorPort : implementa
 ```
 
-![Diagrama de clases de los módulos Citas y Notificaciones](../../Img/img07.png)
 
 > **Archivo editable:** `img/fuentes/nivel4-clases.svg`
 
@@ -254,7 +253,7 @@ sequenceDiagram
     end
 ```
 
-![Diagrama de secuencia de reservar cita](../../Img/img08.png)
+
 
 > **Archivo editable:** `img/fuentes/nivel4-secuencia.svg`
 
