@@ -857,6 +857,51 @@ a:hover {
   border-color: var(--color-primary-700);
 }
 
+/* Campo de contraseña con botón mostrar/ocultar */
+.password-input {
+  position: relative;
+}
+
+.password-input__field {
+  padding-right: 3rem;
+}
+
+.password-input__field::-ms-reveal,
+.password-input__field::-ms-clear {
+  display: none;
+}
+
+.password-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) ease, background var(--duration-fast) ease;
+}
+
+.password-input__toggle:hover {
+  color: var(--color-primary-800);
+  background: var(--color-primary-50);
+}
+
+.password-input__toggle[aria-pressed='true'] {
+  color: var(--color-primary-800);
+}
+
+.password-input__toggle:focus-visible {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: -2px;
+}
+
 .input:focus,
 .select:focus,
 .textarea:focus {

@@ -9,7 +9,7 @@ import { useToast } from '../../../shared/ui/toast-context';
 import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, AlertTriangleIcon } from '../../../shared/ui/icons';
-import { Input } from '../../../shared/ui/input';
+import { PasswordInput } from '../../../shared/ui/password-input';
 
 const FormularioCambioSchema = z
   .object({
@@ -111,9 +111,8 @@ export function ChangePasswordPage(): React.JSX.Element {
               ? { error: errors.currentPassword.message }
               : {})}
           >
-            <Input
+            <PasswordInput
               id="cambio-actual"
-              type="password"
               autoComplete="current-password"
               aria-invalid={errors.currentPassword !== undefined}
               {...register('currentPassword')}
@@ -129,9 +128,8 @@ export function ChangePasswordPage(): React.JSX.Element {
               ? { error: errors.newPassword.message }
               : {})}
           >
-            <Input
+            <PasswordInput
               id="cambio-nueva"
-              type="password"
               autoComplete="new-password"
               aria-invalid={errors.newPassword !== undefined}
               {...register('newPassword')}
@@ -146,9 +144,8 @@ export function ChangePasswordPage(): React.JSX.Element {
               ? { error: errors.confirmPassword.message }
               : {})}
           >
-            <Input
+            <PasswordInput
               id="cambio-confirmar"
-              type="password"
               autoComplete="new-password"
               aria-invalid={errors.confirmPassword !== undefined}
               {...register('confirmPassword')}
