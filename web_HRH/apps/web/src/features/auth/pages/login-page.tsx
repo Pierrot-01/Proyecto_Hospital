@@ -1,7 +1,14 @@
 import { motion } from 'motion/react';
+import { HOSPITAL } from '../../../shared/config/hospital';
 import { CheckIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { useCsrf } from '../hooks/use-csrf';
 import { LoginForm } from '../components/login-form';
+
+const BENEFICIOS = [
+  'Citas por especialidad según la programación oficial de consultorios externos.',
+  'Resultados de laboratorio e imágenes validados por un médico.',
+  'Datos personales protegidos según la Ley N.° 29733.',
+];
 
 export function LoginPage(): React.JSX.Element {
   // Mantiene un token CSRF en memoria antes del primer envío.
@@ -15,42 +22,38 @@ export function LoginPage(): React.JSX.Element {
             <HospitalMarkIcon size={22} />
           </span>
           <div>
-            <div className="auth-hero__org">Hospital Regional Docente de Las Mercedes</div>
-            <div className="auth-hero__sub">Portal institucional de atención y gestión clínica</div>
+            <div className="auth-hero__org">{HOSPITAL.nombre}</div>
+            <div className="auth-hero__sub">
+              {HOSPITAL.eponimo} · {HOSPITAL.ciudad}
+            </div>
           </div>
         </div>
 
         <div className="auth-hero__body">
-          <h1>Atención organizada y acceso seguro a su información</h1>
+          <span className="auth-hero__tag">
+            Portal del paciente y del personal · Categoría {HOSPITAL.categoria}
+          </span>
+          <h1>Su atención en el {HOSPITAL.nombreCorto}, en un solo lugar</h1>
           <p className="auth-hero__lead">
-            Reserve citas médicas, consulte resultados validados por especialistas y gestione sus
-            servicios hospitalarios desde un solo lugar.
+            Reserve citas en consultorios externos, consulte resultados validados por especialistas y
+            gestione su cuenta de forma segura.
           </p>
           <ul className="auth-hero__list">
-            <li>
-              <span className="auth-hero__check" aria-hidden="true">
-                <CheckIcon size={14} />
-              </span>
-              <span>Reserva de citas por especialidad con confirmación inmediata.</span>
-            </li>
-            <li>
-              <span className="auth-hero__check" aria-hidden="true">
-                <CheckIcon size={14} />
-              </span>
-              <span>Consulta y descarga segura de exámenes de laboratorio e imágenes.</span>
-            </li>
-            <li>
-              <span className="auth-hero__check" aria-hidden="true">
-                <CheckIcon size={14} />
-              </span>
-              <span>Protección de datos personales y confidencialidad clínica garantizada.</span>
-            </li>
+            {BENEFICIOS.map((texto) => (
+              <li key={texto}>
+                <span className="auth-hero__check" aria-hidden="true">
+                  <CheckIcon size={14} />
+                </span>
+                <span>{texto}</span>
+              </li>
+            ))}
           </ul>
         </div>
 
         <p className="auth-hero__footer">
-          Hospital Regional Docente de Las Mercedes · Chiclayo. Todo acceso queda protegido bajo la
-          Ley N° 29733.
+          <strong>Citas de consultorios externos: {HOSPITAL.telefonoCitas}</strong>
+          <br />
+          {HOSPITAL.ciudad}, {HOSPITAL.region} · Perú
         </p>
       </aside>
 

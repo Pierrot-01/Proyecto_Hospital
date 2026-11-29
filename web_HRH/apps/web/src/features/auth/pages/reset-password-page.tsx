@@ -11,6 +11,7 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, CheckCircleIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { Input } from '../../../shared/ui/input';
+import { HOSPITAL } from '../../../shared/config/hospital';
 
 const FormularioResetSchema = z
   .object({
@@ -87,7 +88,7 @@ export function ResetPasswordPage(): React.JSX.Element {
             <HospitalMarkIcon size={22} />
           </span>
           <div>
-            <div className="auth-hero__org">Hospital Regional Docente de Las Mercedes</div>
+            <div className="auth-hero__org">{HOSPITAL.nombre}</div>
             <div className="auth-hero__sub">Actualización de credenciales</div>
           </div>
         </div>

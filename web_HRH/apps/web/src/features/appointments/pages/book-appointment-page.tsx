@@ -8,6 +8,7 @@ import { AppointmentTicket } from '../components/appointment-ticket';
 import { Button } from '../../../shared/ui/button';
 import { CheckCircleIcon } from '../../../shared/ui/icons';
 import { ApiError } from '../../../shared/lib/http-client';
+import { HOSPITAL } from '../../../shared/config/hospital';
 
 export function BookAppointmentPage(): React.JSX.Element {
   const queryClient = useQueryClient();
@@ -93,8 +94,8 @@ export function BookAppointmentPage(): React.JSX.Element {
         <div className="alert alert--success" role="status">
           <CheckCircleIcon size={20} />
           <div>
-            <strong>Cita reservada con éxito.</strong> Su turno ha sido registrado en el Hospital
-            Regional Docente de Las Mercedes. Puede imprimir o guardar su comprobante a
+            <strong>Cita reservada con éxito.</strong> Su turno ha sido registrado en el{' '}
+            {HOSPITAL.nombre}. Puede imprimir o guardar su comprobante a
             continuación.
           </div>
         </div>
@@ -114,7 +115,7 @@ export function BookAppointmentPage(): React.JSX.Element {
     <div className="stack">
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="page-header__eyebrow">Hospital Regional Docente de Las Mercedes</span>
+          <span className="page-header__eyebrow">{HOSPITAL.nombre}</span>
           <h1>Reserva de Citas Médicas</h1>
           <p className="page-header__desc">
             Elija una especialidad y seleccione el horario disponible que mejor se adapte a usted.

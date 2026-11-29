@@ -23,6 +23,7 @@ import { Input } from '../../../shared/ui/input';
 import { Skeleton } from '../../../shared/ui/skeleton';
 import { useToast } from '../../../shared/ui/toast-context';
 import { usersApi } from '../api/users.api';
+import { HOSPITAL } from '../../../shared/config/hospital';
 
 const TODOS_LOS_ROLES: readonly RoleCode[] = RoleCodeSchema.options;
 
@@ -588,7 +589,7 @@ export function UsersAdminPage(): React.JSX.Element {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nombre@hospital-las-mercedes.gob.pe"
+              placeholder={`nombre@${HOSPITAL.dominioCorreoEjemplo}`}
             />
           </Field>
 
@@ -677,7 +678,7 @@ export function UsersAdminPage(): React.JSX.Element {
               type="email"
               value={editEmail}
               onChange={(e) => setEditEmail(e.target.value)}
-              placeholder="nombre@hospital-las-mercedes.gob.pe"
+              placeholder={`nombre@${HOSPITAL.dominioCorreoEjemplo}`}
             />
           </Field>
 

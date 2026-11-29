@@ -22,6 +22,7 @@ import {
   UserCheckIcon,
   UsersIcon,
 } from '../../shared/ui/icons';
+import { HOSPITAL } from '../../shared/config/hospital';
 
 const enlaceClase = ({ isActive }: { isActive: boolean }): string =>
   isActive ? 'app-sidebar__link app-sidebar__link--active' : 'app-sidebar__link';
@@ -103,7 +104,7 @@ export function AppLayout(): React.JSX.Element {
           <span className="app-sidebar__mark" aria-hidden="true">
             <HospitalMarkIcon size={18} />
           </span>
-          <span className="app-topbar__title">Hospital Las Mercedes</span>
+          <span className="app-topbar__title">{HOSPITAL.nombre}</span>
         </div>
         <Button
           type="button"
@@ -137,8 +138,10 @@ export function AppLayout(): React.JSX.Element {
             <HospitalMarkIcon size={20} />
           </span>
           <div>
-            <p className="app-sidebar__title">Hospital Las Mercedes</p>
-            <p className="app-sidebar__subtitle">Portal institucional</p>
+            <p className="app-sidebar__title">{HOSPITAL.nombreCorto}</p>
+            <p className="app-sidebar__subtitle">
+              de {HOSPITAL.region} · {HOSPITAL.ciudad}
+            </p>
           </div>
           <button
             type="button"

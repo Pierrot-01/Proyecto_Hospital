@@ -10,6 +10,7 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { CheckCircleIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { Input } from '../../../shared/ui/input';
+import { HOSPITAL } from '../../../shared/config/hospital';
 
 export function ForgotPasswordPage(): React.JSX.Element {
   const [enviado, setEnviado] = useState(false);
@@ -50,7 +51,7 @@ export function ForgotPasswordPage(): React.JSX.Element {
             <HospitalMarkIcon size={22} />
           </span>
           <div>
-            <div className="auth-hero__org">Hospital Regional Docente de Las Mercedes</div>
+            <div className="auth-hero__org">{HOSPITAL.nombre}</div>
             <div className="auth-hero__sub">Recuperación de acceso</div>
           </div>
         </div>

@@ -16,6 +16,7 @@ import {
   UsersIcon,
 } from '../../../shared/ui/icons';
 import { useSession } from '../hooks/use-session';
+import { HOSPITAL } from '../../../shared/config/hospital';
 
 interface QuickAction {
   to: string;
@@ -152,7 +153,7 @@ export function HomePage(): React.JSX.Element {
     <div className="stack stack--lg">
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="page-header__eyebrow">Hospital Regional Docente de Las Mercedes</span>
+          <span className="page-header__eyebrow">{HOSPITAL.nombre}</span>
           <h1>Bienvenido{usuario !== undefined ? `, ${usuario.firstName}` : ''}</h1>
           <p className="page-header__desc">
             Seleccione la tarea que desea realizar hoy. Su menú lateral refleja los módulos
@@ -160,6 +161,24 @@ export function HomePage(): React.JSX.Element {
           </p>
         </div>
       </header>
+
+      {roles.some((r) => r === 'PACIENTE' || r === 'REPRESENTANTE') ? (
+        <section className="info-banner" aria-labelledby="programacion-heading">
+          <div>
+            <h2 id="programacion-heading" className="info-banner__title">
+              Programación de consultorios externos
+            </h2>
+            <p className="info-banner__text">
+              Los horarios siguen la programación semanal que publica el hospital en gob.pe. Para
+              consultas sobre citas llame al {HOSPITAL.telefonoCitas}.
+            </p>
+          </div>
+          <Link to="/app/appointments/book" className="info-banner__cta">
+            <CalendarPlusIcon size={16} />
+            <span>Reservar cita</span>
+          </Link>
+        </section>
+      ) : null}
 
       {acciones.length > 0 ? (
         <section aria-label="Accesos directos según su rol">
