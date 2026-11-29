@@ -20,3 +20,12 @@ Thumbs.db
 # Entregables y temporales de presentación
 documentacion_HRH/sustentacion-fase-01/.ppt-build/
 
+
+# Almacén local de pnpm
+.pnpm-store/
+
+# Salidas del servidor MCP de Playwright
+.playwright-mcp/
+
+# Respaldos locales
+respaldos/
