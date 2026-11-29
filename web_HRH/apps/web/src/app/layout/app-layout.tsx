@@ -88,7 +88,7 @@ export function AppLayout(): React.JSX.Element {
       r === 'ADMINISTRADOR',
   );
   const esAdmin = roles.includes('ADMINISTRADOR');
-  const esAuditor = roles.some((r) => r === 'AUDITOR' || r === 'ADMINISTRADOR');
+  const esAuditor = roles.includes('AUDITOR');
   const tieneClinico = esLaboratorio || esImagenes || esValidador;
   const tieneGestion = esAdmin || esAuditor;
 

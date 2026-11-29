@@ -22,6 +22,7 @@ import {
 import { AppException, ERRORES } from '../../../../shared/http/app.exception';
 import { CurrentUser } from '../../../identity/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../identity/presentation/decorators/roles.decorator';
+import { RequirePermission } from '../../../identity/presentation/decorators/require-permission.decorator';
 import type { UsuarioAutenticado } from '../../../identity/presentation/types/authenticated-user';
 import { CargarEstudioImagenesUseCase } from '../../application/use-cases/cargar-estudio-imagenes.usecase';
 import { ListarResultadosServicioUseCase } from '../../application/use-cases/listar-resultados-servicio.usecase';
@@ -30,6 +31,7 @@ import { parsearMultipartImagenes } from '../multipart/diagnostics-multipart.par
 
 @Controller('diagnostics/imaging')
 @Roles('IMAGENES')
+@RequirePermission('imaging_study:write')
 export class ImagingController {
   constructor(
     @Inject(CargarEstudioImagenesUseCase)

@@ -138,7 +138,7 @@ export function HomePage(): React.JSX.Element {
     );
   }
 
-  if (roles.some((r) => r === 'AUDITOR' || r === 'ADMINISTRADOR')) {
+  if (roles.includes('AUDITOR')) {
     acciones.push({
       to: '/app/audit',
       title: 'Bitácora de auditoría',

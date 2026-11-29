@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
 } from '@nestjs/common';
 import {
@@ -23,7 +24,9 @@ import {
 @Controller('rag')
 export class RagController {
   constructor(
+    @Inject(ConsultarAsistenteUseCase)
     private readonly useCase: ConsultarAsistenteUseCase,
+    @Inject(ConsultarProximasCitasAsistenteUseCase)
     private readonly citasUseCase: ConsultarProximasCitasAsistenteUseCase,
   ) {}
 

@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { DocumentType, RoleCode, UserStatus, UserSummary } from '@hhrh/contracts';
+import {
+  RoleCodeSchema,
+  type DocumentType,
+  type RoleCode,
+  type UserStatus,
+  type UserSummary,
+} from '@hhrh/contracts';
 import { ApiError } from '../../../shared/lib/http-client';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
@@ -18,17 +24,7 @@ import { Skeleton } from '../../../shared/ui/skeleton';
 import { useToast } from '../../../shared/ui/toast-context';
 import { usersApi } from '../api/users.api';
 
-const TODOS_LOS_ROLES: RoleCode[] = [
-  'PACIENTE',
-  'REPRESENTANTE',
-  'AGENTE_ADMISION',
-  'LABORATORIO',
-  'IMAGENES',
-  'MEDICO',
-  'VALIDADOR',
-  'ADMINISTRADOR',
-  'AUDITOR',
-];
+const TODOS_LOS_ROLES: readonly RoleCode[] = RoleCodeSchema.options;
 
 function estadoBadge(status: UserStatus): { clase: string; icono: React.JSX.Element } {
   if (status === 'ACTIVO') {

@@ -22,6 +22,7 @@ import {
 import { AppException, ERRORES } from '../../../../shared/http/app.exception';
 import { CurrentUser } from '../../../identity/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../identity/presentation/decorators/roles.decorator';
+import { RequirePermission } from '../../../identity/presentation/decorators/require-permission.decorator';
 import type { UsuarioAutenticado } from '../../../identity/presentation/types/authenticated-user';
 import { CargarResultadoLaboratorioUseCase } from '../../application/use-cases/cargar-resultado-laboratorio.usecase';
 import { ListarResultadosServicioUseCase } from '../../application/use-cases/listar-resultados-servicio.usecase';
@@ -30,6 +31,7 @@ import { parsearMultipartLaboratorio } from '../multipart/diagnostics-multipart.
 
 @Controller('diagnostics/laboratory')
 @Roles('LABORATORIO')
+@RequirePermission('lab_result:write')
 export class LaboratoryController {
   constructor(
     @Inject(CargarResultadoLaboratorioUseCase)

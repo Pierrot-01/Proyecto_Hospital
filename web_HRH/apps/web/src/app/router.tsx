@@ -94,7 +94,7 @@ export const router = createBrowserRouter([
       {
         path: 'audit',
         element: (
-          <ProtectedRoute allowedRoles={['AUDITOR', 'ADMINISTRADOR']}>
+          <ProtectedRoute allowedRoles={['AUDITOR']}>
             <AuditEventsPage />
           </ProtectedRoute>
         ),
