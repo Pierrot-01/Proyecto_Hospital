@@ -246,6 +246,23 @@ a:hover {
   margin-top: 1px;
 }
 
+.auth-hero__back {
+  justify-self: start;
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.auth-hero__back:hover {
+  color: var(--color-primary-100);
+}
+
+.auth-hero__back:focus-visible {
+  outline-color: #ffffff;
+}
+
 .auth-hero__footer {
   padding-top: var(--space-4);
   border-top: 1px solid rgba(255, 255, 255, 0.18);

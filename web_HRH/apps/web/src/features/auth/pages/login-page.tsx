@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
 import { HOSPITAL } from '../../../shared/config/hospital';
 import { CheckIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { useCsrf } from '../hooks/use-csrf';
@@ -49,6 +50,10 @@ export function LoginPage(): React.JSX.Element {
             ))}
           </ul>
         </div>
+
+        <Link to="/" className="auth-hero__back">
+          ← Conocer el hospital, sus servicios y las normas del portal
+        </Link>
 
         <p className="auth-hero__footer">
           <strong>Citas de consultorios externos: {HOSPITAL.telefonoCitas}</strong>
