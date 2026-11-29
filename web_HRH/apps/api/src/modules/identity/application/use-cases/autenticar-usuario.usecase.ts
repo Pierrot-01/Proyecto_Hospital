@@ -86,7 +86,9 @@ export class AutenticarUsuarioUseCase {
       );
     }
 
-    if (!usuario.estaActivo()) {
+    // estaHabilitado admite un bloqueo temporal ya vencido: si no, la cuenta quedaría
+    // bloqueada para siempre aunque hayan pasado los minutos del bloqueo.
+    if (!usuario.estaHabilitado(ahora)) {
       await this.auditar('LOGIN_FAILED', usuario.id, await this.roles(usuario.id), 'DENIED', input, {
         motivo: 'CUENTA_INACTIVA',
       });
