@@ -1447,6 +1447,181 @@ a:hover {
   gap: 6px;
 }
 
+/* ==========================================================================
+   Filtro de especialidades (reserva de citas)
+   Diseño: Figma «HRA – Rediseño Portal Web» › «Filtro / Chip especialidad»
+   ========================================================================== */
+.specialty-filter {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.specialty-filter__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.specialty-filter__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-text);
+}
+
+.specialty-filter__meta {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.specialty-filter__search {
+  position: relative;
+  flex: 0 1 300px;
+  min-width: min(100%, 220px);
+}
+
+.specialty-filter__search .icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.specialty-filter__search .input {
+  padding-left: 2.4rem;
+}
+
+.specialty-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.specialty-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.specialty-chip:hover:not(:disabled):not([aria-pressed='true']) {
+  border-color: var(--color-primary-700);
+  background: var(--color-primary-50);
+}
+
+.specialty-chip:focus-visible {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: 2px;
+}
+
+.specialty-chip__count {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-100);
+  color: var(--color-primary-800);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.specialty-chip[aria-pressed='true'] {
+  border-color: var(--color-primary-800);
+  background: var(--color-primary-800);
+  color: #ffffff;
+}
+
+.specialty-chip[aria-pressed='true']:hover {
+  border-color: var(--color-primary-950);
+  background: var(--color-primary-950);
+}
+
+.specialty-chip[aria-pressed='true'] .specialty-chip__count {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.specialty-chip:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.specialty-chip:disabled .specialty-chip__count {
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+
+.specialty-chip--toggle {
+  border-style: dashed;
+  color: var(--color-primary-800);
+  background: transparent;
+}
+
+.specialty-chip--toggle .icon {
+  transition: transform var(--duration-fast) ease;
+}
+
+.specialty-chip--toggle[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+
+.specialty-filter__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.specialty-filter__summary {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-50);
+  color: var(--color-primary-900);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.availability-heading__range {
+  font-weight: 500;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary-800);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .specialty-filter__search {
+    flex-basis: 100%;
+  }
+}
+
 .slot-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));

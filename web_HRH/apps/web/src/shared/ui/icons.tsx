@@ -261,6 +261,14 @@ export function EyeIcon(props: IconProps): React.JSX.Element {
   );
 }
 
+export function ChevronDownIcon(props: IconProps): React.JSX.Element {
+  return (
+    <SvgIcon {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </SvgIcon>
+  );
+}
+
 export function EyeOffIcon(props: IconProps): React.JSX.Element {
   return (
     <SvgIcon {...props}>

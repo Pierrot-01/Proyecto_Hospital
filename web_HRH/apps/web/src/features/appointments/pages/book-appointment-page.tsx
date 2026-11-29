@@ -5,7 +5,7 @@ import { appointmentsApi } from '../api/appointments.api';
 import { AvailabilityCalendar } from '../components/availability-calendar';
 import { BookingDialog } from '../components/booking-dialog';
 import { AppointmentTicket } from '../components/appointment-ticket';
-import { Button } from '../../../shared/ui/button';
+import { SpecialtyFilter, type SpecialtyOption } from '../components/specialty-filter';
 import { CheckCircleIcon } from '../../../shared/ui/icons';
 import { ApiError } from '../../../shared/lib/http-client';
 import { HOSPITAL } from '../../../shared/config/hospital';
@@ -32,6 +32,21 @@ export function BookAppointmentPage(): React.JSX.Element {
         },
         signal,
       ),
+  });
+
+  // Cupos de todas las especialidades: alimenta los contadores del filtro. Con «Todas»
+  // seleccionada comparte la misma entrada de caché que la consulta principal.
+  const { data: todos, isLoading: cargandoTodos } = useQuery({
+    queryKey: ['availability', ''],
+    queryFn: ({ signal }) =>
+      appointmentsApi.getAvailability({ dateFrom: today, dateTo: nextWeek }, signal),
+  });
+
+  // Catálogo de especialidades activas: el filtro las muestra aunque no tengan cupos.
+  const { data: catalogo } = useQuery({
+    queryKey: ['specialties', 'activas'],
+    queryFn: ({ signal }) => appointmentsApi.listSpecialties(signal),
+    staleTime: 5 * 60_000,
   });
 
   const bookMutation = useMutation({
@@ -67,15 +82,20 @@ export function BookAppointmentPage(): React.JSX.Element {
     },
   });
 
-  const specialties = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const slot of data?.slots ?? []) {
-      if (!map.has(slot.specialtyId)) {
-        map.set(slot.specialtyId, slot.specialtyName);
-      }
+  const specialties = useMemo<SpecialtyOption[]>(() => {
+    const opciones = new Map<string, SpecialtyOption>();
+    for (const esp of catalogo ?? []) {
+      if (esp.active) opciones.set(esp.id, { id: esp.id, name: esp.name, slots: 0 });
     }
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [data?.slots]);
+    for (const slot of todos?.slots ?? []) {
+      const actual = opciones.get(slot.specialtyId);
+      if (actual) actual.slots += 1;
+      else opciones.set(slot.specialtyId, { id: slot.specialtyId, name: slot.specialtyName, slots: 1 });
+    }
+    return Array.from(opciones.values());
+  }, [catalogo, todos?.slots]);
+
+  const nombreSeleccionada = specialties.find((s) => s.id === selectedSpecialty)?.name;
 
   const handleSelectSlot = (slot: AvailableSlot): void => {
     setSelectedSlot(slot);
@@ -123,36 +143,21 @@ export function BookAppointmentPage(): React.JSX.Element {
         </div>
       </header>
 
-      <section className="card stack stack--tight" aria-labelledby="specialty-filter-heading">
-        <h2 id="specialty-filter-heading" style={{ margin: 0, fontSize: 'var(--text-base)' }}>
-          1. Filtrar por especialidad médica
-        </h2>
-        <div className="row" role="group" aria-label="Especialidades disponibles">
-          <Button
-            variant={selectedSpecialty === '' ? 'primary' : 'secondary'}
-            size="sm"
-            aria-pressed={selectedSpecialty === ''}
-            onClick={() => setSelectedSpecialty('')}
-          >
-            Todas las especialidades
-          </Button>
-          {specialties.map((spec) => (
-            <Button
-              key={spec.id}
-              variant={selectedSpecialty === spec.id ? 'primary' : 'secondary'}
-              size="sm"
-              aria-pressed={selectedSpecialty === spec.id}
-              onClick={() => setSelectedSpecialty(spec.id)}
-            >
-              {spec.name}
-            </Button>
-          ))}
-        </div>
-      </section>
+      <SpecialtyFilter
+        options={specialties}
+        totalSlots={todos?.slots.length ?? 0}
+        selectedId={selectedSpecialty}
+        onSelect={(id) => {
+          setSelectedSpecialty(id);
+          setSelectedSlot(null);
+        }}
+        loading={cargandoTodos}
+      />
 
       <section className="stack" aria-labelledby="availability-heading">
         <h2 id="availability-heading" style={{ margin: 0, fontSize: 'var(--text-lg)' }}>
-          2. Horarios y médicos disponibles (próximos 14 días)
+          Paso 2 · Horarios {nombreSeleccionada ? `de ${nombreSeleccionada}` : 'disponibles'}
+          <span className="availability-heading__range"> (próximos 14 días)</span>
         </h2>
 
         <AvailabilityCalendar
