@@ -5,6 +5,8 @@ import type { AuditoriaServicePort } from '../../../identity/application/ports/a
 import type { DiagnosticsRepository } from '../ports/diagnostics.repository';
 import type { StoragePort } from '../ports/storage.port';
 import { TiempoExpiracion } from '../../domain/value-objects/tiempo-expiracion';
+import type { DisponibilidadRepository } from '../../../appointments/application/ports/disponibilidad.repository';
+import { PoliticaInformeDiagnostico } from '../../domain/policies/politica-informe-diagnostico';
 
 @Injectable()
 export class PrevisualizarResultadoValidacionUseCase {
@@ -15,6 +17,8 @@ export class PrevisualizarResultadoValidacionUseCase {
     private readonly storage: StoragePort,
     @Inject('AuditoriaServicePort')
     private readonly auditService: AuditoriaServicePort,
+    @Inject('DisponibilidadRepository')
+    private readonly dispRepo: DisponibilidadRepository,
   ) {}
 
   async ejecutar(
@@ -26,6 +30,15 @@ export class PrevisualizarResultadoValidacionUseCase {
     const resultado = await this.repo.findById(resultId);
     if (!resultado) {
       throw new AppException(ERRORES.NOT_FOUND, 404, 'El estudio diagnóstico solicitado no existe.');
+    }
+
+    const doctor = await this.dispRepo.findDoctorByUserId(actorUserId);
+    if (!PoliticaInformeDiagnostico.puedeInformar(doctor?.specialtyCode, resultado.tipoServicio)) {
+      throw new AppException(
+        ERRORES.FORBIDDEN_SCOPE,
+        403,
+        PoliticaInformeDiagnostico.motivoRechazo(resultado.tipoServicio),
+      );
     }
 
     const ttl = new TiempoExpiracion(300); // 5 minutos para revisión facultativa interna

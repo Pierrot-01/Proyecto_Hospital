@@ -3,6 +3,9 @@ import type { DiagnosticResultItem, DiagnosticServiceType } from '@hhrh/contract
 import type { DiagnosticsRepository } from '../ports/diagnostics.repository';
 import { PACIENTE_PORT } from '../../../identity/application/ports/tokens';
 import type { PacientePort } from '../../../identity/application/ports/paciente.port';
+import type { DisponibilidadRepository } from '../../../appointments/application/ports/disponibilidad.repository';
+import { AppException, ERRORES } from '../../../../shared/http/app.exception';
+import { PoliticaInformeDiagnostico } from '../../domain/policies/politica-informe-diagnostico';
 
 @Injectable()
 export class ListarBandejaValidacionUseCase {
@@ -11,10 +14,33 @@ export class ListarBandejaValidacionUseCase {
     private readonly repo: DiagnosticsRepository,
     @Inject(PACIENTE_PORT)
     private readonly pacientePort: PacientePort,
+    @Inject('DisponibilidadRepository')
+    private readonly dispRepo: DisponibilidadRepository,
   ) {}
 
-  async ejecutar(serviceType?: DiagnosticServiceType): Promise<DiagnosticResultItem[]> {
-    const pendientes = await this.repo.findPendingValidation(serviceType);
+  /**
+   * Devuelve solo los estudios que el médico puede informar según su especialidad:
+   * el radiólogo ve imágenes y el patólogo clínico, laboratorio.
+   */
+  async ejecutar(
+    actorUserId: string,
+    serviceType?: DiagnosticServiceType,
+  ): Promise<DiagnosticResultItem[]> {
+    const doctor = await this.dispRepo.findDoctorByUserId(actorUserId);
+    const permitidos = PoliticaInformeDiagnostico.serviciosPermitidos(doctor?.specialtyCode);
+
+    if (serviceType !== undefined && !permitidos.includes(serviceType)) {
+      throw new AppException(
+        ERRORES.FORBIDDEN_SCOPE,
+        403,
+        PoliticaInformeDiagnostico.motivoRechazo(serviceType),
+      );
+    }
+
+    const servicios = serviceType !== undefined ? [serviceType] : permitidos;
+    const pendientes = (
+      await Promise.all(servicios.map((servicio) => this.repo.findPendingValidation(servicio)))
+    ).flat();
     const items: DiagnosticResultItem[] = [];
 
     for (const r of pendientes) {

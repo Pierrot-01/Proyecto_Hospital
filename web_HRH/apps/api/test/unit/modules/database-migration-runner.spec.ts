@@ -10,7 +10,7 @@ describe('Database Migration Runner (A06 & Idempotencia)', () => {
     const migraciones = obtenerMigracionesOrdenadas();
     const nombres = migraciones.map((m) => m.nombre);
 
-    expect(nombres.length).toBe(15);
+    expect(nombres.length).toBe(16);
     expect(nombres).toEqual([
       '0001_extensions.sql',
       '0002_identity_schema.sql',
@@ -27,6 +27,7 @@ describe('Database Migration Runner (A06 & Idempotencia)', () => {
       '0013_representation_verification_traceability.sql',
       '0014_storage_cleanup_candidates.sql',
       '0015_storage_cleanup_lease_token.sql',
+      '0016_specialties_apoyo_diagnostico.sql',
     ]);
   });
 
@@ -68,13 +69,13 @@ describe('Database Migration Runner (A06 & Idempotencia)', () => {
       logger: (msg) => logs.push(msg),
     });
 
-    expect(resultado.aplicadas.length).toBe(15);
+    expect(resultado.aplicadas.length).toBe(16);
     expect(resultado.omitidas.length).toBe(0);
     expect(resultado.aplicadas).toContain('0012_verified_rag_sources.sql');
     expect(resultado.aplicadas).toContain('0013_representation_verification_traceability.sql');
     expect(resultado.aplicadas).toContain('0014_storage_cleanup_candidates.sql');
     expect(resultado.aplicadas).toContain('0015_storage_cleanup_lease_token.sql');
-    expect(migrationsTable.size).toBe(15);
+    expect(migrationsTable.size).toBe(16);
 
     // Verificar que se aplicó el candado consultivo global de migraciones
     expect(queriesEjecutadas).toContain('SELECT pg_advisory_lock(748291);');
@@ -113,7 +114,7 @@ describe('Database Migration Runner (A06 & Idempotencia)', () => {
     });
 
     expect(resultado.aplicadas.length).toBe(0);
-    expect(resultado.omitidas.length).toBe(15);
+    expect(resultado.omitidas.length).toBe(16);
     expect(resultado.omitidas).toContain('0012_verified_rag_sources.sql');
     expect(resultado.omitidas).toContain('0013_representation_verification_traceability.sql');
     expect(resultado.omitidas).toContain('0014_storage_cleanup_candidates.sql');

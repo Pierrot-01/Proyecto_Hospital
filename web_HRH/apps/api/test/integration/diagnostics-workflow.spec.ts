@@ -7,6 +7,7 @@ import type { Client as PgClient } from 'pg';
 import request from 'supertest';
 import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ESPECIALIDAD_INFORMANTE_POR_SERVICIO } from '@hhrh/contracts';
 import {
   crearAppDePrueba,
   integracionActiva,
@@ -146,7 +147,6 @@ suite(
 
     const usuariosCreados: string[] = [];
     const pacientesCreados: string[] = [];
-    const especialidadesCreadas: string[] = [];
     const doctoresCreados: string[] = [];
     const representacionesCreadas: string[] = [];
     const resultadosCreados = new Set<string>();
@@ -263,14 +263,6 @@ suite(
           });
       }
 
-      for (const specId of especialidadesCreadas) {
-        await db
-          .query('DELETE FROM specialties WHERE id = $1', [specId])
-          .catch((e: unknown) => {
-            console.warn(`[cleanup-warning] Especialidad ${specId}: ${(e as Error).message}`);
-          });
-      }
-
       for (const userId of usuariosCreados) {
         await eliminarUsuario(db, userId).catch((e: unknown) => {
           console.warn(`[cleanup-warning] Usuario ${userId}: ${(e as Error).message}`);
@@ -316,19 +308,26 @@ suite(
       return { id, documentNumber };
     }
 
-    async function crearMedicoColegiado(rol: 'VALIDADOR' | 'MEDICO' = 'VALIDADOR'): Promise<{
+    /**
+     * Médico colegiado con la especialidad que informa el servicio indicado: Radiología para
+     * IMAGENES y Patología Clínica para LABORATORIO (migración 0016).
+     */
+    async function crearMedicoColegiado(
+      rol: 'VALIDADOR' | 'MEDICO' = 'VALIDADOR',
+      servicio: 'LABORATORIO' | 'IMAGENES' = 'LABORATORIO',
+    ): Promise<{
       doctorId: string;
       cmpNumber: string;
       usuario: UsuarioDePrueba;
     }> {
-      const specialtyId = randomUUID();
-      const specCode = `DX-${randomUUID().replace(/-/g, '').slice(0, 14).toUpperCase()}`;
-      await db.query(
-        `INSERT INTO specialties (id, code, name, description, active, created_at, updated_at)
-         VALUES ($1, $2, 'Diagnóstico Clínico', 'Especialidad sintética de prueba', true, now(), now())`,
-        [specialtyId, specCode],
+      const especialidad = await db.query<{ id: string }>(
+        'SELECT id FROM specialties WHERE code = $1',
+        [ESPECIALIDAD_INFORMANTE_POR_SERVICIO[servicio]],
       );
-      especialidadesCreadas.push(specialtyId);
+      const specialtyId = especialidad.rows[0]?.id;
+      if (!specialtyId) {
+        throw new Error(`Falta la especialidad ${ESPECIALIDAD_INFORMANTE_POR_SERVICIO[servicio]}.`);
+      }
 
       const usuario = await crearUsuario(rol);
       const doctorId = randomUUID();
@@ -683,7 +682,7 @@ suite(
           endsAt: new Date(ahora + 86_400_000),
         });
 
-        const radiologo = await crearMedicoColegiado('MEDICO');
+        const radiologo = await crearMedicoColegiado('MEDICO', 'IMAGENES');
 
         const { agent: imgAgent, csrf: imgCsrf } = await autenticarAgente(techImg);
         const { agent: repAgent } = await autenticarAgente(userRepResultados);
@@ -972,7 +971,8 @@ suite(
         const userAdmision = await crearUsuario('AGENTE_ADMISION');
         const userAuditor = await crearUsuario('AUDITOR');
         const userMedicoSinCmp = await crearUsuario('MEDICO');
-        const medicoValido = await crearMedicoColegiado('VALIDADOR');
+        const medicoValido = await crearMedicoColegiado('VALIDADOR', 'IMAGENES');
+        const patologoClinico = await crearMedicoColegiado('VALIDADOR', 'LABORATORIO');
 
         const repSoloCitas = await crearUsuario('REPRESENTANTE');
         const repVencido = await crearUsuario('REPRESENTANTE');
@@ -1037,6 +1037,17 @@ suite(
           .set('x-csrf-token', medSinCmpCsrf)
           .send({ action: 'REJECT', rejectionReason: 'Observación sin colegiatura registrada' })
           .expect(422);
+
+        // Servicio cruzado: un patólogo clínico no informa estudios de imágenes.
+        const { agent: patologoAgent, csrf: patologoCsrf } = await autenticarAgente(
+          patologoClinico.usuario,
+        );
+        await patologoAgent
+          .post(`${PREFIJO}/diagnostics/validation/${studyId}/validate`)
+          .set('x-csrf-token', patologoCsrf)
+          .send({ action: 'APPROVE' })
+          .expect(403);
+        await patologoAgent.get(`${PREFIJO}/diagnostics/validation/${studyId}/preview`).expect(403);
 
         await medValidoAgent
           .post(`${PREFIJO}/diagnostics/validation/${studyId}/validate`)

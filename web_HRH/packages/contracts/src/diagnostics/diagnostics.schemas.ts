@@ -235,3 +235,32 @@ export type AccessiblePatientContext = z.infer<typeof AccessiblePatientContextSc
 export type AccessiblePatientContextsResponse = z.infer<
   typeof AccessiblePatientContextsResponseSchema
 >;
+
+/**
+ * Especialidad médica que informa y firma cada servicio de apoyo al diagnóstico.
+ *
+ * En la práctica clínica el estudio lo realiza un tecnólogo médico, pero el informe oficial
+ * lo firma el especialista del servicio: el médico radiólogo (imágenes) o el médico patólogo
+ * clínico (laboratorio). Los valores son códigos de la tabla `specialties`.
+ */
+export const ESPECIALIDAD_INFORMANTE_POR_SERVICIO = {
+  IMAGENES: 'RADIOLOGIA',
+  LABORATORIO: 'PATOLOGIA_CLINICA',
+} as const satisfies Record<DiagnosticServiceType, string>;
+
+/** Códigos de especialidades de apoyo al diagnóstico (no atienden consulta externa). */
+export const CODIGOS_ESPECIALIDAD_DIAGNOSTICA: readonly string[] = Object.values(
+  ESPECIALIDAD_INFORMANTE_POR_SERVICIO,
+);
+
+/** Servicios cuyos estudios puede informar un médico con la especialidad indicada. */
+export function serviciosQueInforma(
+  codigoEspecialidad: string | null | undefined,
+): DiagnosticServiceType[] {
+  if (!codigoEspecialidad) return [];
+  return (
+    Object.entries(ESPECIALIDAD_INFORMANTE_POR_SERVICIO) as [DiagnosticServiceType, string][]
+  )
+    .filter(([, codigo]) => codigo === codigoEspecialidad)
+    .map(([servicio]) => servicio);
+}

@@ -69,6 +69,7 @@ describe('Diagnostics Application Use Cases (con DiagnosticsUnitOfWork obligator
         cmpNumber: 'CMP-45812',
         specialtyId: 'spec-1',
         specialtyName: 'Patología Clínica',
+        specialtyCode: 'PATOLOGIA_CLINICA',
       });
     },
   };
@@ -774,8 +775,9 @@ describe('Diagnostics Application Use Cases (con DiagnosticsUnitOfWork obligator
       const bandeja = new ListarBandejaValidacionUseCase(
         fakeRepo,
         pacientePortMock as PacientePort,
+        dispRepoMock as DisponibilidadRepository,
       );
-      const pendientes = await bandeja.ejecutar('LABORATORIO');
+      const pendientes = await bandeja.ejecutar('validador-uuid', 'LABORATORIO');
       const enBandeja = pendientes.find((item) => item.id === creado.id);
       expect(enBandeja?.rejectionReason).toBe(motivoPrevio);
 

@@ -44,6 +44,7 @@ export class ValidationController {
 
   @Get('pending')
   async obtenerPendientes(
+    @CurrentUser() usuario: UsuarioAutenticado,
     @Query('serviceType') serviceType?: string,
   ): Promise<DiagnosticResultItem[]> {
     const parse = ListPendingValidationQuerySchema.safeParse({
@@ -56,7 +57,7 @@ export class ValidationController {
         parse.error.issues[0]?.message ?? 'Filtro de tipo de servicio inválido.',
       );
     }
-    return await this.listarBandeja.ejecutar(parse.data.serviceType);
+    return await this.listarBandeja.ejecutar(usuario.id, parse.data.serviceType);
   }
 
   @Get(':id/preview')

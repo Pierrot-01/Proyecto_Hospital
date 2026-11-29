@@ -20,6 +20,8 @@ export interface DoctorData {
   rneNumber?: string | null | undefined;
   specialtyId: string;
   specialtyName: string;
+  /** Código estable de la especialidad (p. ej. RADIOLOGIA); decide qué estudios informa. */
+  specialtyCode?: string;
   active?: boolean;
 }
 

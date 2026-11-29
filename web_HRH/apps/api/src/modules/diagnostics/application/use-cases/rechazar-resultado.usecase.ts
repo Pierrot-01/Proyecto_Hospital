@@ -6,6 +6,7 @@ import {
   type DiagnosticsUnitOfWork,
 } from '../ports/diagnostics-unit-of-work.port';
 import type { DisponibilidadRepository } from '../../../appointments/application/ports/disponibilidad.repository';
+import { PoliticaInformeDiagnostico } from '../../domain/policies/politica-informe-diagnostico';
 
 @Injectable()
 export class RechazarResultadoUseCase {
@@ -43,6 +44,14 @@ export class RechazarResultadoUseCase {
       const resultado = await tx.diagnostics.findById(resultId);
       if (!resultado) {
         throw new AppException(ERRORES.NOT_FOUND, 404, 'El estudio diagnóstico no existe.');
+      }
+
+      if (!PoliticaInformeDiagnostico.puedeInformar(doctor.specialtyCode, resultado.tipoServicio)) {
+        throw new AppException(
+          ERRORES.FORBIDDEN_SCOPE,
+          403,
+          PoliticaInformeDiagnostico.motivoRechazo(resultado.tipoServicio),
+        );
       }
 
       if (resultado.estado === 'VALIDADO') {
