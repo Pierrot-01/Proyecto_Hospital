@@ -61,6 +61,8 @@ export const EnvSchema = z.object({
   SMTP_FROM: z.string().email(),
   /** Si está definida, los correos salen por la API HTTPS de Resend en vez de SMTP. */
   RESEND_API_KEY: z.string().min(1).optional(),
+  /** Si está definida, tiene prioridad: los correos salen por la API HTTPS de Brevo. */
+  BREVO_API_KEY: z.string().min(1).optional(),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
 });
 

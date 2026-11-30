@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { crearTransporteBrevo } from './brevo.transporter';
 import { crearTransporteResend, type EnviadorCorreo } from './resend.transporter';
 import type { Env } from '../../../../shared/config/env.schema';
 import type { OutboxMessage, OutboxRepository } from '../../application/ports/outbox.repository';
@@ -81,9 +82,11 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
     @Optional() @Inject(REPRESENTACION_REPOSITORY) private readonly representacionRepo?: RepresentacionRepository,
     @Optional() customTransporter?: Transporter,
   ) {
+    const brevoApiKey = this.config.get('BREVO_API_KEY', { infer: true });
     const resendApiKey = this.config.get('RESEND_API_KEY', { infer: true });
     this.transporter =
       customTransporter ??
+      (brevoApiKey ? crearTransporteBrevo(brevoApiKey) : undefined) ??
       (resendApiKey ? crearTransporteResend(resendApiKey) : undefined) ??
       nodemailer.createTransport({
         host: this.config.get('SMTP_HOST', { infer: true }),
