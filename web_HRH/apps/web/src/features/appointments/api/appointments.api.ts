@@ -4,11 +4,17 @@ import type {
   BookAppointmentInput,
   CancelAppointmentInput,
   PaginatedAppointmentsResponse,
+  SpecialtyResponse,
 } from '@hhrh/contracts';
 import { apiFetch } from '../../../shared/lib/http-client';
 import { asegurarCsrf } from '../../auth/api/auth.api';
 
 export const appointmentsApi = {
+  /** Especialidades activas del hospital (endpoint público de solo lectura). */
+  listSpecialties(signal?: AbortSignal): Promise<SpecialtyResponse[]> {
+    return apiFetch<SpecialtyResponse[]>('/specialties', signal ? { signal } : {});
+  },
+
   getAvailability(
     params: {
       specialtyId?: string | undefined;

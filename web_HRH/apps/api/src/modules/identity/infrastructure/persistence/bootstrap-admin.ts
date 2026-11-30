@@ -52,7 +52,10 @@ async function main(): Promise<void> {
     );
 
     let userId = existente.rows[0]?.id;
-    if (userId) {
+    if (userId && process.env.NODE_ENV === 'production') {
+      // En producción no se restablece la contraseña ni se desbloquea una cuenta existente.
+      process.stdout.write('Administrador existente conservado sin cambios (producción).\n');
+    } else if (userId) {
       await client.query(
         `UPDATE users
             SET password_hash = $2,

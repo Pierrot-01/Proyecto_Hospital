@@ -20,6 +20,7 @@ import {
 import { AppException, ERRORES } from '../../../../shared/http/app.exception';
 import { CurrentUser } from '../../../identity/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../identity/presentation/decorators/roles.decorator';
+import { RequirePermission } from '../../../identity/presentation/decorators/require-permission.decorator';
 import type { UsuarioAutenticado } from '../../../identity/presentation/types/authenticated-user';
 import { ListarBandejaValidacionUseCase } from '../../application/use-cases/listar-bandeja-validacion.usecase';
 import { AprobarResultadoUseCase } from '../../application/use-cases/aprobar-resultado.usecase';
@@ -28,6 +29,7 @@ import { PrevisualizarResultadoValidacionUseCase } from '../../application/use-c
 
 @Controller('diagnostics/validation')
 @Roles('VALIDADOR', 'MEDICO')
+@RequirePermission('report:validate')
 export class ValidationController {
   constructor(
     @Inject(ListarBandejaValidacionUseCase)
@@ -42,6 +44,7 @@ export class ValidationController {
 
   @Get('pending')
   async obtenerPendientes(
+    @CurrentUser() usuario: UsuarioAutenticado,
     @Query('serviceType') serviceType?: string,
   ): Promise<DiagnosticResultItem[]> {
     const parse = ListPendingValidationQuerySchema.safeParse({
@@ -54,7 +57,7 @@ export class ValidationController {
         parse.error.issues[0]?.message ?? 'Filtro de tipo de servicio inválido.',
       );
     }
-    return await this.listarBandeja.ejecutar(parse.data.serviceType);
+    return await this.listarBandeja.ejecutar(usuario.id, parse.data.serviceType);
   }
 
   @Get(':id/preview')

@@ -63,4 +63,48 @@ describe('PoliticaBloqueo', () => {
     expect(despues.estado).toBe('ACTIVO');
     expect(despues.bloqueadoHasta).toBeNull();
   });
+
+  describe('vencimiento del bloqueo temporal', () => {
+    const vencido = new Date(ahora.getTime() + (DURACION_BLOQUEO_MINUTOS + 1) * 60 * 1000);
+
+    function usuarioBloqueadoPorIntentos(): Usuario {
+      let usuario = usuarioActivo(ahora);
+      for (let intento = 0; intento < 5; intento += 1) {
+        usuario = politica.registrarFallo(usuario, ahora);
+      }
+      return usuario;
+    }
+
+    it('vuelve a permitir la autenticación cuando el bloqueo vence', () => {
+      const usuario = usuarioBloqueadoPorIntentos();
+
+      expect(usuario.puedeAutenticarse(ahora)).toBe(false);
+      expect(usuario.estaBloqueado(vencido)).toBe(false);
+      expect(usuario.estaHabilitado(vencido)).toBe(true);
+      expect(usuario.puedeAutenticarse(vencido)).toBe(true);
+    });
+
+    it('un fallo tras el vencimiento cuenta desde cero y no vuelve a bloquear', () => {
+      const usuario = politica.registrarFallo(usuarioBloqueadoPorIntentos(), vencido);
+
+      expect(usuario.intentosFallidos).toBe(1);
+      expect(usuario.estado).toBe('ACTIVO');
+      expect(usuario.bloqueadoHasta).toBeNull();
+      expect(usuario.puedeAutenticarse(vencido)).toBe(true);
+    });
+
+    it('mantiene el bloqueo manual de un administrador', () => {
+      const usuario = usuarioActivo(ahora).conEstado('BLOQUEADO', ahora);
+      const muchoDespues = new Date('2030-01-01T00:00:00.000Z');
+
+      expect(usuario.estaHabilitado(muchoDespues)).toBe(false);
+      expect(usuario.puedeAutenticarse(muchoDespues)).toBe(false);
+    });
+
+    it('no habilita una cuenta inactiva', () => {
+      const usuario = usuarioActivo(ahora).conEstado('INACTIVO', ahora);
+
+      expect(usuario.estaHabilitado(vencido)).toBe(false);
+    });
+  });
 });

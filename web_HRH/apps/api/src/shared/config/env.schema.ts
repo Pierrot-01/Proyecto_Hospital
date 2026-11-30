@@ -40,6 +40,10 @@ export const EnvSchema = z.object({
   SESSION_ABSOLUTE_TTL_SECONDS: z.coerce.number().int().positive().default(28800),
 
   COOKIE_DOMAIN: z.string().min(1).default('localhost'),
+  /** Carpeta con la web compilada (Vite). Si se define, el API también sirve la SPA. */
+  WEB_DIST_DIR: z.string().min(1).optional(),
+  /** Origen público del almacenamiento (URLs firmadas); se agrega a la CSP en producción. */
+  STORAGE_PUBLIC_ORIGIN: z.string().url().optional(),
   COOKIE_SECURE: BooleanFromString.default('false'),
   CSRF_SECRET: z.string().min(32),
   CLINICAL_HMAC_SECRET: z
@@ -92,6 +96,22 @@ export function validarEnv(config: Record<string, unknown>): Env {
   }
   if (env.NODE_ENV === 'production' && !env.COOKIE_SECURE) {
     throw new Error('Configuración de entorno inválida: COOKIE_SECURE debe ser true en producción.');
+  }
+  if (env.NODE_ENV === 'production') {
+    const secretosDeDesarrollo = (
+      [
+        ['JWT_ACCESS_SECRET', env.JWT_ACCESS_SECRET],
+        ['CSRF_SECRET', env.CSRF_SECRET],
+        ['CLINICAL_HMAC_SECRET', env.CLINICAL_HMAC_SECRET],
+      ] as const
+    )
+      .filter(([, valor]) => valor !== undefined && /dev-only|change-me/i.test(valor))
+      .map(([nombre]) => nombre);
+    if (secretosDeDesarrollo.length > 0) {
+      throw new Error(
+        `Configuración de entorno inválida: ${secretosDeDesarrollo.join(', ')} conserva el valor de desarrollo; defina un secreto propio en producción.`,
+      );
+    }
   }
   if (env.NODE_ENV === 'production' && env.RATE_LIMIT_MAX > 300) {
     throw new Error('Configuración de entorno inválida: RATE_LIMIT_MAX no puede superar 300 en producción.');

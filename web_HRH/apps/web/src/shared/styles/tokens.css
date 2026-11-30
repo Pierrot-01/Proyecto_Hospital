@@ -1,17 +1,19 @@
 :root {
   /* ==========================================================================
-     Sistema de Tokens Institucionales — Hospital Regional Docente de Las Mercedes
+     Sistema de Tokens Institucionales — Hospital Regional de Ayacucho
+     "Miguel Ángel Mariscal Llerena" (Huamanga)
      Contraste calibrado WCAG 2.2 AA (>= 4.5:1 texto normal, >= 3:1 UI/bordes)
+     Fuente de diseño: Figma «HRA – Rediseño Portal Web», colección «HRA / Color».
      ========================================================================== */
 
-  /* Marca institucional: azul petróleo clínico */
-  --color-primary-950: #062b3d;
-  --color-primary-900: #0a4d68;
-  --color-primary-800: #0d5d7c;
-  --color-primary-700: #0b6e82;
-  --color-primary-600: #088395;
-  --color-primary-100: #e6f4f6;
-  --color-primary-50: #f2fafb;
+  /* Marca institucional: vino del logotipo HRA */
+  --color-primary-950: #3a0f2a;
+  --color-primary-900: #561840;
+  --color-primary-800: #6b1f50;
+  --color-primary-700: #832a62;
+  --color-primary-600: #9c3a76;
+  --color-primary-100: #f6e8f0;
+  --color-primary-50: #fbf4f8;
 
   /* Acento salud: verde clínico */
   --color-accent-700: #095e4f;
@@ -38,16 +40,16 @@
   --color-info-100: #e6f4f6;
   --color-info-border: #b4dce3;
 
-  /* Superficies y texto neutro */
-  --color-bg: #f4f7fa;
+  /* Superficies y texto neutro (gris cálido) */
+  --color-bg: #f6f4f5;
   --color-surface: #ffffff;
-  --color-surface-alt: #eef3f7;
-  --color-surface-subtle: #f8fafc;
-  --color-text: #0f1f2e;
-  --color-text-secondary: #334a5e;
-  --color-text-muted: #52677a;
-  --color-border: #d5e0e8;
-  --color-border-strong: #9eb3c4;
+  --color-surface-alt: #f1edf0;
+  --color-surface-subtle: #faf8f9;
+  --color-text: #1f1720;
+  --color-text-secondary: #4a3d48;
+  --color-text-muted: #6a5c67;
+  --color-border: #e3dbe1;
+  --color-border-strong: #b5a6b1;
 
   /* Compatibilidad con alias semánticos */
   --color-primary: var(--color-primary-900);
@@ -89,9 +91,9 @@
   --radius-pill: 999px;
 
   /* Sombras discretas */
-  --shadow-xs: 0 1px 2px rgba(15, 31, 46, 0.05);
-  --shadow-1: 0 1px 3px rgba(15, 31, 46, 0.06), 0 4px 12px rgba(15, 31, 46, 0.04);
-  --shadow-2: 0 12px 32px rgba(6, 43, 61, 0.14), 0 2px 8px rgba(6, 43, 61, 0.06);
+  --shadow-xs: 0 1px 2px rgba(31, 23, 32, 0.05);
+  --shadow-1: 0 1px 3px rgba(31, 23, 32, 0.06), 0 4px 12px rgba(31, 23, 32, 0.04);
+  --shadow-2: 0 16px 40px rgba(58, 15, 42, 0.12), 0 2px 8px rgba(58, 15, 42, 0.06);
 
   /* Dimensiones de estructura */
   --sidebar-width: 268px;
@@ -99,7 +101,7 @@
   --content-max-width: 1180px;
 
   /* Foco y transiciones */
-  --focus-ring: 0 0 0 3px rgba(8, 131, 149, 0.34);
+  --focus-ring: 0 0 0 3px rgba(156, 58, 118, 0.32);
   --focus-ring-on-dark: 0 0 0 3px rgba(255, 255, 255, 0.55);
   --duration-fast: 120ms;
   --duration-base: 180ms;

@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from './layout/app-layout';
 import { ProtectedRoute } from '../features/auth/components/protected-route';
 import { ChangePasswordPage } from '../features/auth/pages/change-password-page';
@@ -17,12 +17,13 @@ import { PatientResultsPage } from '../features/delivery/pages/patient-results-p
 import { RepresentationsPage } from '../features/representations/pages/representations-page';
 import { SchedulesAdminPage } from '../features/schedules/pages/schedules-admin-page';
 import { UsersAdminPage } from '../features/users/pages/users-admin-page';
+import { LandingPage } from '../features/landing/pages/landing-page';
 import { StatusPage } from '../shared/ui/status-page';
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate to="/app" replace />,
+    element: <LandingPage />,
   },
   {
     path: '/login',
@@ -94,7 +95,7 @@ export const router = createBrowserRouter([
       {
         path: 'audit',
         element: (
-          <ProtectedRoute allowedRoles={['AUDITOR', 'ADMINISTRADOR']}>
+          <ProtectedRoute allowedRoles={['AUDITOR']}>
             <AuditEventsPage />
           </ProtectedRoute>
         ),

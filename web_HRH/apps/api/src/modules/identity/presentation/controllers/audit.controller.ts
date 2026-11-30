@@ -24,7 +24,7 @@ export class AuditController {
   ) {}
 
   @Get('events')
-  @Roles('AUDITOR', 'ADMINISTRADOR')
+  @Roles('AUDITOR')
   @RequirePermission('audit:read:scoped')
   async listEvents(
     @CurrentUser() usuario: UsuarioAutenticado,

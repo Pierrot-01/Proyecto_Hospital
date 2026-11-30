@@ -8,6 +8,7 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon } from '../../../shared/ui/icons';
 import { Input } from '../../../shared/ui/input';
+import { PasswordInput } from '../../../shared/ui/password-input';
 import { useLogin } from '../hooks/use-login';
 
 interface LocationState {
@@ -121,9 +122,8 @@ export function LoginForm(): React.JSX.Element {
         required
         {...(errors.password?.message !== undefined ? { error: errors.password.message } : {})}
       >
-        <Input
+        <PasswordInput
           id="login-password"
-          type="password"
           autoComplete="current-password"
           aria-invalid={errors.password !== undefined}
           {...register('password')}

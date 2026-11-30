@@ -118,11 +118,33 @@ export class Usuario {
     return this.props.bloqueadoHasta === null || this.props.bloqueadoHasta.getTime() > ahora.getTime();
   }
 
+  /**
+   * Un bloqueo con fecha de fin ya pasada: el bloqueo temporal por intentos fallidos
+   * venció. El bloqueo manual de un administrador usa una fecha lejana (2099), así que
+   * no entra aquí hasta esa fecha.
+   */
+  private tieneBloqueoVencido(ahora: Date): boolean {
+    return this.props.estado === 'BLOQUEADO' && !this.estaBloqueado(ahora);
+  }
+
+  /** Activa, o con un bloqueo temporal ya vencido que se libera al autenticarse. */
+  estaHabilitado(ahora: Date): boolean {
+    return this.estaActivo() || this.tieneBloqueoVencido(ahora);
+  }
+
   puedeAutenticarse(ahora: Date): boolean {
-    return this.estaActivo() && !this.estaBloqueado(ahora);
+    return this.estaHabilitado(ahora) && !this.estaBloqueado(ahora);
   }
 
   conIntentoFallido(ahora: Date, maxIntentos: number, duracionBloqueoMinutos: number): Usuario {
+    if (this.tieneBloqueoVencido(ahora)) {
+      // El bloqueo anterior ya se cumplió: la cuenta vuelve a ACTIVO y el conteo empieza de cero.
+      return this.conBloqueoLiberado(ahora).conIntentoFallido(
+        ahora,
+        maxIntentos,
+        duracionBloqueoMinutos,
+      );
+    }
     const intentos = this.props.intentosFallidos + 1;
     const debeBloquear = intentos >= maxIntentos;
     return new Usuario({
@@ -148,6 +170,18 @@ export class Usuario {
       ultimoAccesoEn: ahora,
       actualizadoEn: ahora,
       version: this.props.version + 1,
+    });
+  }
+
+  private conBloqueoLiberado(ahora: Date): Usuario {
+    return new Usuario({
+      ...this.props,
+      estado: 'ACTIVO',
+      intentosFallidos: 0,
+      ultimoFalloEn: null,
+      bloqueadoHasta: null,
+      actualizadoEn: ahora,
+      version: this.props.version,
     });
   }
 

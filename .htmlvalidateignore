@@ -1,0 +1,6 @@
+# Reportes y artefactos generados; el HTML fuente sigue validándose.
+**/coverage/**
+**/dist/**
+**/node_modules/**
+**/playwright-report/**
+**/test-results/**

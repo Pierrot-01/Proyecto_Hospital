@@ -19,10 +19,12 @@ test.describe('Inicio de sesión', () => {
 
     await page.getByLabel('Tipo de documento').selectOption(tipoDocumento);
     await page.getByLabel('Número de documento').fill(numeroDocumento);
-    await page.getByLabel('Contraseña', { exact: true }).fill(password);
+    // La etiqueta incluye el asterisco de campo obligatorio y el botón contiguo se
+    // llama «Mostrar contraseña»: se ancla el inicio para seleccionar solo el campo.
+    await page.getByLabel(/^Contraseña/).fill(password);
 
     // Envío exclusivamente por teclado (Enter), sin usar el ratón.
-    await page.getByLabel('Contraseña', { exact: true }).press('Enter');
+    await page.getByLabel(/^Contraseña/).press('Enter');
 
     await expect(page).toHaveURL(/\/app(\/|$)/, { timeout: 15_000 });
 

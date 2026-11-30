@@ -144,6 +144,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
         rneNumber: doctors.rneNumber,
         specialtyId: specialties.id,
         specialtyName: specialties.name,
+        specialtyCode: specialties.code,
         active: doctors.active,
       })
       .from(doctors)
@@ -162,6 +163,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
       rneNumber: filas[0].rneNumber,
       specialtyId: filas[0].specialtyId,
       specialtyName: filas[0].specialtyName,
+      specialtyCode: filas[0].specialtyCode,
       active: filas[0].active,
     };
   }

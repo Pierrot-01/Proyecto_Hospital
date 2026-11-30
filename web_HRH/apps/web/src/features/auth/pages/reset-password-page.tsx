@@ -10,7 +10,8 @@ import { asegurarCsrf, authApi } from '../api/auth.api';
 import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, CheckCircleIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
-import { Input } from '../../../shared/ui/input';
+import { PasswordInput } from '../../../shared/ui/password-input';
+import { HOSPITAL } from '../../../shared/config/hospital';
 
 const FormularioResetSchema = z
   .object({
@@ -87,7 +88,7 @@ export function ResetPasswordPage(): React.JSX.Element {
             <HospitalMarkIcon size={22} />
           </span>
           <div>
-            <div className="auth-hero__org">Hospital Regional Docente de Las Mercedes</div>
+            <div className="auth-hero__org">{HOSPITAL.nombre}</div>
             <div className="auth-hero__sub">Actualización de credenciales</div>
           </div>
         </div>
@@ -167,9 +168,8 @@ export function ResetPasswordPage(): React.JSX.Element {
                   ? { error: errors.newPassword.message }
                   : {})}
               >
-                <Input
+                <PasswordInput
                   id="reset-new-password"
-                  type="password"
                   autoComplete="new-password"
                   aria-invalid={errors.newPassword !== undefined}
                   {...register('newPassword')}
@@ -184,9 +184,8 @@ export function ResetPasswordPage(): React.JSX.Element {
                   ? { error: errors.confirmPassword.message }
                   : {})}
               >
-                <Input
+                <PasswordInput
                   id="reset-confirm-password"
-                  type="password"
                   autoComplete="new-password"
                   aria-invalid={errors.confirmPassword !== undefined}
                   {...register('confirmPassword')}
