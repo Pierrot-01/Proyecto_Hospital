@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: API Clínica de Diagnósticos (Carga, Validación Médica y Entrega MinIO) — Hospital Regional Docente de Las Mercedes
+  title: API Clínica de Diagnósticos (Carga, Validación Médica y Entrega MinIO) — Hospital Regional de Ayacucho
   version: 1.0.0
   description: |
     Contrato unificado de las features `004-carga-resultados-laboratorio`, `005-validacion-medica`

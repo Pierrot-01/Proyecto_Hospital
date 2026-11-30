@@ -5,8 +5,7 @@ info:
   description: |
     Contrato canónico OpenAPI 3.0.3 para los módulos de consulta de disponibilidad, reserva y
     cancelación de citas médicas, boleta de atención y programación asistencial (especialidades,
-    médicos, horarios semanales y bloqueos por fuerza mayor) del Hospital Regional Docente de
-    Las Mercedes.
+    médicos, horarios semanales y bloqueos por fuerza mayor) del Hospital Regional de Ayacucho.
 
     - Autenticación por cookie `HttpOnly; SameSite=Strict` (`hr_session`), salvo `GET /availability` (`@Public()`).
     - Protección CSRF mediante cabecera `X-CSRF-Token` en operaciones mutantes.
