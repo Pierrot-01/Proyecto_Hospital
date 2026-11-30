@@ -83,7 +83,7 @@ subgraph INFRAESTRUCTURA["4. CAPA DE INFRAESTRUCTURA (Adaptadores y Tecnologías
     AdapRedis["<b>RedisBloqueoAdapter</b><br>Implementa BloqueoCupoPort con SET con NX y expiración"]
     AdapSMTP["<b>SmtpNotificadorAdapter</b><br>Implementa NotificadorPort via Mailer"]
     AdapS3["<b>MinIOStorageAdapter</b><br>Implementa almacenamiento de PDFs médicos"]
-    AdapReniec["<b>ReniecRestAdapter</b><br>Integración HTTP con validación de DNI"]
+    AdapReniec["<b>ValidadorIdentidadSimuladoAdapter</b><br>Validación local de DNI (spec 008)"]
 end
 
 %% ==========================================

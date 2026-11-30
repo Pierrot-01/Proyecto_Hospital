@@ -29,7 +29,7 @@ end
 %% LÓGICA DE NEGOCIO (MÓDULOS)
 %% =========================
 subgraph NEGOCIO["LÓGICA DE NEGOCIO — MONOLITO MODULAR"]
-    Usuarios["<b>Usuarios y Autenticación</b><br>Credenciales, roles y tokens JWT"]
+    Usuarios["<b>Usuarios y Autenticación</b><br>Credenciales, roles, alta N1/N2 y validación simulada del DNI"]
     Pacientes["<b>Gestión de Pacientes</b><br>Filiación, historia clínica y DNI"]
     Citas["<b>Citas y Programación</b><br>Agendas, cupos y reserva concurrente"]
     Atenciones["<b>Atenciones Clínicas</b><br>Consultas médicas y evolución"]
@@ -51,7 +51,6 @@ end
 %% SISTEMAS EXTERNOS
 %% =========================
 subgraph EXTERNOS["SERVICIOS EXTERNOS"]
-    RENIEC["<b>Servicio RENIEC</b><br>Validación DNI e Identidad<br>Emisión de Boleta de Cita"]
     FirmaDigital["<b>Firma Digital</b><br>Autenticación de Informes<br>Firma Digital del Médico"]
     EmailSMS["<b>Servidor SMTP</b><br>MailHog (dev) / SMTP (prod)<br>Despacho vía Outbox Worker"]
 end
@@ -69,7 +68,6 @@ NEGOCIO -->|"S3 API — URLs temporales"| Storage
 %% =========================
 %% INTEGRACIONES EXTERNAS
 %% =========================
-Pacientes -->|"Adapter RENIEC"| RENIEC
 Resultados -->|"Adapter Firma Digital"| FirmaDigital
 Notificaciones -->|"Adapter SMTP / Outbox"| EmailSMS
 
@@ -119,19 +117,18 @@ style BD fill:#92400e,stroke:#fde68a,color:#fff
 style Cache fill:#92400e,stroke:#fde68a,color:#fff
 style Storage fill:#92400e,stroke:#fde68a,color:#fff
 
-style RENIEC fill:#9a3412,stroke:#fdba74,color:#fff
 style FirmaDigital fill:#9a3412,stroke:#fdba74,color:#fff
 style EmailSMS fill:#9a3412,stroke:#fdba74,color:#fff
 ```
 
 ## Descripción
 
-La arquitectura del sistema HRA (Hospital Regional Docente de Las Mercedes) se organiza en cuatro capas limpias con límites de integración desacoplados:
+La arquitectura del sistema HRA (Hospital Regional de Ayacucho) se organiza en cuatro capas limpias con límites de integración desacoplados:
 
 - **Presentación:** Gestiona la interacción de los usuarios mediante una aplicación web de una sola página (SPA) responsiva y accesible (WCAG 2.2 AA) construida en **React 19 + TypeScript + Radix UI Primitives**. Toda comunicación se canaliza hacia la **API Backend en NestJS (Fastify)** mediante cookies seguras `HttpOnly`, protección CSRF y contratos validados con **Zod**.
 - **Lógica de negocio:** Organizada bajo un enfoque de **monolito modular con Clean Architecture**. Cada módulo encapsula un dominio funcional del hospital en TypeScript puro (sin dependencias del framework ni del ORM):
   - *Usuarios y Autenticación:* Gestión de credenciales seguras (Argon2id), roles fijos, sesiones rotativas y tokens JWT protegidos.
-  - *Gestión de Pacientes:* Registro asistido con validación de DNI ante RENIEC para emisión de la boleta de atención con clave web inicial.
+  - *Registro de pacientes:* Identidad gestiona el alta web N1 y el alta en ventanilla N2. La validación del DNI es SIMULADA, sin conexión con RENIEC.
   - *Citas y Programación:* Gestión de agendas médicas, disponibilidad de turnos, reserva concurrente con candados en Redis 7 y transacciones ACID.
   - *Atenciones Clínicas:* Registro asistencial de consultas médicas.
   - *Diagnósticos y Resultados:* Emisión de órdenes, carga de informes y autenticación mediante la **Firma Digital del médico validador** antes de su publicación en MinIO S3.
@@ -142,7 +139,6 @@ La arquitectura del sistema HRA (Hospital Regional Docente de Las Mercedes) se o
   - *Caché y Concurrencia (Redis 7):* Candados atómicos `SET con NX y expiración` para cupos médicos y almacenamiento de listas de revocación de sesiones.
   - *Almacenamiento de objetos (MinIO S3):* Guarda de forma privada y segura informes en PDF firmados y placas diagnósticas, con descarga directa mediante URLs prefirmadas de 15 minutos.
 - **Servicios externos e integraciones:**
-  - *Servicio RENIEC:* Valida la identidad ciudadana por DNI al momento de sacar la cita para emitir la boleta física con nombres oficiales y clave de acceso web.
   - *Servicio de Firma Digital:* Autentica los informes clínicos con la firma digital y colegiatura del médico validador colegiado (Ley N° 27269).
   - *Servicio SMTP:* Notificaciones asíncronas de citas y alertas clínicas (MailHog en desarrollo local).
   - *Aislamiento con el Patrón Adapter (RC07):* En producción hospitalaria se conectan a los servicios estatales/PKI; en desarrollo local y académico se utilizan adaptadores simulados (Mock / Sandbox) que implementan los mismos contratos sin dependencias bloqueantes.

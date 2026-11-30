@@ -1,6 +1,6 @@
 # Nivel 2 · Diagrama de contenedores
 
-> **Proyecto:** Sistema de Gestión Hospitalaria (HRA) – Hospital Regional Docente de Las Mercedes  
+> **Proyecto:** Sistema de Gestión Hospitalaria (HRA) – Hospital Regional de Ayacucho
 > **Modelo:** C4 · Nivel 2 de 4 · **Versión:** 1.0
 
 ---
@@ -51,7 +51,6 @@ end
 
 %% Sistemas externos
 subgraph EXTERNOS["SERVICIOS EXTERNOS"]
-    RENIEC["<b>Servicio RENIEC</b><br>Validación DNI e Identidad<br>Emisión de Boleta de Cita"]
     Firma["<b>Servicio Firma Digital</b><br>Autenticación de Informes<br>Firma Digital del Médico"]
     SMTP["<b>Servicio SMTP</b><br>MailHog (dev) / Servidor Institucional"]
 end
@@ -61,12 +60,12 @@ Personal -->|"Accede a módulo asistencial HTTPS"| SPA
 Admin -->|"Administra parámetros HTTPS"| SPA
 
 %% SPA hacia Backend
-SPA -->|"REST + Cookies HttpOnly"| API
+SPA -->|"REST: registro, evidencias y revisión por Admisión"| API
 
 %% Backend a Almacenes
 API -->|"SQL transaccional (Drizzle ORM) Puerto 5432"| BD
 API -->|"Candados SET con NX y expiración Puerto 6379"| Cache
-API -->|"S3 API — URLs prefirmadas 15 min"| Storage
+API -->|"Archivos clínicos y evidencias privadas de identidad"| Storage
 
 %% Backend a Workers
 API -.-|"Encola vía Transactional Outbox"| Worker
@@ -74,7 +73,6 @@ Worker -->|"Actualiza estado en BD"| BD
 Worker -->|"Despacha correos TLS 587"| SMTP
 
 %% Backend a Servicios Externos
-API -->|"Valida identidad para boleta de atención"| RENIEC
 API -->|"Solicita firma digital del médico validador"| Firma
 
 %% Estilos
@@ -89,7 +87,6 @@ style BD fill:#78350f,stroke:#fbbf24,color:#fff
 style Cache fill:#78350f,stroke:#fbbf24,color:#fff
 style Storage fill:#78350f,stroke:#fbbf24,color:#fff
 
-style RENIEC fill:#422006,stroke:#eab308,color:#fff
 style Firma fill:#422006,stroke:#eab308,color:#fff
 style SMTP fill:#422006,stroke:#eab308,color:#fff
 ```
@@ -122,7 +119,6 @@ style SMTP fill:#422006,stroke:#eab308,color:#fff
 | API Backend HRA | Almacén de Archivos (MinIO) | Subida y enlace seguro de documentos clínicos | HTTPS / S3 API |
 | API Backend HRA | Workers en Segundo Plano | Delegación de tareas asíncronas no bloqueantes | Mensajería / Tareas en base de datos |
 | Workers | Servicio SMTP | Despacho de notificaciones y confirmaciones | SMTP / TLS (Puerto 587) |
-| API Backend HRA | Servicio RENIEC | Consulta de identidad oficial para emisión de boleta de cita | HTTPS / REST (Adapter) |
 | API Backend HRA | Servicio Firma Digital | Autenticación del informe médico con firma digital del doctor | HTTPS / REST (Adapter) |
 
 ---

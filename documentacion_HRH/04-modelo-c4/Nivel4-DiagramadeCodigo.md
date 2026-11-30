@@ -271,6 +271,35 @@ sequenceDiagram
 
 ---
 
+## Verificación de identidad para resultados (spec 008)
+
+```mermaid
+sequenceDiagram
+    actor Titular as Paciente o representante N1
+    participant HTTP as IdentityVerificationController
+    participant UC as VerificacionIdentidadUseCase
+    participant Arch as Almacén privado de evidencias
+    participant BD as PostgreSQL
+    actor Adm as Admisión
+    Titular->>HTTP: Envía anverso, reverso y selfie
+    HTTP->>UC: solicitar
+    UC->>Arch: Guarda las tres imágenes
+    UC->>BD: Registra solicitud PENDIENTE y claves de los objetos
+    Adm->>HTTP: Consulta las evidencias de la solicitud
+    HTTP->>UC: archivos
+    UC->>Arch: Firma enlaces con vigencia de cinco minutos
+    UC-->>Adm: Enlaces temporales
+    alt Admisión aprueba
+        Adm->>HTTP: Aprobar
+        HTTP->>UC: aprobar
+        UC->>BD: Marca APROBADA y eleva la cuenta a N2
+    else Admisión rechaza
+        Adm->>HTTP: Rechazar con motivo
+        HTTP->>UC: rechazar
+        UC->>BD: Marca RECHAZADA y registra el motivo
+    end
+```
+
 ## 4. Patrones y principios que se evidencian en este nivel
 
 | Elemento del diagrama | Patrón o Principio de diseño | Justificación técnica en el sistema HRA |

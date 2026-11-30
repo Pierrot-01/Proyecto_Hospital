@@ -37,7 +37,7 @@ subgraph API_CONTAINER["CONTENEDOR: API BACKEND HRA (MONOLITO MODULAR NESTJS)"]
     API_REST["<b>API REST Entrypoint</b><br>Rutas `/api/v1`, cookies HttpOnly,<br>contratos Zod y filtros RFC 7807."]
 
     subgraph MODULOS["MÓDULOS DEL MONOLITO MODULAR"]
-        Usuarios["<b>Identidad y Acceso</b><br>Cuentas, credenciales Argon2id, roles y permisos."]
+        Usuarios["<b>Identidad y Acceso</b><br>Cuentas, roles, registro N1/N2 y verificación de identidad."]
         Pacientes["<b>Pacientes</b><br>Filiación, datos de contacto y representación legal."]
         Citas["<b>Citas Médicas</b><br>Programación de turnos, cupos y reservas."]
         Atenciones["<b>Atenciones Clínicas</b><br>Registro de consultas médicas y diagnósticos."]
@@ -55,7 +55,6 @@ subgraph ALMACENES["ALMACENES DE DATOS"]
 end
 
 subgraph SERVICIOS_EXTERNOS["SERVICIOS EXTERNOS"]
-    RENIEC["Servicio RENIEC"]
     Firma["Firma Digital (Médico)"]
     SMTP["Servidor SMTP"]
 end
@@ -81,7 +80,6 @@ Atenciones -.->|Evento de registro clínico| Auditoria
 
 %% Módulos a infraestructura / externos
 Pacientes -->|"SQL (Drizzle ORM)"| BD
-Pacientes -->|"Adapter RENIEC (validación DNI)"| RENIEC
 Citas -->|"SQL transaccional (Drizzle ORM)"| BD
 Citas -->|"Candado atómico SET con NX y expiración"| Cache
 Atenciones -->|"SQL (Drizzle ORM)"| BD
@@ -90,7 +88,9 @@ Resultados -->|"Adapter Firma (firma digital médico)"| Firma
 Resultados -->|"Firma tras verificar publicación y acceso al resultado"| Storage
 Notificaciones -->|"Worker Outbox / SMTP TLS"| SMTP
 Auditoria -->|"SQL solo INSERT — inmutable"| BD
-Usuarios -->|"SQL (Drizzle ORM)"| BD
+Usuarios -->|"Nivel de cuenta y solicitudes de verificación"| BD
+Usuarios -->|"Guarda evidencias y firma enlaces temporales"| Storage
+Resultados -->|"Consulta nivel del titular mediante IdentidadVerificadaGuard"| Usuarios
 
 %% Estilos
 style ENTRADA fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#fff
@@ -119,7 +119,7 @@ style Auditoria fill:#14532d,stroke:#4ade80,color:#fff
 |---|---|---|---|
 | **API REST Entrypoint** | Punto de entrada unificado HTTP del contenedor | Enrutamiento `/api/v1`, cookies `HttpOnly`, validación con esquemas Zod y filtro RFC 7807. | `apps/api/src/` |
 | **Identidad y Acceso** | Gestión de identidad y control de acceso | Autenticación Argon2id, RBAC con 9 roles fijos, representación de pacientes y sesiones rotativas. | `apps/api/src/modules/identity/` |
-| **Pacientes** | Filiación e identidad de usuarios de salud | Registro de pacientes, filiación y validación asistida de DNI en admisión (`RC07`, `RC08`). | `apps/api/src/modules/pacientes/` |
+| **Registro de pacientes** | Alta web y en ventanilla | El módulo de identidad implementa el registro y la validación SIMULADA del DNI. | `apps/api/src/modules/identity/` |
 | **Citas Médicas** | Planificación y gestión de turnos asistenciales | Catálogo de especialidades, programación de agendas, reserva concurrente y control de estados de citas. | `apps/api/src/modules/citas/` |
 | **Atenciones Clínicas** | Registro asistencial | Gestión de consultas del médico, anamnesis y prescripción clínica básica. | `apps/api/src/modules/atenciones/` |
 | **Diagnósticos y Resultados** | Apoyo al diagnóstico e informes | Carga de resultados de laboratorio e imágenes en MinIO y validación facultativa (`HU07`, `RC05`, `RC06`). | `apps/api/src/modules/diagnosticos/` |
@@ -150,7 +150,6 @@ style Auditoria fill:#14532d,stroke:#4ade80,color:#fff
 | Todos los módulos | Base de Datos (PostgreSQL 16) | Cada módulo gestiona y persiste **únicamente sus propias tablas** con Drizzle ORM | SQL transaccional | **Repository** |
 | Citas Médicas | Caché (Redis 7) | Consulta disponibilidad de turnos y aplica candados de reserva distribuida | Redis Protocol | **Decorator / Mutex** |
 | Diagnósticos y Resultados | Almacén de Archivos (MinIO S3) | Sube y genera URLs temporales de 15 minutos para PDFs e imágenes | S3 API / HTTPS | **Adapter** |
-| Pacientes | Servicio RENIEC | Consulta identidad y filiación oficial para emisión de boleta de cita | HTTPS / REST | **Adapter (ReniecPort)** |
 | Diagnósticos y Resultados | Servicio Firma Digital | Autentica el informe médico con la firma digital del doctor validador | HTTPS / REST | **Adapter (FirmaDigitalPort)** |
 | Notificaciones | Servidor SMTP / MailHog | Despacha correos electrónicos mediante worker en segundo plano | SMTP / TLS | **Outbox / Adapter** |
 
