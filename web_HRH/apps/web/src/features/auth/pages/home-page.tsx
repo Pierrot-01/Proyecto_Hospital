@@ -33,7 +33,7 @@ const ETIQUETA_ROL: Record<string, string> = {
   LABORATORIO: 'Personal de laboratorio',
   IMAGENES: 'Personal de imágenes',
   MEDICO: 'Médico',
-  VALIDADOR: 'Médico validador',
+  VALIDADOR: 'Médico informante',
   ADMINISTRADOR: 'Administrador',
   AUDITOR: 'Auditor',
 };

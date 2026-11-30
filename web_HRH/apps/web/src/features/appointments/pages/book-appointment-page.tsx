@@ -10,6 +10,11 @@ import { CheckCircleIcon } from '../../../shared/ui/icons';
 import { ApiError } from '../../../shared/lib/http-client';
 import { HOSPITAL } from '../../../shared/config/hospital';
 
+function esConsultorio(nombre: string): boolean {
+  const especialidad = nombre.trim().toLocaleLowerCase('es');
+  return especialidad !== 'radiología' && especialidad !== 'patología clínica';
+}
+
 export function BookAppointmentPage(): React.JSX.Element {
   const queryClient = useQueryClient();
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>('');
@@ -92,7 +97,7 @@ export function BookAppointmentPage(): React.JSX.Element {
       if (actual) actual.slots += 1;
       else opciones.set(slot.specialtyId, { id: slot.specialtyId, name: slot.specialtyName, slots: 1 });
     }
-    return Array.from(opciones.values());
+    return Array.from(opciones.values()).filter((opcion) => esConsultorio(opcion.name));
   }, [catalogo, todos?.slots]);
 
   const nombreSeleccionada = specialties.find((s) => s.id === selectedSpecialty)?.name;
@@ -145,7 +150,7 @@ export function BookAppointmentPage(): React.JSX.Element {
 
       <SpecialtyFilter
         options={specialties}
-        totalSlots={todos?.slots.length ?? 0}
+        totalSlots={specialties.reduce((total, opcion) => total + opcion.slots, 0)}
         selectedId={selectedSpecialty}
         onSelect={(id) => {
           setSelectedSpecialty(id);
@@ -161,7 +166,7 @@ export function BookAppointmentPage(): React.JSX.Element {
         </h2>
 
         <AvailabilityCalendar
-          slots={data?.slots ?? []}
+          slots={data?.slots.filter((slot) => esConsultorio(slot.specialtyName)) ?? []}
           selectedSlot={selectedSlot}
           onSelectSlot={handleSelectSlot}
           loading={isLoading}

@@ -121,7 +121,7 @@ export const PERFILES = [
   { rol: 'Representante legal', texto: 'Gestiona citas y resultados de un familiar autorizado.' },
   { rol: 'Admisión', texto: 'Verifica constancias y aprueba representaciones presenciales.' },
   { rol: 'Laboratorio e Imágenes', texto: 'Carga informes y estudios para revisión médica.' },
-  { rol: 'Médico validador', texto: 'Revisa, firma o devuelve los resultados antes de publicarlos.' },
+  { rol: 'Médico informante', texto: 'Revisa, firma o devuelve los resultados antes de publicarlos.' },
   { rol: 'Administración y Auditoría', texto: 'Gestiona cuentas y agendas, y revisa la bitácora.' },
 ];
 
