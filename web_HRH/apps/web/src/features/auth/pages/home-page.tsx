@@ -70,6 +70,25 @@ export function HomePage(): React.JSX.Element {
     );
   }
 
+  if (roles.includes('AGENTE_ADMISION')) {
+    acciones.push(
+      {
+        to: '/app/admission/register',
+        title: 'Registrar paciente',
+        description: 'Cree la cuenta del paciente en ventanilla y entregue su Boleta de acceso.',
+        cta: 'Registrar',
+        icon: <UserCheckIcon size={22} />,
+      },
+      {
+        to: '/app/admission/verifications',
+        title: 'Verificar identidades',
+        description: 'Revise las fotos del DNI enviadas por los pacientes y habilite sus resultados.',
+        cta: 'Revisar solicitudes',
+        icon: <ShieldCheckIcon size={22} />,
+      },
+    );
+  }
+
   if (roles.includes('LABORATORIO')) {
     acciones.push({
       to: '/app/diagnostics/laboratory',
@@ -161,6 +180,16 @@ export function HomePage(): React.JSX.Element {
           </p>
         </div>
       </header>
+
+      {usuario?.accessLevel === 'N1' ? (
+        <div className="alert alert--info" role="status">
+          <ShieldCheckIcon size={20} />
+          <div>
+            <strong>Su cuenta permite reservar citas.</strong> Para ver sus resultados clínicos, verifique su
+            identidad. <Link to="/app/verification">Verificar ahora</Link>
+          </div>
+        </div>
+      ) : null}
 
       {roles.some((r) => r === 'PACIENTE' || r === 'REPRESENTANTE') ? (
         <section className="info-banner" aria-labelledby="programacion-heading">

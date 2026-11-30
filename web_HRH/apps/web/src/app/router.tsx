@@ -18,6 +18,10 @@ import { RepresentationsPage } from '../features/representations/pages/represent
 import { SchedulesAdminPage } from '../features/schedules/pages/schedules-admin-page';
 import { UsersAdminPage } from '../features/users/pages/users-admin-page';
 import { LandingPage } from '../features/landing/pages/landing-page';
+import { RegisterPage } from '../features/onboarding/pages/register-page';
+import { VerificationPage } from '../features/onboarding/pages/verification-page';
+import { DeskRegisterPage } from '../features/onboarding/pages/desk-register-page';
+import { VerificationReviewPage } from '../features/onboarding/pages/verification-review-page';
 import { StatusPage } from '../shared/ui/status-page';
 
 export const router = createBrowserRouter([
@@ -28,6 +32,10 @@ export const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    path: '/register',
+    element: <RegisterPage />,
   },
   {
     path: '/forgot-password',
@@ -89,6 +97,30 @@ export const router = createBrowserRouter([
             allowedRoles={['PACIENTE', 'REPRESENTANTE', 'AGENTE_ADMISION', 'ADMINISTRADOR']}
           >
             <RepresentationsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'verification',
+        element: (
+          <ProtectedRoute allowedRoles={['PACIENTE', 'REPRESENTANTE']}>
+            <VerificationPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admission/register',
+        element: (
+          <ProtectedRoute allowedRoles={['AGENTE_ADMISION']}>
+            <DeskRegisterPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admission/verifications',
+        element: (
+          <ProtectedRoute allowedRoles={['AGENTE_ADMISION']}>
+            <VerificationReviewPage />
           </ProtectedRoute>
         ),
       },

@@ -18,6 +18,7 @@ import {
   LaptopIcon,
   LogOutIcon,
   MenuIcon,
+  PlusIcon,
   ShieldCheckIcon,
   UserCheckIcon,
   UsersIcon,
@@ -90,6 +91,9 @@ export function AppLayout(): React.JSX.Element {
   );
   const esAdmin = roles.includes('ADMINISTRADOR');
   const esAuditor = roles.includes('AUDITOR');
+  const esAgente = roles.includes('AGENTE_ADMISION');
+  // Spec 008: cuentas web sin verificar (N1) ven el acceso a «Verificar identidad».
+  const sinVerificar = esPacienteORep && usuario?.accessLevel === 'N1';
   const tieneClinico = esLaboratorio || esImagenes || esValidador;
   const tieneGestion = esAdmin || esAuditor;
 
@@ -174,6 +178,12 @@ export function AppLayout(): React.JSX.Element {
                   <FileTextIcon size={18} />
                   <span>Mis resultados</span>
                 </NavLink>
+                {sinVerificar ? (
+                  <NavLink to="/app/verification" className={enlaceClase}>
+                    <ShieldCheckIcon size={18} />
+                    <span>Verificar identidad</span>
+                  </NavLink>
+                ) : null}
               </>
             ) : null}
             {puedeRepresentaciones ? (
@@ -205,6 +215,20 @@ export function AppLayout(): React.JSX.Element {
                   <span>Validación Médica</span>
                 </NavLink>
               ) : null}
+            </div>
+          ) : null}
+
+          {esAgente ? (
+            <div className="app-sidebar__group">
+              <span className="app-sidebar__group-label">Admisión</span>
+              <NavLink to="/app/admission/register" className={enlaceClase}>
+                <PlusIcon size={18} />
+                <span>Registrar paciente</span>
+              </NavLink>
+              <NavLink to="/app/admission/verifications" className={enlaceClase}>
+                <ShieldCheckIcon size={18} />
+                <span>Verificar identidades</span>
+              </NavLink>
             </div>
           ) : null}
 

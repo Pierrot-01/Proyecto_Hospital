@@ -24,6 +24,8 @@ import { deliveryApi } from '../api/delivery.api';
 import { DependentSwitcher } from '../components/dependent-switcher';
 import { DiagnosticCanvasViewer } from '../components/diagnostic-canvas-viewer';
 import { DownloadButton } from '../components/download-button';
+import { Link } from 'react-router-dom';
+import { useSession } from '../../auth/hooks/use-session';
 
 interface ActiveAssetViewer {
   resultId: string;
@@ -41,7 +43,43 @@ interface ActiveReportViewer {
   expiresInSeconds: number;
 }
 
+/**
+ * Spec 008: una cuenta web sin verificar (N1) no puede ver resultados; se le explica cómo
+ * verificar su identidad en lugar de llamar a un servicio que el servidor rechazaría.
+ */
 export function PatientResultsPage(): React.JSX.Element {
+  const { data: sesion } = useSession();
+  if (sesion?.accessLevel === 'N1') {
+    return (
+      <div className="stack stack--lg">
+        <header className="page-header" style={{ marginBottom: 0 }}>
+          <div>
+            <span className="page-header__eyebrow">Historial diagnóstico</span>
+            <h1>Mis resultados</h1>
+          </div>
+        </header>
+        <section className="card stack" aria-labelledby="verificar-titulo">
+          <h2 id="verificar-titulo" style={{ margin: 0, fontSize: 'var(--text-lg)' }}>
+            Verifique su identidad para ver sus resultados
+          </h2>
+          <p style={{ margin: 0, color: 'var(--color-text-secondary)' }}>
+            Su cuenta se creó en línea y por ahora permite reservar citas. Para proteger su información
+            clínica, los resultados se habilitan cuando Admisión confirma que la cuenta es suya: envíe una
+            foto de su DNI y una selfie, o acérquese a ventanilla con su DNI.
+          </p>
+          <div className="row">
+            <Link to="/app/verification" className="btn btn--primary">
+              Verificar mi identidad
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
+  return <PatientResultsContent />;
+}
+
+function PatientResultsContent(): React.JSX.Element {
   const [selectedPatientId, setSelectedPatientId] = useState<string>('');
   const [serviceTab, setServiceTab] = useState<DiagnosticServiceType>('LABORATORIO');
   const [assetViewer, setAssetViewer] = useState<ActiveAssetViewer | null>(null);

@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { PasswordSchema, type ChangePasswordRequest } from '@hhrh/contracts';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { asegurarCsrf, authApi } from '../api/auth.api';
+import { SESSION_QUERY_KEY, useSession } from '../hooks/use-session';
 import { useToast } from '../../../shared/ui/toast-context';
 import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
@@ -26,6 +27,11 @@ type FormularioCambio = z.infer<typeof FormularioCambioSchema>;
 
 export function ChangePasswordPage(): React.JSX.Element {
   const { mostrar } = useToast();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { data: sesion } = useSession();
+  // Spec 008: la cuenta entró con la clave temporal de su Boleta de acceso.
+  const claveTemporal = sesion?.mustChangePassword === true;
 
   const {
     register,
@@ -42,12 +48,16 @@ export function ChangePasswordPage(): React.JSX.Element {
       await asegurarCsrf();
       return authApi.changePassword(values);
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       reset();
       mostrar('Contraseña actualizada', {
         tone: 'success',
-        description: 'Las demás sesiones activas fueron cerradas.',
+        description: claveTemporal
+          ? 'Ya puede usar el portal con su nueva contraseña.'
+          : 'Las demás sesiones activas fueron cerradas.',
       });
+      await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
+      if (claveTemporal) void navigate('/app', { replace: true });
     },
   });
 
@@ -72,12 +82,24 @@ export function ChangePasswordPage(): React.JSX.Element {
             Use una contraseña distinta a las anteriores y difícil de adivinar.
           </p>
         </div>
-        <div className="page-header__actions">
-          <Link className="btn btn--secondary btn--sm" to="/app">
-            Volver
-          </Link>
-        </div>
+        {claveTemporal ? null : (
+          <div className="page-header__actions">
+            <Link className="btn btn--secondary btn--sm" to="/app">
+              Volver
+            </Link>
+          </div>
+        )}
       </header>
+
+      {claveTemporal ? (
+        <div className="alert alert--info" role="status">
+          <AlertCircleIcon size={18} />
+          <div>
+            <strong>Está usando la clave temporal de su Boleta de acceso.</strong> Por seguridad, cree una
+            contraseña nueva para continuar. Escriba la clave temporal en «Contraseña actual».
+          </div>
+        </div>
+      ) : null}
 
       <section className="card stack" aria-labelledby="cambio-titulo">
         <div className="alert alert--warning" role="note">

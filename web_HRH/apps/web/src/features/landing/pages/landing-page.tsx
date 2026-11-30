@@ -357,15 +357,21 @@ export function LandingPage(): React.JSX.Element {
 
             <div className="lp-cta">
               <div>
-                <h3>¿Ya tiene su cuenta?</h3>
+                <h3>¿Aún no tiene cuenta?</h3>
                 <p>
-                  Si aún no la tiene, solicítela en Admisión con su documento de identidad.
+                  Créela en línea en un minuto para reservar citas, o solicítela en Admisión con su
+                  DNI y reciba su Boleta de acceso.
                 </p>
               </div>
-              <Link to="/login" className="lp-btn lp-btn--primary">
-                Ingresar al portal
-                <ArrowRightIcon size={16} />
-              </Link>
+              <div className="lp-cta__acciones">
+                <Link to="/register" className="lp-btn lp-btn--primary">
+                  Crear cuenta
+                  <ArrowRightIcon size={16} />
+                </Link>
+                <Link to="/login" className="lp-btn lp-btn--ghost">
+                  Ya tengo cuenta
+                </Link>
+              </div>
             </div>
           </div>
         </section>

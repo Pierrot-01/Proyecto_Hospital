@@ -38,6 +38,11 @@ export function ProtectedRoute({
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
+  // Spec 008: con clave temporal solo se permite cambiarla.
+  if (data.mustChangePassword === true && location.pathname !== '/app/change-password') {
+    return <Navigate to="/app/change-password" replace />;
+  }
+
   if (
     allowedRoles &&
     allowedRoles.length > 0 &&

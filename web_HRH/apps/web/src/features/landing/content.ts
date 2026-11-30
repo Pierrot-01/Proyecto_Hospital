@@ -95,9 +95,9 @@ export const ESPECIALIDADES = [
 
 export const PASOS_PORTAL = [
   {
-    titulo: 'Ingrese con su DNI',
+    titulo: 'Cree su cuenta',
     texto:
-      'Use el documento y la contraseña registrados en el hospital. Por seguridad, la sesión se cierra tras 30 minutos sin actividad.',
+      'Regístrese en línea con su DNI para reservar citas, o en ventanilla de Admisión, donde recibe su Boleta de acceso con una clave temporal.',
   },
   {
     titulo: 'Reserve su cita',
@@ -107,7 +107,7 @@ export const PASOS_PORTAL = [
   {
     titulo: 'Consulte sus resultados',
     texto:
-      'Solo verá informes validados y firmados por un médico. Los enlaces de descarga vencen a los 15 minutos.',
+      'Verifique su identidad (foto de su DNI y selfie, o en ventanilla). Solo verá informes firmados por un médico.',
   },
   {
     titulo: 'Gestione a su familia',

@@ -138,6 +138,9 @@ export function LoginForm(): React.JSX.Element {
         <Link className="small" to="/forgot-password">
           ¿Olvidó su contraseña?
         </Link>
+        <Link className="small" to="/register">
+          Crear cuenta de paciente
+        </Link>
       </div>
     </form>
   );

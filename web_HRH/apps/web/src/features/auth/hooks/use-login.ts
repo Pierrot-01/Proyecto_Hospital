@@ -11,8 +11,16 @@ export function useLogin() {
       await asegurarCsrf();
       return authApi.login(body);
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       queryClient.setQueryData(SESSION_QUERY_KEY, data.user);
+      // Spec 008: /auth/me trae el nivel de acceso y si la clave es temporal.
+      await queryClient
+        .fetchQuery({
+          queryKey: SESSION_QUERY_KEY,
+          queryFn: ({ signal }) => authApi.me(signal),
+          staleTime: 0,
+        })
+        .catch(() => undefined);
     },
   });
 }
