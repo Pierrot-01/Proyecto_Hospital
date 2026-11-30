@@ -1,22 +1,23 @@
 # Sprint 3 · Integración y despliegue
 
 > **Proyecto:** Portal del Hospital Regional de Ayacucho "Miguel Ángel Mariscal Llerena" (HRA)
-> **Plataforma:** [Railway](https://railway.com) · **URL pública:** _se completa al desplegar_
+> **Plataforma:** [Railway](https://railway.com) (proyecto `radiant-love`, entorno `production`)
+> **URL pública:** https://proyectohospital-production.up.railway.app
 > **Repositorio:** https://github.com/Pierrot-01/Proyecto_Hospital
 
 ---
 
 ## 1. Resumen
 
-El sistema se despliega en **Railway** como un proyecto con cuatro servicios que se comunican
-por la red privada de la plataforma:
+El sistema se despliega en **Railway** como un proyecto con cinco servicios. El portal se
+comunica con PostgreSQL y Redis por la red privada de la plataforma, y con MinIO por HTTPS:
 
 | Componente | Servicio en Railway | Tecnología | Rol |
 |---|---|---|---|
-| **Portal HRA** | Servicio desde GitHub (`web_HRH/Dockerfile`) | Node 22 · NestJS 10 (Fastify) + React 19 (Vite) | API REST `/api/v1` y web (SPA) en **una sola URL** |
-| **PostgreSQL** | Plantilla *pgvector* | PostgreSQL 16 + `vector`, `citext`, `pgcrypto` | Datos clínicos, citas, auditoría y embeddings del asistente |
-| **Redis** | Plantilla *Redis* | Redis 7 | Sesiones, limitador de intentos de login y rate limit |
-| **MinIO** | Plantilla *MinIO* | MinIO (API S3) | Informes PDF e imágenes diagnósticas (URLs firmadas de 15 min) |
+| **Portal HRA** (`Proyecto_Hospital`) | Servicio desde GitHub (`web_HRH/Dockerfile`) | Node 22 · NestJS 10 (Fastify) + React 19 (Vite) | API REST `/api/v1` y web (SPA) en **una sola URL** |
+| **PostgreSQL** (`pgvector`) | Plantilla *pgvector* | PostgreSQL 18 + `vector` 0.8, `citext`, `pgcrypto` | Datos clínicos, citas, auditoría y embeddings del asistente |
+| **Redis** (`Redis`) | Base de datos *Redis* | Redis | Sesiones, limitador de intentos de login y rate limit |
+| **MinIO** (`Bucket` + `Console`) | Plantilla oficial *MinIO* | MinIO (API S3) y su consola web | Informes PDF e imágenes diagnósticas (URLs firmadas de 15 min) |
 
 La web se sirve desde el mismo proceso del API (`@fastify/static`). Así, navegador y API
 comparten origen: las cookies de sesión (`HttpOnly`, `Secure`, `SameSite=Strict`) y la
@@ -34,8 +35,8 @@ flowchart LR
             WEB["Web SPA<br>React 19 · Vite<br>(archivos estáticos)"]
             API["API REST /api/v1<br>NestJS 10 · Fastify"]
         end
-        PG[("PostgreSQL 16<br>+ pgvector")]
-        RD[("Redis 7")]
+        PG[("PostgreSQL 18<br>+ pgvector")]
+        RD[("Redis")]
         MN[("MinIO<br>API S3")]
         EDGE --> WEB
         EDGE --> API
@@ -56,14 +57,14 @@ cookies sin `Secure` o un origen público sin HTTPS.
 | Variable | Valor en Railway |
 |---|---|
 | `NODE_ENV` | `production` |
-| `WEB_PUBLIC_ORIGIN` | `https://<dominio-del-servicio>` |
-| `COOKIE_DOMAIN` | `<dominio-del-servicio>` |
+| `WEB_PUBLIC_ORIGIN` | `https://proyectohospital-production.up.railway.app` |
+| `COOKIE_DOMAIN` | `proyectohospital-production.up.railway.app` |
 | `COOKIE_SECURE` | `true` |
-| `DATABASE_URL` | Referencia a la variable de PostgreSQL |
-| `REDIS_URL` | Referencia a la variable de Redis |
-| `MINIO_ENDPOINT` / `MINIO_PORT` / `MINIO_USE_SSL` | Dominio público de MinIO, `443`, `true` |
-| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | Credenciales de MinIO |
-| `STORAGE_PUBLIC_ORIGIN` | `https://<dominio-de-minio>` (se agrega a la CSP) |
+| `DATABASE_URL` | `${{pgvector.DATABASE_URL_PRIVATE}}` (red privada) |
+| `REDIS_URL` | `${{Redis.REDIS_URL}}` (red privada) |
+| `MINIO_ENDPOINT` / `MINIO_PORT` / `MINIO_USE_SSL` | `${{Bucket.RAILWAY_PUBLIC_DOMAIN}}`, `443`, `true` |
+| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | `${{Bucket.MINIO_ROOT_USER}}` / `${{Bucket.MINIO_ROOT_PASSWORD}}` |
+| `STORAGE_PUBLIC_ORIGIN` | `https://${{Bucket.RAILWAY_PUBLIC_DOMAIN}}` (se agrega a la CSP) |
 | `JWT_ACCESS_SECRET`, `CSRF_SECRET`, `CLINICAL_HMAC_SECRET` | Aleatorios de 48+ caracteres |
 | `JWT_ISSUER` / `JWT_AUDIENCE` | `hra-portal` / `hra-portal-web` |
 | `SMTP_FROM` | `no-reply@hra-portal.local` |
@@ -80,6 +81,14 @@ cookies sin `Secure` o un origen público sin HTTPS.
 4. **Verificación de salud:** Railway consulta `GET /api/v1/health`, que comprueba
    PostgreSQL, Redis y MinIO. Si algo falla, el despliegue no se publica.
 5. **Despliegue continuo:** cada *push* a la rama configurada vuelve a desplegar.
+
+### Carga de datos de demostración
+
+La base de datos y los archivos de demostración se migraron desde el entorno local:
+
+1. `pg_dump -Fc` de la base local y `pg_restore --no-owner --no-acl` sobre `DATABASE_URL`
+   pública de Railway (incluye la tabla `_migrations`, así el arranque no repite migraciones).
+2. Copia de los objetos de MinIO local al servicio `Bucket` con el cliente `minio` de Node.
 
 ### Reproducir el despliegue desde cero
 
