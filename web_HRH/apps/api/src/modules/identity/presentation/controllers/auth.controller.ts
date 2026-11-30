@@ -15,7 +15,10 @@ import {
   ForgotPasswordRequestSchema,
   LoginRequestSchema,
   ResetPasswordRequestSchema,
+  SelfRegisterRequestSchema,
+  type SelfRegisterRequest,
 } from '@hhrh/contracts';
+import { RouteConfig } from '@nestjs/platform-fastify';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe';
 import { CsrfService } from '../../../../shared/http/csrf.service';
 import { AppException, ERRORES } from '../../../../shared/http/app.exception';
@@ -26,6 +29,9 @@ import { RecuperarPasswordUseCase } from '../../application/use-cases/recuperar-
 import { RestablecerPasswordUseCase } from '../../application/use-cases/restablecer-password.usecase';
 import { CambiarPasswordUseCase } from '../../application/use-cases/cambiar-password.usecase';
 import { ObtenerPerfilUseCase } from '../../application/use-cases/obtener-perfil.usecase';
+import { AutorregistrarPacienteUseCase } from '../../application/use-cases/autorregistrar-paciente.usecase';
+import type { RegistroRepository } from '../../application/ports/registro.repository';
+import { REGISTRO_REPOSITORY } from '../../application/ports/tokens';
 import { LoginRateLimiter } from '../../infrastructure/security/login-rate-limiter';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { OptionalAuth } from '../decorators/optional-auth.decorator';
@@ -62,6 +68,8 @@ export class AuthController {
     @Inject(CsrfService) private readonly csrf: CsrfService,
     @Inject(LoginRateLimiter) private readonly rateLimiter: LoginRateLimiter,
     @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
+    @Inject(AutorregistrarPacienteUseCase) private readonly autorregistrar: AutorregistrarPacienteUseCase,
+    @Inject(REGISTRO_REPOSITORY) private readonly registro: RegistroRepository,
   ) {}
 
   private get opcionesCookies() {
@@ -163,8 +171,39 @@ export class AuthController {
 
   @Get('me')
   async me(@CurrentUser() usuario: UsuarioAutenticado): Promise<unknown> {
-    const { usuario: entidad, roles } = await this.perfil.execute(usuario.id);
-    return presentarMe(entidad, roles);
+    const [{ usuario: entidad, roles }, datosRegistro] = await Promise.all([
+      this.perfil.execute(usuario.id),
+      this.registro.findRegistro(usuario.id),
+    ]);
+    return {
+      ...presentarMe(entidad, roles),
+      // Spec 008: sin fila de registro, la cuenta se considera verificada (N2).
+      accessLevel: datosRegistro?.nivel ?? 'N2',
+      mustChangePassword: datosRegistro?.debeCambiarPassword ?? false,
+    };
+  }
+
+  /**
+   * Spec 008 · autorregistro web (nivel N1: solo citas). Responde siempre 202 con el mismo
+   * mensaje para no revelar si el documento ya tiene cuenta.
+   */
+  @Post('register')
+  @Public()
+  @HttpCode(202)
+  @RouteConfig({ rateLimit: { max: 5, timeWindow: '15 minutes' } })
+  async register(
+    @Body(new ZodValidationPipe(SelfRegisterRequestSchema)) body: SelfRegisterRequest,
+    @Req() request: FastifyRequest,
+  ): Promise<{ message: string }> {
+    await this.autorregistrar.execute({
+      request: body,
+      ipOrigin: request.ip,
+      userAgent: userAgentDe(request),
+    });
+    return {
+      message:
+        'Si los datos son correctos, le enviamos un correo para crear su contraseña. Revise también la carpeta de spam.',
+    };
   }
 
   @Post('password/forgot')
@@ -217,5 +256,7 @@ export class AuthController {
       ip: request.ip,
       userAgent: userAgentDe(request),
     });
+    // Spec 008: al cambiar la contraseña deja de ser temporal.
+    await this.registro.marcarPasswordCambiada(usuario.id, new Date());
   }
 }

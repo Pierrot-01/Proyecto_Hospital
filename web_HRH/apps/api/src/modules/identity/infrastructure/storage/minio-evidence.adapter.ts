@@ -50,4 +50,11 @@ export class MinioEvidenceAdapter implements EvidenceStorage {
       return null;
     }
   }
+
+  async putObject(objectKey: string, contenido: Buffer, mimeType: string): Promise<void> {
+    await this.ensureBucket();
+    await this.client.putObject(this.bucket, objectKey, contenido, contenido.length, {
+      'Content-Type': mimeType,
+    });
+  }
 }

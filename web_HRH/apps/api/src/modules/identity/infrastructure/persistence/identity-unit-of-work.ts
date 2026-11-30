@@ -10,6 +10,7 @@ import { RELOJ } from '../../application/ports/tokens';
 import { AuditService } from '../audit/audit.service';
 import { AuditoriaDrizzleRepository } from './auditoria.drizzle-repository';
 import { PasswordResetDrizzleRepository } from './password-reset.drizzle-repository';
+import { RegistroDrizzleRepository } from './registro.drizzle-repository';
 import { RepresentacionDrizzleRepository } from './representacion.drizzle-repository';
 import { RolDrizzleRepository } from './rol.drizzle-repository';
 import { SesionDrizzleRepository } from './sesion.drizzle-repository';
@@ -30,6 +31,7 @@ export class IdentityDrizzleUnitOfWork implements IdentityUnitOfWork {
       const sesiones = new SesionDrizzleRepository(tx);
       const tokensReset = new PasswordResetDrizzleRepository(tx);
       const representaciones = new RepresentacionDrizzleRepository(tx);
+      const registro = new RegistroDrizzleRepository(tx);
       const auditoria = new AuditService(new AuditoriaDrizzleRepository(tx), this.reloj);
 
       return operation({
@@ -58,6 +60,7 @@ export class IdentityDrizzleUnitOfWork implements IdentityUnitOfWork {
         sesiones,
         tokensReset,
         representaciones,
+        registro,
         outbox: {
           async enqueue(eventType: string, payload: Record<string, unknown>): Promise<void> {
             await tx.execute(

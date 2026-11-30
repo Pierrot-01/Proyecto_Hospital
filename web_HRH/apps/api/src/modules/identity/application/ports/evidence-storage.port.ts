@@ -8,4 +8,6 @@ export interface EvidenceStorage {
   }): Promise<string>;
   presignGet(input: { objectKey: string; expiresInSeconds: number }): Promise<string>;
   statObject(objectKey: string): Promise<{ size: number; etag: string } | null>;
+  /** Guarda un objeto ya validado por el servidor (spec 008: fotos de verificación). */
+  putObject(objectKey: string, contenido: Buffer, mimeType: string): Promise<void>;
 }

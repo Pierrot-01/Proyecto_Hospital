@@ -27,6 +27,10 @@ export const MeResponseSchema = z.object({
   roles: z.array(RoleCodeSchema).min(1),
   permissions: z.array(z.string().min(1)).min(1),
   lastLoginAt: UtcDateTimeSchema.nullable(),
+  /** Spec 008: N1 = solo citas; N2 = identidad verificada (también resultados). */
+  accessLevel: z.enum(['N1', 'N2']).optional(),
+  /** Spec 008: la cuenta usa una clave temporal y debe cambiarla antes de continuar. */
+  mustChangePassword: z.boolean().optional(),
 });
 
 export const LoginResponseSchema = z.object({

@@ -148,6 +148,7 @@ class IdentityUnitOfWorkEnMemoria implements IdentityUnitOfWork {
         sesiones: sesionesTx as SesionRepository,
         tokensReset: tokensResetTx as PasswordResetRepository,
         representaciones: {} as TransactionalRepresentacionRepository,
+        registro: {} as IdentityTransaction['registro'],
         outbox: {
           enqueue: async (eventType, payload) => {
             this.outbox.push({ eventType, payload });

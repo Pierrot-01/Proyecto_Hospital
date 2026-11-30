@@ -2,6 +2,7 @@ export * from './common.schemas';
 export * from './auth.schemas';
 export * from './users.schemas';
 export * from './representations.schemas';
+export * from './onboarding.schemas';
 export * from './audit.schemas';
 export * from './appointments/availability.contract';
 export * from './appointments/booking.contract';

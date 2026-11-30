@@ -1,5 +1,6 @@
 import type { AuditoriaServicePort } from './auditoria.service.port';
 import type { PasswordResetRepository } from './password-reset.repository';
+import type { RegistroRepository } from './registro.repository';
 import type { RepresentacionRepository } from './representacion.repository';
 import type { RolRepository } from './rol.repository';
 import type { SesionRepository } from './sesion.repository';
@@ -30,6 +31,8 @@ export interface IdentityTransaction {
   sesiones: SesionRepository;
   tokensReset: PasswordResetRepository;
   representaciones: TransactionalRepresentacionRepository;
+  /** Spec 008: registro de pacientes, niveles de acceso y verificación de identidad. */
+  registro: RegistroRepository;
   outbox: IdentityOutboxPort;
   auditoria: AuditoriaServicePort;
 }

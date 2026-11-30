@@ -238,6 +238,7 @@ describe('GestionarRepresentacionUseCase y ValidadorFiliacionAdapter (US3 - Hall
             sesiones: {} as never,
             tokensReset: {} as never,
             representaciones: repo,
+            registro: {} as never,
             outbox: { enqueue: async () => undefined },
             auditoria: {
               append: async (ev) => {

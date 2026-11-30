@@ -7,6 +7,7 @@ import {
   Param,
   Query,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import type { FastifyRequest } from 'fastify';
 import { and, eq, gt, lte } from 'drizzle-orm';
@@ -21,6 +22,7 @@ import { DRIZZLE, type Database } from '../../../../shared/database/database.mod
 import { AppException, ERRORES } from '../../../../shared/http/app.exception';
 import { CurrentUser } from '../../../identity/presentation/decorators/current-user.decorator';
 import { Roles } from '../../../identity/presentation/decorators/roles.decorator';
+import { IdentidadVerificadaGuard } from '../../../identity/presentation/guards/identidad-verificada.guard';
 import type { UsuarioAutenticado } from '../../../identity/presentation/types/authenticated-user';
 import {
   patients,
@@ -34,7 +36,9 @@ import {
   type DownloadAssetResponse,
 } from '../../application/use-cases/generar-enlace-descarga-asset.usecase';
 
+/** Spec 008: pacientes y representantes necesitan identidad verificada (N2) para ver resultados. */
 @Controller('diagnostics/results')
+@UseGuards(IdentidadVerificadaGuard)
 export class DeliveryController {
   constructor(
     @Inject(ListarResultadosPacienteUseCase)

@@ -1,3 +1,4 @@
+import type { RegistroRepository } from '../../application/ports/registro.repository';
 import {
   type CanActivate,
   type ExecutionContext,
@@ -10,6 +11,7 @@ import type { FastifyRequest } from 'fastify';
 import { AppException, ERRORES } from '../../../../shared/http/app.exception';
 import type { Env } from '../../../../shared/config/env.schema';
 import {
+  REGISTRO_REPOSITORY,
   REVOCATION_LIST,
   SESION_REPOSITORY,
   TOKEN_SERVICE,
@@ -36,6 +38,7 @@ export class AuthGuard implements CanActivate {
     @Inject(SESION_REPOSITORY) private readonly sesiones: SesionRepository,
     @Inject(USUARIO_REPOSITORY) private readonly usuarios: UsuarioRepository,
     @Inject(REVOCATION_LIST) private readonly revocaciones: RevocationList,
+    @Inject(REGISTRO_REPOSITORY) private readonly registro: RegistroRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -106,6 +109,36 @@ export class AuthGuard implements CanActivate {
       await this.sesiones.touch(sesion.id, ahora);
     }
 
+    await this.exigirCambioDeClaveTemporal(usuario.id, request.url, ahora);
+
     return true;
+  }
+
+  /**
+   * Spec 008: una cuenta con clave temporal solo puede consultar su perfil, cerrar sesión y
+   * cambiar la clave. Si la clave temporal venció, tampoco puede cambiarla: debe pedir otra.
+   */
+  private async exigirCambioDeClaveTemporal(userId: string, url: string, ahora: Date): Promise<void> {
+    const datos = await this.registro.findRegistro(userId);
+    if (!datos?.debeCambiarPassword) return;
+
+    const ruta = url.split('?')[0] ?? '';
+    const siempre = ['/auth/me', '/auth/csrf', '/auth/logout'].some((r) => ruta.endsWith(r));
+    if (siempre) return;
+
+    if (datos.claveTemporalVenceEn && datos.claveTemporalVenceEn.getTime() < ahora.getTime()) {
+      throw new AppException(
+        ERRORES.TEMP_PASSWORD_EXPIRED,
+        403,
+        'Su clave temporal venció. Solicite una nueva en ventanilla de Admisión.',
+      );
+    }
+    if (ruta.endsWith('/auth/password/change')) return;
+
+    throw new AppException(
+      ERRORES.PASSWORD_CHANGE_REQUIRED,
+      403,
+      'Debe cambiar su clave temporal antes de continuar.',
+    );
   }
 }

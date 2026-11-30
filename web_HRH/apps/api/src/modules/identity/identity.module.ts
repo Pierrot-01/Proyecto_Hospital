@@ -22,6 +22,14 @@ import { CrearUsuarioUseCase } from './application/use-cases/crear-usuario.useca
 import { AsignarRolesUseCase } from './application/use-cases/asignar-roles.usecase';
 import { ActualizarUsuarioUseCase } from './application/use-cases/actualizar-usuario.usecase';
 import { ListarUsuariosUseCase } from './application/use-cases/listar-usuarios.usecase';
+import { RegistrarPacienteVentanillaUseCase } from './application/use-cases/registrar-paciente-ventanilla.usecase';
+import { AutorregistrarPacienteUseCase } from './application/use-cases/autorregistrar-paciente.usecase';
+import { VerificacionIdentidadUseCase } from './application/use-cases/verificacion-identidad.usecase';
+import { RegistroDrizzleRepository } from './infrastructure/persistence/registro.drizzle-repository';
+import { ValidadorIdentidadSimuladoAdapter } from './infrastructure/services/validador-identidad.adapter';
+import { AdmissionPatientsController } from './presentation/controllers/admission-patients.controller';
+import { IdentityVerificationController } from './presentation/controllers/identity-verification.controller';
+import { IdentidadVerificadaGuard } from './presentation/guards/identidad-verificada.guard';
 import {
   AUDITORIA_REPOSITORY,
   AUDITORIA_SERVICE,
@@ -33,6 +41,7 @@ import {
   PACIENTE_PORT,
   PASSWORD_HASHER,
   PASSWORD_RESET_REPOSITORY,
+  REGISTRO_REPOSITORY,
   RELOJ,
   REPRESENTACION_REPOSITORY,
   REVOCATION_LIST,
@@ -41,6 +50,7 @@ import {
   TOKEN_SERVICE,
   USUARIO_REPOSITORY,
   VALIDADOR_FILIACION,
+  VALIDADOR_IDENTIDAD,
 } from './application/ports/tokens';
 import { AuditService } from './infrastructure/audit/audit.service';
 import { OutboxNotificador } from './infrastructure/messaging/outbox.notificador';
@@ -81,6 +91,8 @@ import { RolesGuard } from './presentation/guards/roles.guard';
     RepresentationsController,
     AuditController,
     UsersController,
+    AdmissionPatientsController,
+    IdentityVerificationController,
   ],
   providers: [
     // Puertos -> adaptadores
@@ -103,6 +115,8 @@ import { RolesGuard } from './presentation/guards/roles.guard';
     { provide: AUDITORIA_SERVICE, useClass: AuditService },
     { provide: AuditService, useExisting: AUDITORIA_SERVICE },
     { provide: IDENTITY_UNIT_OF_WORK, useClass: IdentityDrizzleUnitOfWork },
+    { provide: REGISTRO_REPOSITORY, useClass: RegistroDrizzleRepository },
+    { provide: VALIDADOR_IDENTIDAD, useClass: ValidadorIdentidadSimuladoAdapter },
 
     // Casos de uso
     AutenticarUsuarioUseCase,
@@ -121,6 +135,10 @@ import { RolesGuard } from './presentation/guards/roles.guard';
     AsignarRolesUseCase,
     ActualizarUsuarioUseCase,
     ListarUsuariosUseCase,
+    RegistrarPacienteVentanillaUseCase,
+    AutorregistrarPacienteUseCase,
+    VerificacionIdentidadUseCase,
+    IdentidadVerificadaGuard,
 
     // Infraestructura transversal
     CsrfService,
@@ -140,6 +158,8 @@ import { RolesGuard } from './presentation/guards/roles.guard';
     OUTBOX_REPOSITORY,
     PACIENTE_PORT,
     REPRESENTACION_REPOSITORY,
+    REGISTRO_REPOSITORY,
+    IdentidadVerificadaGuard,
   ],
 })
 export class IdentityModule {}

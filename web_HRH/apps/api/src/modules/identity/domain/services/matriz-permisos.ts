@@ -36,6 +36,9 @@ export const PERMISOS: readonly DefinicionPermiso[] = [
   { codigo: 'representation:revoke:self', recurso: 'representation', accion: 'revoke', alcance: 'SELF', descripcion: 'Revocar representaciones propias' },
   { codigo: 'audit:read:scoped', recurso: 'audit', accion: 'read', alcance: 'SCOPED', descripcion: 'Consultar auditoría dentro del alcance' },
   { codigo: 'audit:scope:manage', recurso: 'audit_scope', accion: 'manage', alcance: 'GLOBAL', descripcion: 'Gestionar alcances de auditoría' },
+  { codigo: 'patient:register', recurso: 'patient', accion: 'register', alcance: 'GLOBAL', descripcion: 'Registrar cuentas de pacientes en ventanilla' },
+  { codigo: 'identity:verify', recurso: 'identity', accion: 'verify', alcance: 'GLOBAL', descripcion: 'Revisar solicitudes de verificación de identidad' },
+  { codigo: 'identity:request', recurso: 'identity', accion: 'request', alcance: 'SELF', descripcion: 'Solicitar la verificación de la propia identidad' },
 ] as const;
 
 const BASE_SESION: RolCode[] = ['PACIENTE', 'REPRESENTANTE', 'AGENTE_ADMISION', 'LABORATORIO', 'IMAGENES', 'VALIDADOR', 'MEDICO', 'ADMINISTRADOR', 'AUDITOR'];
@@ -55,18 +58,22 @@ export const MATRIZ_PERMISOS: Readonly<Record<RolCode, readonly string[]>> = {
     'report:read:self',
     'representation:request:self',
     'representation:revoke:self',
+    'identity:request',
   ],
   REPRESENTANTE: [
     ...PERMISOS_BASE,
     'patient:read:represented',
     'appointment:read:represented',
     'report:read:represented',
+    'identity:request',
   ],
   AGENTE_ADMISION: [
     ...PERMISOS_BASE,
     'patient:manage',
     'appointment:manage',
     'representation:approve',
+    'patient:register',
+    'identity:verify',
   ],
   LABORATORIO: [...PERMISOS_BASE, 'patient:read:assigned', 'lab_result:write'],
   IMAGENES: [...PERMISOS_BASE, 'patient:read:assigned', 'imaging_study:write'],
