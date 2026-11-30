@@ -14,6 +14,8 @@ export interface OpcionesSeguridad {
   cookieSecure: boolean;
   redis?: Redis;
   produccion: boolean;
+  /** Origen del almacenamiento de objetos que sirve las URLs firmadas (PDF e imágenes). */
+  storageOrigin?: string;
   rateLimitMax?: number;
   rateLimitTimeWindow?: string | number;
 }
@@ -22,6 +24,8 @@ export async function registrarPluginsSeguridad(
   app: NestFastifyApplication,
   opciones: OpcionesSeguridad,
 ): Promise<void> {
+  const origenAlmacenamiento = opciones.storageOrigin ? [opciones.storageOrigin] : [];
+
   await app.register(helmet, {
     hsts: {
       maxAge: 31_536_000,
@@ -36,9 +40,11 @@ export async function registrarPluginsSeguridad(
             frameAncestors: ["'none'"],
             objectSrc: ["'none'"],
             scriptSrc: ["'self'"],
-            styleSrc: ["'self'", "'unsafe-inline'"],
-            imgSrc: ["'self'", 'data:', 'blob:'],
-            connectSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+            fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+            imgSrc: ["'self'", 'data:', 'blob:', ...origenAlmacenamiento],
+            connectSrc: ["'self'", ...origenAlmacenamiento],
+            frameSrc: ["'self'", ...origenAlmacenamiento],
           },
         }
       : false,

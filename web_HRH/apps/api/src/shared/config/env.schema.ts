@@ -40,6 +40,10 @@ export const EnvSchema = z.object({
   SESSION_ABSOLUTE_TTL_SECONDS: z.coerce.number().int().positive().default(28800),
 
   COOKIE_DOMAIN: z.string().min(1).default('localhost'),
+  /** Carpeta con la web compilada (Vite). Si se define, el API también sirve la SPA. */
+  WEB_DIST_DIR: z.string().min(1).optional(),
+  /** Origen público del almacenamiento (URLs firmadas); se agrega a la CSP en producción. */
+  STORAGE_PUBLIC_ORIGIN: z.string().url().optional(),
   COOKIE_SECURE: BooleanFromString.default('false'),
   CSRF_SECRET: z.string().min(32),
   CLINICAL_HMAC_SECRET: z

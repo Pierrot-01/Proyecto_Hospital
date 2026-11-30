@@ -25,6 +25,7 @@
     "@fastify/helmet": "^11.1.1",
     "@fastify/multipart": "8.3.1",
     "@fastify/rate-limit": "^9.1.0",
+    "@fastify/static": "^7.0.4",
     "@hhrh/contracts": "workspace:*",
     "@nestjs/common": "^10.4.15",
     "@nestjs/config": "^3.3.0",
