@@ -203,7 +203,7 @@ describe('AppointmentsController - Autorización de Operaciones por Paciente (Ha
     const ticketDummy: AppointmentTicket = {
       appointmentId: ID_CITA_100,
       ticketCode: 'CIT-2026-000100',
-      hospitalName: 'Hospital Regional Docente de Las Mercedes - Chiclayo',
+      hospitalName: 'Hospital Regional de Ayacucho',
       patient: {
         id: ID_PACIENTE_1,
         fullName: 'Paciente Titular',

@@ -73,7 +73,7 @@ export class ListarCitasPacienteUseCase {
         code: cita.codigo,
         patientId: cita.pacienteId,
         doctorId: cita.medicoId,
-        doctorName: doctor?.fullName ?? 'Médico Asignado Las Mercedes',
+        doctorName: doctor?.fullName ?? 'Médico asignado del Hospital Regional de Ayacucho',
         specialtyId: cita.especialidadId,
         specialtyName: especialidad?.name ?? 'Especialidad Médica',
         dateTime: cita.fechaHora.toISOString(),

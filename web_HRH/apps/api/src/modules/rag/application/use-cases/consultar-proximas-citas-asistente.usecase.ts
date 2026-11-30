@@ -57,7 +57,7 @@ export class ConsultarProximasCitasAsistenteUseCase {
       return {
         requiereAutenticacion: false,
         mensaje:
-          'Estimado(a) paciente, no tiene citas médicas programadas pendientes en el Hospital Las Mercedes. Puede programar una nueva cita desde el botón de reserva o en ventanillas de Admisión.',
+          'Estimado(a) paciente, no tiene citas médicas programadas pendientes en el Hospital Regional de Ayacucho. Puede programar una nueva cita desde el botón de reserva o en ventanillas de Admisión.',
         citas: [],
       };
     }

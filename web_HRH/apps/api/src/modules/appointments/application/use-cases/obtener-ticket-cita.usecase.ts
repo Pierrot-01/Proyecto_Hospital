@@ -34,7 +34,7 @@ export class ObtenerTicketCitaUseCase {
 
     const pacienteNombre = pacienteFila
       ? `${pacienteFila.firstName} ${pacienteFila.lastName}`
-      : 'Paciente Las Mercedes';
+      : 'Paciente del Hospital Regional de Ayacucho';
 
     const fechaObj = cita.fechaHora;
     const dateFormatted = fechaObj.toISOString().split('T')[0] ?? '';
@@ -43,7 +43,7 @@ export class ObtenerTicketCitaUseCase {
     return {
       appointmentId: cita.id,
       ticketCode: cita.codigo,
-      hospitalName: 'Hospital Regional Docente de Las Mercedes - Chiclayo',
+      hospitalName: 'Hospital Regional de Ayacucho',
       patient: {
         id: cita.pacienteId,
         fullName: pacienteNombre,

@@ -67,7 +67,7 @@ export class ConsultarAsistenteUseCase {
       }
     } else {
       answer =
-        'No encontramos indicaciones específicas en nuestras guías hospitalarias para la consulta realizada. Le recomendamos acercarse a ventanillas de Admisión del Hospital Las Mercedes o agendar una cita médica en Medicina General para una orientación personalizada.';
+        'No encontramos indicaciones específicas en nuestras guías hospitalarias para la consulta realizada. Le recomendamos acercarse a ventanillas de Admisión del Hospital Regional de Ayacucho o agendar una cita médica en Medicina General para una orientación personalizada.';
     }
 
     // 3. Complementar con sugerencia de especialidad si se identificaron síntomas correlacionados

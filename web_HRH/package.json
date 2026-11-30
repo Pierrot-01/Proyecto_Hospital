@@ -2,7 +2,7 @@
   "name": "hhrh",
   "version": "0.1.0",
   "private": true,
-  "description": "Hospital Regional Docente de Las Mercedes — sistema web",
+  "description": "Hospital Regional de Ayacucho — sistema web",
   "packageManager": "pnpm@11.9.0",
   "engines": {
     "node": ">=22"
