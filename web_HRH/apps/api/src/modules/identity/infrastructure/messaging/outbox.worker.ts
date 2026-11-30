@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
+import { crearTransporteResend, type EnviadorCorreo } from './resend.transporter';
 import type { Env } from '../../../../shared/config/env.schema';
 import type { OutboxMessage, OutboxRepository } from '../../application/ports/outbox.repository';
 import {
@@ -69,7 +70,7 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OutboxWorker.name);
   private timer: NodeJS.Timeout | undefined;
   private procesando = false;
-  private readonly transporter: Transporter;
+  private readonly transporter: EnviadorCorreo;
   private readonly remitente: string;
 
   constructor(
@@ -80,14 +81,17 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
     @Optional() @Inject(REPRESENTACION_REPOSITORY) private readonly representacionRepo?: RepresentacionRepository,
     @Optional() customTransporter?: Transporter,
   ) {
+    const resendApiKey = this.config.get('RESEND_API_KEY', { infer: true });
     this.transporter =
       customTransporter ??
+      (resendApiKey ? crearTransporteResend(resendApiKey) : undefined) ??
       nodemailer.createTransport({
         host: this.config.get('SMTP_HOST', { infer: true }),
         port: this.config.get('SMTP_PORT', { infer: true }),
         secure: false,
       });
-    this.remitente = this.config.get('SMTP_FROM', { infer: true });
+    const correoRemitente = this.config.get('SMTP_FROM', { infer: true });
+    this.remitente = `Hospital Regional de Ayacucho <${correoRemitente}>`;
   }
 
   onModuleInit(): void {

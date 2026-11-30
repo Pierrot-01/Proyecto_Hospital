@@ -59,6 +59,8 @@ export const EnvSchema = z.object({
   SMTP_HOST: z.string().min(1).default('localhost'),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_FROM: z.string().email(),
+  /** Si está definida, los correos salen por la API HTTPS de Resend en vez de SMTP. */
+  RESEND_API_KEY: z.string().min(1).optional(),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
 });
 
