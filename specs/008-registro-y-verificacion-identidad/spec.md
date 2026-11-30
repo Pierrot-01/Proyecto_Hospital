@@ -3,7 +3,7 @@
 **Feature Branch**: `008-registro-y-verificacion-identidad`
 **Feature ID**: `008`
 **Created**: 2026-11-29
-**Status**: Borrador (pendiente de Compuerta 1)
+**Status**: Aprobada (Compuerta 1 superada por el director el 2026-11-29) · Implementada
 **Hospital**: Hospital Regional de Ayacucho "Miguel Ángel Mariscal Llerena" (Huamanga)
 **Author / Project Director**: Jhony Alberto Sulca Mendoza
 **Architectural System**: Sistema Web para la Gestión de Citas Médicas y Entrega de Resultados (UNSCH · IS-488)
