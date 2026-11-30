@@ -267,8 +267,8 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
         await this.transporter.sendMail({
           from: this.remitente,
           to: email,
-          subject: 'Confirmación de Cita Médica — Hospital Las Mercedes',
-          text: `Estimado(a) paciente,\n\nSu cita médica ha sido confirmada exitosamente. A continuación el detalle de su atención:\n\n- Código de Cita: ${code}\n- Especialidad: ${specialty}\n- Profesional Médico: ${doctor}\n- Fecha y Hora: ${fechaHoraFormateada}\n- Consultorio: ${consultorio}\n\nRecomendaciones:\n- Presentarse 15 minutos antes de la hora programada portando su documento de identidad.\n- Puede gestionar o cancelar su cita desde el portal oficial hasta 24 horas antes de la atención.\n\nAtentamente,\nOficina de Admisión y Citas\nHospital Regional Docente de Las Mercedes`,
+          subject: 'Confirmación de Cita Médica — Hospital Regional de Ayacucho',
+          text: `Estimado(a) paciente,\n\nSu cita médica ha sido confirmada exitosamente. A continuación el detalle de su atención:\n\n- Código de Cita: ${code}\n- Especialidad: ${specialty}\n- Profesional Médico: ${doctor}\n- Fecha y Hora: ${fechaHoraFormateada}\n- Consultorio: ${consultorio}\n\nRecomendaciones:\n- Presentarse 15 minutos antes de la hora programada portando su documento de identidad.\n- Puede gestionar o cancelar su cita desde el portal oficial hasta 24 horas antes de la atención.\n\nAtentamente,\nOficina de Admisión y Citas\nHospital Regional de Ayacucho`,
         });
         return;
       }
@@ -288,8 +288,8 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
         await this.transporter.sendMail({
           from: this.remitente,
           to: email,
-          subject: 'Cancelación de Cita Médica — Hospital Las Mercedes',
-          text: `Estimado(a) paciente,\n\nLe informamos que su cita médica ${code} programada para la fecha ${fechaHoraFormateada} ha sido cancelada satisfactoriamente.\n\n- Motivo de cancelación: ${reason}\n- Fecha de cancelación: ${canceladoEnFormateado}\n\nSi requiere una nueva cita, puede programarla directamente a través de nuestro portal web oficial o en ventanillas de Admisión.\n\nAtentamente,\nOficina de Admisión y Citas\nHospital Regional Docente de Las Mercedes`,
+          subject: 'Cancelación de Cita Médica — Hospital Regional de Ayacucho',
+          text: `Estimado(a) paciente,\n\nLe informamos que su cita médica ${code} programada para la fecha ${fechaHoraFormateada} ha sido cancelada satisfactoriamente.\n\n- Motivo de cancelación: ${reason}\n- Fecha de cancelación: ${canceladoEnFormateado}\n\nSi requiere una nueva cita, puede programarla directamente a través de nuestro portal web oficial o en ventanillas de Admisión.\n\nAtentamente,\nOficina de Admisión y Citas\nHospital Regional de Ayacucho`,
         });
         return;
       }
@@ -304,7 +304,7 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
         await this.transporter.sendMail({
           from: this.remitente,
           to: email,
-          subject: 'Establecer contraseña — Hospital Las Mercedes',
+          subject: 'Establecer contraseña — Hospital Regional de Ayacucho',
           text: `Para establecer su contraseña, abra este enlace de un solo uso:\n${enlace.toString()}\nSu vigencia es de ${ttl} minutos desde la solicitud. Si ya venció, solicite un nuevo enlace desde el portal. No comparta este correo.`,
         });
         return;
@@ -319,7 +319,7 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
         await this.transporter.sendMail({
           from: this.remitente,
           to: email,
-          subject: 'Alerta de seguridad — Hospital Las Mercedes',
+          subject: 'Alerta de seguridad — Hospital Regional de Ayacucho',
           text: detalle,
         });
         return;
@@ -343,8 +343,8 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
         await this.transporter.sendMail({
           from: this.remitente,
           to: email,
-          subject: 'Aviso Institucional: Cancelación de cita médica — Hospital Las Mercedes',
-          text: `Estimado(a) paciente,\n\nLe informamos que su cita ${code} para la especialidad de ${specialty} con ${doctor} programada para el día ${date} ha sido cancelada por razones de fuerza mayor institucional (${reason}).\n\n${notice}\n\nAtentamente,\nOficina de Admisión y Citas\nHospital Regional Docente de Las Mercedes`,
+          subject: 'Aviso Institucional: Cancelación de cita médica — Hospital Regional de Ayacucho',
+          text: `Estimado(a) paciente,\n\nLe informamos que su cita ${code} para la especialidad de ${specialty} con ${doctor} programada para el día ${date} ha sido cancelada por razones de fuerza mayor institucional (${reason}).\n\n${notice}\n\nAtentamente,\nOficina de Admisión y Citas\nHospital Regional de Ayacucho`,
         });
         return;
       }
@@ -364,8 +364,8 @@ export class OutboxWorker implements OnModuleInit, OnModuleDestroy {
         await this.transporter.sendMail({
           from: this.remitente,
           to: email,
-          subject: 'Resultado de examen clínico disponible — Hospital Las Mercedes',
-          text: `Estimado(a) paciente,\n\nLe comunicamos que su resultado de ${exam} (${service}), validado por ${doctor} (${cmp}), se encuentra publicado y disponible en el portal oficial del Hospital Las Mercedes.\n\nPuede acceder con sus credenciales al portal para consultar y descargar su informe oficial en formato PDF.\n\nAtentamente,\nDepartamento de Ayuda al Diagnóstico\nHospital Regional Docente de Las Mercedes`,
+          subject: 'Resultado de examen clínico disponible — Hospital Regional de Ayacucho',
+          text: `Estimado(a) paciente,\n\nLe comunicamos que su resultado de ${exam} (${service}), validado por ${doctor} (${cmp}), se encuentra publicado y disponible en el portal oficial del Hospital Regional de Ayacucho.\n\nPuede acceder con sus credenciales al portal para consultar y descargar su informe oficial en formato PDF.\n\nAtentamente,\nDepartamento de Ayuda al Diagnóstico\nHospital Regional de Ayacucho`,
         });
         return;
       }

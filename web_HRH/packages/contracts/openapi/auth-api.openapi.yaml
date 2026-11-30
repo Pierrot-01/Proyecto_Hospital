@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: API de Identidad y Acceso — Hospital Regional Docente de Las Mercedes
+  title: API de Identidad y Acceso — Hospital Regional de Ayacucho
   version: 2.0.0
   description: |
     Contrato de la feature `001-autenticacion-y-rbac`.

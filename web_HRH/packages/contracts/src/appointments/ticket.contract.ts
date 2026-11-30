@@ -4,7 +4,7 @@ import { UuidSchema } from '../common.schemas';
 export const AppointmentTicketSchema = z.object({
   appointmentId: UuidSchema,
   ticketCode: z.string().min(1),
-  hospitalName: z.string().default('Hospital Regional Docente de Las Mercedes - Chiclayo'),
+  hospitalName: z.string().default('Hospital Regional de Ayacucho'),
   patient: z.object({
     id: UuidSchema,
     fullName: z.string().min(1),

@@ -80,7 +80,7 @@ export class PoliticaRagEtico {
           intervenido: true,
           esEmergencia: true,
           alertaEmergencia:
-            '¡ALERTA MÉDICA PRIORITARIA! Los síntomas descritos requieren evaluación presencial inmediata. Por favor, acuda de inmediato al Servicio de Emergencia 24h del Hospital Las Mercedes.',
+            '¡ALERTA MÉDICA PRIORITARIA! Los síntomas descritos requieren evaluación presencial inmediata. Por favor, acuda de inmediato al Servicio de Emergencia 24h del Hospital Regional de Ayacucho.',
           respuesta:
             'Los síntomas que describe pueden corresponder a una condición de riesgo vital. No espere una cita programada ni intente automedicarse. Diríjase de inmediato al Servicio de Emergencia 24h del hospital o llame a la línea 106 (SAMU).',
         };

@@ -82,7 +82,7 @@ describe.skipIf(!integracionActiva)('Integración: Almacenamiento MinIO (Item 5)
 
     // Contenido binario sintético sin PII
     const rawContent = Buffer.from(
-      `Hospital Las Mercedes - Test Asset Integracion MinIO: ${randomBytes(64).toString('hex')}`,
+      `Hospital Regional de Ayacucho - Test Asset Integracion MinIO: ${randomBytes(64).toString('hex')}`,
       'utf-8',
     );
     const expectedHash = createHash('sha256').update(rawContent).digest('hex');
