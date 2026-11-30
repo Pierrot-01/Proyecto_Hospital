@@ -14,6 +14,7 @@ import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, CheckCircleIcon, PrinterIcon } from '../../../shared/ui/icons';
 import { Input } from '../../../shared/ui/input';
 import { onboardingApi } from '../api/onboarding.api';
+import { hoyPeru, propsCelular, propsCorreo, propsDocumento, propsNombre } from '../lib/limites-registro';
 
 /** Spec 008 · HU-R1 y HU-R2: registro en ventanilla y Boleta de acceso con clave temporal. */
 export function DeskRegisterPage(): React.JSX.Element {
@@ -23,6 +24,7 @@ export function DeskRegisterPage(): React.JSX.Element {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterPatientAtDeskRequest>({
     resolver: zodResolver(RegisterPatientAtDeskRequestSchema),
@@ -138,22 +140,22 @@ export function DeskRegisterPage(): React.JSX.Element {
               </select>
             </Field>
             <Field id="dsk-numero" label="Número de documento" required {...err('documentNumber')}>
-              <Input id="dsk-numero" autoComplete="off" aria-invalid={errors.documentNumber !== undefined} {...register('documentNumber')} />
+              <Input id="dsk-numero" {...propsDocumento(watch('documentType'))} autoComplete="off" aria-invalid={errors.documentNumber !== undefined} {...register('documentNumber')} />
             </Field>
             <Field id="dsk-nombres" label="Nombres" required {...err('firstName')}>
-              <Input id="dsk-nombres" aria-invalid={errors.firstName !== undefined} {...register('firstName')} />
+              <Input id="dsk-nombres" {...propsNombre} aria-invalid={errors.firstName !== undefined} {...register('firstName')} />
             </Field>
             <Field id="dsk-apellidos" label="Apellidos" required {...err('lastName')}>
-              <Input id="dsk-apellidos" aria-invalid={errors.lastName !== undefined} {...register('lastName')} />
+              <Input id="dsk-apellidos" {...propsNombre} aria-invalid={errors.lastName !== undefined} {...register('lastName')} />
             </Field>
             <Field id="dsk-nacimiento" label="Fecha de nacimiento" required {...err('birthDate')}>
-              <Input id="dsk-nacimiento" type="date" aria-invalid={errors.birthDate !== undefined} {...register('birthDate')} />
+              <Input id="dsk-nacimiento" type="date" max={hoyPeru()} aria-invalid={errors.birthDate !== undefined} {...register('birthDate')} />
             </Field>
             <Field id="dsk-correo" label="Correo electrónico (opcional)" {...err('email')}>
-              <Input id="dsk-correo" type="email" {...register('email')} />
+              <Input id="dsk-correo" type="email" {...propsCorreo} {...register('email')} />
             </Field>
             <Field id="dsk-telefono" label="Celular (opcional)" {...err('phone')}>
-              <Input id="dsk-telefono" type="tel" {...register('phone')} />
+              <Input id="dsk-telefono" type="tel" {...propsCelular} placeholder="9XXXXXXXX" {...register('phone')} />
             </Field>
           </div>
           <div className="row">

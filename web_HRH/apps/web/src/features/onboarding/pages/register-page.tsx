@@ -11,6 +11,7 @@ import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, CheckCircleIcon, CheckIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { Input } from '../../../shared/ui/input';
 import { onboardingApi } from '../api/onboarding.api';
+import { hoyPeru, propsCelular, propsCorreo, propsDocumento, propsNombre } from '../lib/limites-registro';
 
 const PASOS = [
   'Complete sus datos tal como figuran en su DNI.',
@@ -25,6 +26,7 @@ export function RegisterPage(): React.JSX.Element {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<SelfRegisterRequest>({
     resolver: zodResolver(SelfRegisterRequestSchema),
@@ -122,25 +124,25 @@ export function RegisterPage(): React.JSX.Element {
                   </select>
                 </Field>
                 <Field id="reg-numero" label="Número de documento" required {...err('documentNumber')}>
-                  <Input id="reg-numero" inputMode="numeric" autoComplete="off" aria-invalid={errors.documentNumber !== undefined} {...register('documentNumber')} />
+                  <Input id="reg-numero" {...propsDocumento(watch('documentType'))} autoComplete="off" aria-invalid={errors.documentNumber !== undefined} {...register('documentNumber')} />
                 </Field>
                 <Field id="reg-emision" label="Fecha de emisión del documento" hint="Figura en su DNI. Sirve para validar que el documento es suyo." required {...err('documentIssueDate')}>
-                  <Input id="reg-emision" type="date" aria-invalid={errors.documentIssueDate !== undefined} {...register('documentIssueDate')} />
+                  <Input id="reg-emision" type="date" max={hoyPeru()} aria-invalid={errors.documentIssueDate !== undefined} {...register('documentIssueDate')} />
                 </Field>
                 <Field id="reg-nacimiento" label="Fecha de nacimiento" required {...err('birthDate')}>
-                  <Input id="reg-nacimiento" type="date" autoComplete="bday" aria-invalid={errors.birthDate !== undefined} {...register('birthDate')} />
+                  <Input id="reg-nacimiento" type="date" max={hoyPeru()} autoComplete="bday" aria-invalid={errors.birthDate !== undefined} {...register('birthDate')} />
                 </Field>
                 <Field id="reg-nombres" label="Nombres" required {...err('firstName')}>
-                  <Input id="reg-nombres" autoComplete="given-name" aria-invalid={errors.firstName !== undefined} {...register('firstName')} />
+                  <Input id="reg-nombres" {...propsNombre} autoComplete="given-name" aria-invalid={errors.firstName !== undefined} {...register('firstName')} />
                 </Field>
                 <Field id="reg-apellidos" label="Apellidos" required {...err('lastName')}>
-                  <Input id="reg-apellidos" autoComplete="family-name" aria-invalid={errors.lastName !== undefined} {...register('lastName')} />
+                  <Input id="reg-apellidos" {...propsNombre} autoComplete="family-name" aria-invalid={errors.lastName !== undefined} {...register('lastName')} />
                 </Field>
                 <Field id="reg-correo" label="Correo electrónico" hint="Aquí recibirá el enlace para crear su contraseña." required {...err('email')}>
-                  <Input id="reg-correo" type="email" autoComplete="email" aria-invalid={errors.email !== undefined} {...register('email')} />
+                  <Input id="reg-correo" type="email" {...propsCorreo} autoComplete="email" aria-invalid={errors.email !== undefined} {...register('email')} />
                 </Field>
                 <Field id="reg-telefono" label="Celular (opcional)" {...err('phone')}>
-                  <Input id="reg-telefono" type="tel" inputMode="tel" autoComplete="tel" {...register('phone')} />
+                  <Input id="reg-telefono" type="tel" {...propsCelular} autoComplete="tel" placeholder="9XXXXXXXX" {...register('phone')} />
                 </Field>
               </div>
 
