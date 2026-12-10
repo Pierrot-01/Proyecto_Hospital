@@ -73,6 +73,26 @@ export const PasswordSchema = z
   .max(128, 'La contraseña no puede superar los 128 caracteres.')
   .refine((value) => value.trim().length > 0, 'La contraseña no puede ser solo espacios.');
 
+/**
+ * Requisitos de una contraseña NUEVA (cambio o creación). El inicio de sesión sigue usando
+ * PasswordSchema para no bloquear contraseñas creadas antes de esta política.
+ */
+export const REQUISITOS_CONTRASENA = [
+  { id: 'longitud', texto: 'Entre 12 y 128 caracteres', cumple: (v: string) => v.length >= 12 && v.length <= 128 },
+  { id: 'mayuscula', texto: 'Al menos una letra mayúscula (A-Z)', cumple: (v: string) => /[A-ZÁÉÍÓÚÑ]/.test(v) },
+  { id: 'minuscula', texto: 'Al menos una letra minúscula (a-z)', cumple: (v: string) => /[a-záéíóúñ]/.test(v) },
+  { id: 'numero', texto: 'Al menos un número (0-9)', cumple: (v: string) => /\d/.test(v) },
+  { id: 'simbolo', texto: 'Al menos un símbolo (por ejemplo ! # $ % & * ?)', cumple: (v: string) => /[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9\s]/.test(v) },
+  { id: 'espacios', texto: 'Sin espacios al inicio ni al final', cumple: (v: string) => v.length > 0 && v === v.trim() },
+] as const;
+
+export const NewPasswordSchema = z.string().superRefine((valor, ctx) => {
+  const falta = REQUISITOS_CONTRASENA.find((r) => !r.cumple(valor));
+  if (falta) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `La contraseña no cumple: ${falta.texto.toLowerCase()}.` });
+  }
+});
+
 export const EmailSchema = z.string().email('Correo electrónico inválido.').max(254);
 
 export const UuidSchema = z.string().uuid();

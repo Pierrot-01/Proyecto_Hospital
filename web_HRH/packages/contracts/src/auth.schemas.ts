@@ -3,6 +3,7 @@ import {
   DocumentNumberSchema,
   DocumentTypeSchema,
   EmailSchema,
+  NewPasswordSchema,
   PasswordSchema,
   RoleCodeSchema,
   UserStatusSchema,
@@ -51,12 +52,12 @@ export const ForgotPasswordRequestSchema = z.object({
 
 export const ResetPasswordRequestSchema = z.object({
   token: z.string().min(32).max(256),
-  newPassword: PasswordSchema,
+  newPassword: NewPasswordSchema,
 });
 
 export const ChangePasswordRequestSchema = z.object({
   currentPassword: PasswordSchema,
-  newPassword: PasswordSchema,
+  newPassword: NewPasswordSchema,
 });
 
 export const SessionSummarySchema = z.object({

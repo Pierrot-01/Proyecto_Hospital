@@ -75,6 +75,19 @@ export const ConfigureScheduleSchema = z.object({
     .max(80, 'El consultorio no puede superar los 80 caracteres.'),
 });
 
+/** El médico configura su propia agenda: el doctorId lo pone el servidor desde la sesión. */
+export const ConfigureMyScheduleSchema = ConfigureScheduleSchema.omit({ doctorId: true });
+
+/** Perfil del médico autenticado (su especialidad la asigna el administrador). */
+export const MyDoctorProfileSchema = z.object({
+  doctorId: UuidSchema,
+  fullName: z.string(),
+  cmpNumber: z.string(),
+  specialtyId: UuidSchema,
+  specialtyName: z.string(),
+  active: z.boolean(),
+});
+
 export const ScheduleResponseSchema = z.object({
   id: UuidSchema,
   doctorId: UuidSchema,
@@ -104,4 +117,6 @@ export type RegisterDoctorInput = z.infer<typeof RegisterDoctorSchema>;
 export type DoctorResponse = z.infer<typeof DoctorResponseSchema>;
 export type ConfigureScheduleInput = z.infer<typeof ConfigureScheduleSchema>;
 export type ScheduleResponse = z.infer<typeof ScheduleResponseSchema>;
+export type ConfigureMyScheduleInput = z.infer<typeof ConfigureMyScheduleSchema>;
+export type MyDoctorProfile = z.infer<typeof MyDoctorProfileSchema>;
 export type ListSchedulesQuery = z.infer<typeof ListSchedulesQuerySchema>;

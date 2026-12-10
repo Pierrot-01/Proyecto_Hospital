@@ -96,6 +96,8 @@ export interface DisponibilidadRepository {
     consultorio: string;
     active: boolean;
   }): Promise<void>;
+  /** Desactiva un horario del médico indicado. Devuelve false si no existe o ya estaba inactivo. */
+  deactivateSchedule(scheduleId: string, doctorId: string): Promise<boolean>;
   findOccupiedSlots(doctorId: string, dateFrom: Date, dateTo: Date): Promise<Date[]>;
   createScheduleBlock(block: {
     id: string;

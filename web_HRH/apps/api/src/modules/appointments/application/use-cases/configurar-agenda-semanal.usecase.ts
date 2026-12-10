@@ -26,7 +26,11 @@ export class ConfigurarAgendaSemanalUseCase {
     private readonly redis?: Redis,
   ) {}
 
-  async ejecutar(input: ConfigureScheduleInput, actorUserId: string): Promise<ScheduleResponse> {
+  async ejecutar(
+    input: ConfigureScheduleInput,
+    actorUserId: string,
+    actorRoles: string[] = ['ADMINISTRADOR'],
+  ): Promise<ScheduleResponse> {
     const doctor = await this.repo.findDoctorById(input.doctorId);
     if (!doctor || !doctor.active) {
       throw new AppException(
@@ -99,7 +103,7 @@ export class ConfigurarAgendaSemanalUseCase {
     await this.auditService.append({
       tipoEvento: 'SCHEDULE_CREATED',
       actorUsuarioId: actorUserId,
-      actorRoles: ['ADMINISTRADOR'],
+      actorRoles,
       accion: 'CREATE_SCHEDULE',
       recursoTipo: 'APPOINTMENT',
       recursoId: horario.id,

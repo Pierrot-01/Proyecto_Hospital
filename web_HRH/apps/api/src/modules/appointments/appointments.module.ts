@@ -9,6 +9,8 @@ import { AppointmentsController } from './presentation/controllers/appointments.
 import { SpecialtiesController } from './presentation/controllers/specialties.controller';
 import { DoctorsController } from './presentation/controllers/doctors.controller';
 import { AdminSchedulesController } from './presentation/controllers/admin-schedules.controller';
+import { DoctorSchedulesController } from './presentation/controllers/doctor-schedules.controller';
+import { GestionarMiAgendaUseCase } from './application/use-cases/gestionar-mi-agenda.usecase';
 import { ConsultarDisponibilidadUseCase } from './application/use-cases/consultar-disponibilidad.usecase';
 import { ReservarCitaUseCase } from './application/use-cases/reservar-cita.usecase';
 import { CancelarCitaUseCase } from './application/use-cases/cancelar-cita.usecase';
@@ -31,6 +33,7 @@ import { RedisDistributedLockAdapter } from './infrastructure/concurrency/redis-
     SpecialtiesController,
     DoctorsController,
     AdminSchedulesController,
+    DoctorSchedulesController,
   ],
   providers: [
     { provide: 'AgendaUnitOfWork', useClass: AgendaDrizzleUnitOfWork },
@@ -49,6 +52,7 @@ import { RedisDistributedLockAdapter } from './infrastructure/concurrency/redis-
     GestionarEspecialidadesUseCase,
     VincularMedicoUseCase,
     ConfigurarAgendaSemanalUseCase,
+    GestionarMiAgendaUseCase,
     BloquearAgendaFuerzaMayorUseCase,
     DesbloquearAgendaUseCase,
   ],

@@ -316,7 +316,8 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
     doctorId?: string | undefined;
     dayOfWeek?: number | undefined;
   }): Promise<DoctorScheduleData[]> {
-    const condiciones = [];
+    // Solo horarios vigentes: uno desactivado no se lista ni bloquea uno nuevo.
+    const condiciones = [eq(doctorSchedules.active, true)];
     if (filter?.specialtyId) {
       condiciones.push(eq(doctors.specialtyId, filter.specialtyId));
     }
@@ -384,6 +385,21 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
       consultorio: schedule.consultorio,
       active: schedule.active,
     });
+  }
+
+  async deactivateSchedule(scheduleId: string, doctorId: string): Promise<boolean> {
+    const filas = await this.db
+      .update(doctorSchedules)
+      .set({ active: false })
+      .where(
+        and(
+          eq(doctorSchedules.id, scheduleId),
+          eq(doctorSchedules.doctorId, doctorId),
+          eq(doctorSchedules.active, true),
+        ),
+      )
+      .returning({ id: doctorSchedules.id });
+    return filas.length > 0;
   }
 
   async findOccupiedSlots(doctorId: string, dateFrom: Date, dateTo: Date): Promise<Date[]> {
