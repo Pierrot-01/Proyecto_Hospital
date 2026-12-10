@@ -1,0 +1,206 @@
+erDiagram
+    users ||--o{ account_onboarding : "registered_by"
+    users ||--o{ account_onboarding : "user_id"
+    users ||--o{ account_onboarding : "verified_by"
+    users ||--o{ appointments : "booked_by_user_id"
+    users ||--o{ appointments : "cancelled_by_user_id"
+    doctors ||--o{ appointments : "doctor_id"
+    patients ||--o{ appointments : "patient_id"
+    specialties ||--o{ appointments : "specialty_id"
+    users ||--o{ audit_events : "actor_user_id"
+    users ||--o{ auditor_scopes : "auditor_user_id"
+    users ||--o{ auditor_scopes : "granted_by"
+    patients ||--o{ diagnostic_results : "patient_id"
+    users ||--o{ diagnostic_results : "uploaded_by_user_id"
+    doctors ||--o{ diagnostic_results : "validated_by_doctor_id"
+    diagnostic_results ||--o{ diagnostic_study_assets : "result_id"
+    users ||--o{ doctor_schedule_blocks : "blocked_by_user_id"
+    doctors ||--o{ doctor_schedule_blocks : "doctor_id"
+    users ||--o{ doctor_schedule_blocks : "unblocked_by_user_id"
+    doctors ||--o{ doctor_schedules : "doctor_id"
+    specialties ||--o{ doctors : "specialty_id"
+    users ||--o{ doctors : "user_id"
+    users ||--o{ identity_verification_requests : "reviewed_by"
+    users ||--o{ identity_verification_requests : "user_id"
+    users ||--o{ password_reset_tokens : "user_id"
+    users ||--o{ patients : "legal_guardian_user_id"
+    users ||--o{ patients : "user_id"
+    representations ||--o{ representation_evidence : "representation_id"
+    users ||--o{ representation_evidence : "uploaded_by"
+    representations ||--o{ representation_scopes : "representation_id"
+    users ||--o{ representations : "granted_by"
+    patients ||--o{ representations : "patient_id"
+    users ||--o{ representations : "rejected_by"
+    users ||--o{ representations : "representative_user_id"
+    users ||--o{ representations : "requested_by"
+    users ||--o{ representations : "revoked_by"
+    permissions ||--o{ role_permissions : "permission_code"
+    roles ||--o{ role_permissions : "role_code"
+    users ||--o{ sessions : "user_id"
+    diagnostic_results ||--o{ storage_cleanup_candidates : "result_id"
+    users ||--o{ user_roles : "assigned_by"
+    roles ||--o{ user_roles : "role_code"
+    users ||--o{ user_roles : "user_id"
+    account_onboarding {
+        uuid user_id PK
+        character_varying access_level
+        character_varying origin
+        boolean must_change_password
+        uuid registered_by FK
+        uuid verified_by FK
+    }
+    appointments {
+        uuid id PK
+        character_varying code
+        uuid patient_id FK
+        uuid doctor_id FK
+        uuid specialty_id FK
+        uuid booked_by_user_id FK
+        uuid cancelled_by_user_id FK
+    }
+    audit_events {
+        uuid id PK
+        bigint sequence
+        character_varying event_type
+        uuid actor_user_id FK
+    }
+    auditor_scopes {
+        uuid id PK
+        uuid auditor_user_id FK
+        auditor_scope_type scope_type
+        character_varying scope_ref
+        uuid granted_by FK
+    }
+    diagnostic_results {
+        uuid id PK
+        uuid patient_id FK
+        diagnostic_service_type service_type
+        character_varying area_or_modality
+        uuid uploaded_by_user_id FK
+        uuid validated_by_doctor_id FK
+    }
+    diagnostic_study_assets {
+        uuid id PK
+        uuid result_id FK
+        character_varying file_key
+        character_varying file_name
+    }
+    doctor_schedule_blocks {
+        uuid id PK
+        uuid doctor_id FK
+        character_varying date
+        text reason
+        uuid blocked_by_user_id FK
+        uuid unblocked_by_user_id FK
+    }
+    doctor_schedules {
+        uuid id PK
+        uuid doctor_id FK
+        smallint day_of_week
+        character_varying start_time
+    }
+    doctors {
+        uuid id PK
+        uuid user_id FK
+        uuid specialty_id FK
+        character_varying cmp_number
+    }
+    document_embeddings {
+        uuid id PK
+        character_varying category
+        character_varying title
+        text content
+    }
+    identity_verification_requests {
+        uuid id PK
+        uuid user_id FK
+        character_varying status
+        character_varying document_front_key
+        uuid reviewed_by FK
+    }
+    outbox {
+        uuid id PK
+        character_varying event_type
+        jsonb payload
+        outbox_status status
+    }
+    password_reset_tokens {
+        uuid id PK
+        uuid user_id FK
+        character token_hash
+        character_varying requested_ip
+    }
+    patients {
+        uuid id PK
+        uuid user_id FK
+        character_varying document_type
+        character_varying document_number
+        uuid legal_guardian_user_id FK
+    }
+    permissions {
+        character_varying code PK
+        character_varying resource
+        character_varying action
+        permission_scope scope_type
+    }
+    representation_evidence {
+        uuid id PK
+        uuid representation_id FK
+        text object_key
+        character_varying mime_type
+        uuid uploaded_by FK
+    }
+    representation_scopes {
+        uuid representation_id PK
+        representation_scope scope_code PK
+    }
+    representations {
+        uuid id PK
+        uuid patient_id FK
+        uuid representative_user_id FK
+        representation_status status
+        uuid requested_by FK
+        uuid granted_by FK
+        uuid revoked_by FK
+        uuid rejected_by FK
+    }
+    role_permissions {
+        character_varying role_code PK
+        character_varying permission_code PK
+    }
+    roles {
+        character_varying code PK
+        character_varying name
+        character_varying description
+        boolean is_system
+    }
+    sessions {
+        uuid id PK
+        uuid user_id FK
+        character refresh_token_hash
+        character csrf_secret_hash
+    }
+    specialties {
+        uuid id PK
+        character_varying code
+        character_varying name
+        character_varying description
+    }
+    storage_cleanup_candidates {
+        uuid id PK
+        character_varying bucket
+        character_varying object_key
+        uuid result_id FK
+    }
+    user_roles {
+        uuid user_id PK
+        character_varying role_code PK
+        uuid assigned_by FK
+        timestamp_with_time_zone assigned_at
+    }
+    users {
+        uuid id PK
+        character_varying document_type
+        character_varying document_number
+        character_varying first_name
+    }
