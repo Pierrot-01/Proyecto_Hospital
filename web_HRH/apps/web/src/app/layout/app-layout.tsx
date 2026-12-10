@@ -215,6 +215,12 @@ export function AppLayout(): React.JSX.Element {
                   <span>Validación Médica</span>
                 </NavLink>
               ) : null}
+              {esValidador ? (
+                <NavLink to="/app/doctor/agenda" className={enlaceClase}>
+                  <CalendarIcon size={18} />
+                  <span>Mi agenda</span>
+                </NavLink>
+              ) : null}
             </div>
           ) : null}
 

@@ -2238,3 +2238,33 @@ a:hover {
     width: 80mm;
   }
 }
+
+/* Requisitos de contraseña (cambio y restablecimiento) */
+.pwd-reqs {
+  margin-top: calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface-muted, #f6f1f4);
+  font-size: var(--text-sm, 0.875rem);
+}
+.pwd-reqs__titulo { margin: 0 0 var(--space-2); font-weight: 600; color: var(--color-text); }
+.pwd-reqs__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pwd-reqs__item { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.pwd-reqs__icono {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none;
+  border-radius: 999px; background: #e9e3e7; color: #8a7d86;
+}
+.pwd-reqs__item--ok { color: #11663f; }
+.pwd-reqs__item--ok .pwd-reqs__icono { background: #1f8a70; color: #fff; }
+.pwd-reqs__consejo { margin: var(--space-2) 0 0; color: var(--color-text-muted); font-size: 0.8rem; }
+
+/* Agenda propia del médico */
+.agenda-perfil { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); }
+.agenda-perfil > div { display: grid; gap: 2px; }
+.agenda-perfil__etiqueta { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); }
+.agenda-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.agenda-lista__item {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border, #e6dde3); border-radius: var(--radius-md, 10px);
+}
+.agenda-lista__item > div { display: grid; gap: 2px; }

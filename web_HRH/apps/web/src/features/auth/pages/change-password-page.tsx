@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { PasswordSchema, type ChangePasswordRequest } from '@hhrh/contracts';
+import { NewPasswordSchema, PasswordSchema, type ChangePasswordRequest } from '@hhrh/contracts';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -11,11 +11,12 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, AlertTriangleIcon } from '../../../shared/ui/icons';
 import { PasswordInput } from '../../../shared/ui/password-input';
+import { PasswordRequirements } from '../../../shared/ui/password-requirements';
 
 const FormularioCambioSchema = z
   .object({
     currentPassword: PasswordSchema,
-    newPassword: PasswordSchema,
+    newPassword: NewPasswordSchema,
     confirmPassword: z.string().min(1, 'Confirme la nueva contraseña.'),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
@@ -36,6 +37,7 @@ export function ChangePasswordPage(): React.JSX.Element {
   const {
     register,
     handleSubmit,
+    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<FormularioCambio>({
@@ -144,8 +146,7 @@ export function ChangePasswordPage(): React.JSX.Element {
           <Field
             id="cambio-nueva"
             label="Nueva contraseña"
-            hint="Entre 12 y 128 caracteres."
-            required
+                        required
             {...(errors.newPassword?.message !== undefined
               ? { error: errors.newPassword.message }
               : {})}
@@ -154,9 +155,11 @@ export function ChangePasswordPage(): React.JSX.Element {
               id="cambio-nueva"
               autoComplete="new-password"
               aria-invalid={errors.newPassword !== undefined}
+              aria-describedby="cambio-requisitos"
               {...register('newPassword')}
             />
           </Field>
+          <PasswordRequirements valor={watch('newPassword') ?? ''} id="cambio-requisitos" />
 
           <Field
             id="cambio-confirmar"

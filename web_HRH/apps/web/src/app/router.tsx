@@ -22,6 +22,7 @@ import { RegisterPage } from '../features/onboarding/pages/register-page';
 import { VerificationPage } from '../features/onboarding/pages/verification-page';
 import { DeskRegisterPage } from '../features/onboarding/pages/desk-register-page';
 import { VerificationReviewPage } from '../features/onboarding/pages/verification-review-page';
+import { DoctorAgendaPage } from '../features/schedules/pages/doctor-agenda-page';
 import { StatusPage } from '../shared/ui/status-page';
 
 export const router = createBrowserRouter([
@@ -113,6 +114,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['AGENTE_ADMISION']}>
             <DeskRegisterPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'doctor/agenda',
+        element: (
+          <ProtectedRoute allowedRoles={['MEDICO', 'VALIDADOR']}>
+            <DoctorAgendaPage />
           </ProtectedRoute>
         ),
       },

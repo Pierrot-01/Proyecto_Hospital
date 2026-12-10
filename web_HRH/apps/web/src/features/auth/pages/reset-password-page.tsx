@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { PasswordSchema, type ResetPasswordRequest } from '@hhrh/contracts';
+import { NewPasswordSchema, type ResetPasswordRequest } from '@hhrh/contracts';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -11,11 +11,12 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, CheckCircleIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { PasswordInput } from '../../../shared/ui/password-input';
+import { PasswordRequirements } from '../../../shared/ui/password-requirements';
 import { HOSPITAL } from '../../../shared/config/hospital';
 
 const FormularioResetSchema = z
   .object({
-    newPassword: PasswordSchema,
+    newPassword: NewPasswordSchema,
     confirmPassword: z.string().min(1, 'Confirme la nueva contraseña.'),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
@@ -55,6 +56,7 @@ export function ResetPasswordPage(): React.JSX.Element {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormularioReset>({
     resolver: zodResolver(FormularioResetSchema),
@@ -162,8 +164,7 @@ export function ResetPasswordPage(): React.JSX.Element {
               <Field
                 id="reset-new-password"
                 label="Nueva contraseña"
-                hint="Entre 12 y 128 caracteres. Evite contraseñas comunes."
-                required
+                                required
                 {...(errors.newPassword?.message !== undefined
                   ? { error: errors.newPassword.message }
                   : {})}
@@ -172,9 +173,11 @@ export function ResetPasswordPage(): React.JSX.Element {
                   id="reset-new-password"
                   autoComplete="new-password"
                   aria-invalid={errors.newPassword !== undefined}
+                  aria-describedby="reset-requisitos"
                   {...register('newPassword')}
                 />
               </Field>
+              <PasswordRequirements valor={watch('newPassword') ?? ''} id="reset-requisitos" />
 
               <Field
                 id="reset-confirm-password"
