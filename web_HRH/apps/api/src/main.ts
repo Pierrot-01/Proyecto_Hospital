@@ -62,7 +62,18 @@ async function servirWeb(
     throw new Error(`WEB_DIST_DIR no contiene index.html: ${raiz}`);
   }
 
-  await app.register(fastifyStatic, { root: raiz, wildcard: false, index: false });
+  await app.register(fastifyStatic, {
+    root: raiz,
+    wildcard: false,
+    index: false,
+    // Los archivos de /assets/ llevan un hash en el nombre (Vite): si cambian, cambia el nombre.
+    // Por eso el navegador y la CDN pueden guardarlos un año sin volver a pedirlos.
+    setHeaders: (res, ruta) => {
+      if (/[\\/]assets[\\/]/.test(ruta)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  });
 
   // Rutas de la SPA (/, /login, /app/...): devuelven index.html; las rutas del API, 404 JSON.
   app
