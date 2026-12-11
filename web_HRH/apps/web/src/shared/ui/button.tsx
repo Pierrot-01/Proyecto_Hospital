@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variante = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variante = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-outline';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variante;

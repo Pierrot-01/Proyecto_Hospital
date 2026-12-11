@@ -136,7 +136,7 @@ export function BookAppointmentPage(): React.JSX.Element {
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
           <span className="page-header__eyebrow">{HOSPITAL.nombre}</span>
-          <h1>Reserva de Citas Médicas</h1>
+          <h1>Reservar cita médica</h1>
           <p className="page-header__desc">
             Elija una especialidad y seleccione el horario disponible que mejor se adapte a usted.
           </p>

@@ -201,19 +201,19 @@ export function AppLayout(): React.JSX.Element {
               {esLaboratorio ? (
                 <NavLink to="/app/diagnostics/laboratory" className={enlaceClase}>
                   <FlaskIcon size={18} />
-                  <span>Carga Laboratorio</span>
+                  <span>Carga de laboratorio</span>
                 </NavLink>
               ) : null}
               {esImagenes ? (
                 <NavLink to="/app/diagnostics/imaging" className={enlaceClase}>
                   <ImageIcon size={18} />
-                  <span>Carga Imágenes</span>
+                  <span>Carga de imágenes</span>
                 </NavLink>
               ) : null}
               {esValidador ? (
                 <NavLink to="/app/diagnostics/validation" className={enlaceClase}>
                   <ShieldCheckIcon size={18} />
-                  <span>Validación Médica</span>
+                  <span>Validación médica</span>
                 </NavLink>
               ) : null}
               {esValidador ? (
@@ -246,11 +246,11 @@ export function AppLayout(): React.JSX.Element {
                 <>
                   <NavLink to="/app/admin/users" className={enlaceClase}>
                     <UsersIcon size={18} />
-                    <span>Usuarios y Roles</span>
+                    <span>Usuarios y roles</span>
                   </NavLink>
                   <NavLink to="/app/admin/schedules" className={enlaceClase}>
                     <CalendarIcon size={18} />
-                    <span>Programación Médica</span>
+                    <span>Programación médica</span>
                   </NavLink>
                 </>
               ) : null}

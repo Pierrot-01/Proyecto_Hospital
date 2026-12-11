@@ -3,6 +3,7 @@ import type { AvailableSlot } from '@hhrh/contracts';
 import { EmptyState } from '../../../shared/ui/empty-state';
 import { CalendarIcon, ClockIcon } from '../../../shared/ui/icons';
 import { Skeleton } from '../../../shared/ui/skeleton';
+import { claveDiaHospital, fechaLargaHospital, horaHospital } from '../lib/estado-cita';
 
 export interface AvailabilityCalendarProps {
   slots: AvailableSlot[];
@@ -42,7 +43,7 @@ export function AvailabilityCalendar({
   }
 
   const grouped = slots.reduce<Record<string, AvailableSlot[]>>((acc, slot) => {
-    const dateKey = slot.dateTime.split('T')[0] ?? 'Fecha';
+    const dateKey = claveDiaHospital(slot.dateTime);
     if (!acc[dateKey]) {
       acc[dateKey] = [];
     }
@@ -53,12 +54,7 @@ export function AvailabilityCalendar({
   return (
     <div className="stack">
       {Object.entries(grouped).map(([fecha, slotsDelDia]) => {
-        const fechaLegible = new Date(`${fecha}T12:00:00Z`).toLocaleDateString('es-PE', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        });
+        const fechaLegible = fechaLargaHospital(`${fecha}T12:00:00-05:00`);
 
         return (
           <div key={fecha} className="card stack stack--tight">
@@ -66,7 +62,6 @@ export function AvailabilityCalendar({
               className="row"
               style={{
                 margin: 0,
-                textTransform: 'capitalize',
                 fontSize: 'var(--text-base)',
                 paddingBottom: 'var(--space-2)',
                 borderBottom: '1px solid var(--color-border)',
@@ -83,7 +78,7 @@ export function AvailabilityCalendar({
               aria-label={`Cupos para el ${fechaLegible}`}
             >
               {slotsDelDia.map((slot) => {
-                const hora = slot.dateTime.split('T')[1]?.substring(0, 5) ?? '';
+                const hora = horaHospital(slot.dateTime);
                 const isSelected =
                   selectedSlot?.dateTime === slot.dateTime &&
                   selectedSlot.doctorId === slot.doctorId;

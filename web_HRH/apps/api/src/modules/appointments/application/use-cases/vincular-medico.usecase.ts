@@ -7,6 +7,7 @@ import type { DisponibilidadRepository } from '../ports/disponibilidad.repositor
 import { USUARIO_REPOSITORY } from '../../../identity/application/ports/tokens';
 import type { UsuarioRepository } from '../../../identity/application/ports/usuario.repository';
 import { Medico } from '../../domain/entities/medico';
+import { nombreVisibleMedico } from '../../domain/services/nombre-medico';
 
 @Injectable()
 export class VincularMedicoUseCase {
@@ -101,7 +102,7 @@ export class VincularMedicoUseCase {
     return {
       id: medico.id,
       userId: medico.userId,
-      fullName: `Dr. ${usuario.nombres} ${usuario.apellidos}`,
+      fullName: nombreVisibleMedico(usuario.nombres, usuario.apellidos),
       cmpNumber: medico.cmpNumber,
       rneNumber: medico.rneNumber,
       specialtyId: especialidad.id,

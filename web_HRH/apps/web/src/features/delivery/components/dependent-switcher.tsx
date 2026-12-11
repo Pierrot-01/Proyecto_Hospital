@@ -38,7 +38,10 @@ export function DependentSwitcher({
       </div>
 
       {selected ? (
-        <div className="stack stack--tight" style={{ alignItems: 'flex-end' }}>
+        <div
+          className="stack stack--tight"
+          style={{ alignItems: 'flex-end', justifyContent: 'center', minHeight: 44 }}
+        >
           <span
             className={
               selected.relation === 'TITULAR' ? 'badge badge--success' : 'badge badge--info'

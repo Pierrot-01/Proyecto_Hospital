@@ -50,8 +50,8 @@ test('pantallas 001 US5, 003 Programación Médica, Representaciones y Auditorí
 
   // 2. ADMINISTRADOR — Feature 001 US5 completo
   await loginAs(page, seed.adminDoc, seed.password);
-  await page.getByRole('link', { name: 'Usuarios y Roles' }).click();
-  await expect(page.getByRole('heading', { name: 'Administración de Cuentas y Roles' })).toBeVisible();
+  await page.getByRole('link', { name: 'Usuarios y roles' }).click();
+  await expect(page.getByRole('heading', { name: 'Cuentas y roles' })).toBeVisible();
 
   // 2a. Crear usuario SIN correo -> activación rechazada (422) -> editar para añadir correo y teléfono -> activar correctamente (ACTIVO)
   await page.getByRole('button', { name: 'Nuevo usuario' }).click();
@@ -171,9 +171,9 @@ test('pantallas 001 US5, 003 Programación Médica, Representaciones y Auditorí
   await expect(adminRow).toContainText('ADMINISTRADOR');
 
   // 3. ADMINISTRADOR — Feature 003 Programación Médica completa
-  await page.getByRole('link', { name: 'Programación Médica' }).click();
+  await page.getByRole('link', { name: 'Programación médica' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Programación Médica, Especialidades y Agendas' }),
+    page.getByRole('heading', { name: 'Programación médica' }),
   ).toBeVisible();
 
   // 3a. Crear especialidad
@@ -269,7 +269,7 @@ test('pantallas 001 US5, 003 Programación Médica, Representaciones y Auditorí
   }
   await page.goto('/app/representations');
   await expect(
-    page.getByRole('heading', { name: 'Representaciones Legales y Vínculos Autorizados' }),
+    page.getByRole('heading', { name: 'Representaciones legales' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Aprobar con constancia' }).first().click();
   await page
@@ -283,7 +283,7 @@ test('pantallas 001 US5, 003 Programación Médica, Representaciones y Auditorí
   await loginAs(page, seed.auditorDoc, seed.password);
   await page.getByRole('link', { name: 'Auditoría' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Bitácora Inmutable de Auditoría Forense' }),
+    page.getByRole('heading', { name: 'Bitácora de auditoría' }),
   ).toBeVisible();
   await expect(page.locator('tbody tr').first()).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);

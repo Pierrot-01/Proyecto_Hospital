@@ -217,7 +217,7 @@ export function ImagingUploadPage(): React.JSX.Element {
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
           <span className="page-header__eyebrow">Servicio de Diagnóstico por Imágenes</span>
-          <h1>Carga de Estudios de Imágenes Diagnósticas</h1>
+          <h1>Carga de estudios de imágenes</h1>
           <p className="page-header__desc">
             Cargue el informe radiológico en PDF (máx. 10 MB) y hasta 3 imágenes representativas
             JPEG/PNG (máx. 5 MB c/u).

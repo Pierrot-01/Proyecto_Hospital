@@ -187,8 +187,8 @@ export function LabUploadPage(): React.JSX.Element {
     <div className="stack">
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="page-header__eyebrow">Servicio de Laboratorio Clínico</span>
-          <h1>Carga de Resultados de Laboratorio</h1>
+          <span className="page-header__eyebrow">Servicio de laboratorio clínico</span>
+          <h1>Carga de resultados de laboratorio</h1>
           <p className="page-header__desc">
             Registre informes analíticos en PDF (máx. 10 MB) para revisión médica facultativa y
             gestione observaciones devueltas.

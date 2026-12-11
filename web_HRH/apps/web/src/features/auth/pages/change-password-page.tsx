@@ -84,13 +84,6 @@ export function ChangePasswordPage(): React.JSX.Element {
             Use una contraseña distinta a las anteriores y difícil de adivinar.
           </p>
         </div>
-        {claveTemporal ? null : (
-          <div className="page-header__actions">
-            <Link className="btn btn--secondary btn--sm" to="/app">
-              Volver
-            </Link>
-          </div>
-        )}
       </header>
 
       {claveTemporal ? (

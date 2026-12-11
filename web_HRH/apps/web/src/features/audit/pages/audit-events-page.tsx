@@ -45,11 +45,11 @@ export function AuditEventsPage(): React.JSX.Element {
     <div className="stack">
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="page-header__eyebrow">Trazabilidad Forense · Ley N° 29733</span>
-          <h1>Bitácora Inmutable de Auditoría Forense</h1>
+          <span className="page-header__eyebrow">Trazabilidad · Ley N.° 29733</span>
+          <h1>Bitácora de auditoría</h1>
           <p className="page-header__desc">
-            Registro estricto y append-only de accesos, aprobaciones y operaciones clínicas del
-            hospital.
+            Registro de accesos, aprobaciones y operaciones clínicas. Los eventos no se pueden
+            editar ni borrar.
           </p>
         </div>
       </header>

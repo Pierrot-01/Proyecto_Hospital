@@ -117,8 +117,8 @@ test('circuito completo 004 → 005 → 006 en navegador real: bytes/hash, motiv
 
   // 1. LABORATORIO: acceso, rol incorrecto -> 403, accesibilidad, error 404 y carga multipart real
   await loginAs(page, seed.labDoc, seed.password);
-  await page.getByRole('link', { name: 'Carga Laboratorio' }).click();
-  await expect(page.getByRole('heading', { name: 'Carga de Resultados de Laboratorio' })).toBeVisible();
+  await page.getByRole('link', { name: 'Carga de laboratorio' }).click();
+  await expect(page.getByRole('heading', { name: 'Carga de resultados de laboratorio' })).toBeVisible();
 
   await page.goto('/app/diagnostics/imaging');
   await expect(page.getByText('403')).toBeVisible();
@@ -176,7 +176,7 @@ test('circuito completo 004 → 005 → 006 en navegador real: bytes/hash, motiv
   // 3. MÉDICO VALIDADOR: previsualiza PDF real y devuelve para corrección con motivo obligatorio
   const motivoDevolucion = 'Falta unidad de medida en plaquetas.';
   await loginAs(page, seed.doctorDoc, seed.password);
-  await page.getByRole('link', { name: 'Validación Médica' }).click();
+  await page.getByRole('link', { name: 'Validación médica' }).click();
   const hemRow = page.locator('tr', { hasText: 'Hemograma Completo E2E' });
   await expect(hemRow).toBeVisible();
   await hemRow.getByRole('button', { name: 'Revisar estudio' }).click();
@@ -190,7 +190,7 @@ test('circuito completo 004 → 005 → 006 en navegador real: bytes/hash, motiv
 
   // 4. LABORATORIO: consulta observación devuelta y reenvía corregido con expectedVersion
   await loginAs(page, seed.labDoc, seed.password);
-  await page.getByRole('link', { name: 'Carga Laboratorio' }).click();
+  await page.getByRole('link', { name: 'Carga de laboratorio' }).click();
   await expect(page.getByText(motivoDevolucion)).toBeVisible();
   const labRow = page.locator('tr', { hasText: 'Hemograma Completo E2E' });
   await labRow.getByRole('button', { name: 'Corregir y reenviar' }).click();
@@ -211,7 +211,7 @@ test('circuito completo 004 → 005 → 006 en navegador real: bytes/hash, motiv
 
   // 6. IMÁGENES: carga estudio con placa PNG 2x1 para el dependiente (representado)
   await loginAs(page, seed.imgDoc, seed.password);
-  await page.getByRole('link', { name: 'Carga Imágenes' }).click();
+  await page.getByRole('link', { name: 'Carga de imágenes' }).click();
   await page.getByLabel(/Documento del paciente/).fill(seed.dependentDoc);
   await page.getByLabel(/Código de estudio/).fill('RX-E2E');
   await page.getByLabel(/Nombre del estudio/).fill('Radiografía Tórax E2E');
@@ -231,7 +231,7 @@ test('circuito completo 004 → 005 → 006 en navegador real: bytes/hash, motiv
 
   // 7. MÉDICO VALIDADOR: verifica que el motivo previo SIGUE visible tras reenvío, aprueba ambos y comprueba conflicto 409
   await loginAs(page, seed.doctorDoc, seed.password);
-  await page.getByRole('link', { name: 'Validación Médica' }).click();
+  await page.getByRole('link', { name: 'Validación médica' }).click();
 
   const hemRowV2 = page.locator('tr', { hasText: 'Hemograma Completo E2E' });
   await expect(hemRowV2).toBeVisible();

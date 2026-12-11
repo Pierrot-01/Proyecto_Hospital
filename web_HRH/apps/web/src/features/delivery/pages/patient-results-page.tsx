@@ -191,7 +191,7 @@ function PatientResultsContent(): React.JSX.Element {
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
           <span className="page-header__eyebrow">Historial diagnóstico</span>
-          <h1>Mis Resultados de Diagnóstico</h1>
+          <h1>Mis resultados de diagnóstico</h1>
           <p className="page-header__desc">
             Consulte, visualice y descargue sus informes de laboratorio e imágenes médicas
             validados por el especialista.
@@ -252,7 +252,7 @@ function PatientResultsContent(): React.JSX.Element {
               onClick={() => setServiceTab('LABORATORIO')}
             >
               <FlaskIcon size={16} />
-              <span>Laboratorio Clínico</span>
+              <span>Laboratorio clínico</span>
             </button>
             <button
               type="button"
@@ -262,7 +262,7 @@ function PatientResultsContent(): React.JSX.Element {
               onClick={() => setServiceTab('IMAGENES')}
             >
               <ImageIcon size={16} />
-              <span>Imágenes Diagnósticas</span>
+              <span>Imágenes diagnósticas</span>
             </button>
           </div>
 

@@ -114,7 +114,7 @@ export function RepresentationsPage(): React.JSX.Element {
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
           <span className="page-header__eyebrow">Vínculos familiares y tutela</span>
-          <h1>Representaciones Legales y Vínculos Autorizados</h1>
+          <h1>Representaciones legales</h1>
           <p className="page-header__desc">
             {esAdmision
               ? 'Verificación presencial de constancias, aprobación, rechazo y revocación de vínculos de representación.'
@@ -240,7 +240,7 @@ export function RepresentationsPage(): React.JSX.Element {
                       <Button
                         type="button"
                         size="sm"
-                        variant="danger"
+                        variant="danger-outline"
                         onClick={() => {
                           setActionError(null);
                           setRejectTarget(rep);
@@ -255,7 +255,7 @@ export function RepresentationsPage(): React.JSX.Element {
                     <Button
                       type="button"
                       size="sm"
-                      variant="danger"
+                      variant="danger-outline"
                       onClick={() => {
                         setActionError(null);
                         setRevokeTarget(rep);

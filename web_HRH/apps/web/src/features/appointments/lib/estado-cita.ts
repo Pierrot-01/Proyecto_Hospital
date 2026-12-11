@@ -23,6 +23,34 @@ export function fechaHospital(dateTime: string): string {
   }).format(new Date(dateTime));
 }
 
+/** Fecha completa en la zona del hospital, por ejemplo «Viernes, 11 de diciembre de 2026». */
+export function fechaLargaHospital(dateTime: string): string {
+  return conMayusculaInicial(
+    new Intl.DateTimeFormat('es-PE', {
+      timeZone: ZONA_HOSPITAL,
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(dateTime)),
+  );
+}
+
+/** Día del turno (AAAA-MM-DD) en la zona del hospital, para agrupar horarios. */
+export function claveDiaHospital(dateTime: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ZONA_HOSPITAL,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(dateTime));
+}
+
+/** Pone en mayúscula solo la primera letra («jue., 10 dic.» → «Jue., 10 dic.»). */
+export function conMayusculaInicial(texto: string): string {
+  return texto.charAt(0).toLocaleUpperCase('es-PE') + texto.slice(1);
+}
+
 const ETIQUETAS: Record<AppointmentResponse['status'], string> = {
   RESERVADA: 'Reservada',
   CANCELADA: 'Cancelada',

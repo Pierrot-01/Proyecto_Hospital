@@ -97,8 +97,8 @@ export function MedicalReviewInboxPage(): React.JSX.Element {
     <div className="stack">
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="page-header__eyebrow">Validación Facultativa</span>
-          <h1>Bandeja de Revisión y Validación Médica</h1>
+          <span className="page-header__eyebrow">Área clínica</span>
+          <h1>Bandeja de validación médica</h1>
           <p className="page-header__desc">
             Revise el informe PDF y las placas adjuntas antes de aprobar con firma digital o
             devolver para corrección técnica.
@@ -122,7 +122,7 @@ export function MedicalReviewInboxPage(): React.JSX.Element {
           [
             { id: 'ALL', label: 'Todos los servicios' },
             { id: 'LABORATORIO', label: 'Laboratorio' },
-            { id: 'IMAGENES', label: 'Imágenes Diagnósticas' },
+            { id: 'IMAGENES', label: 'Imágenes diagnósticas' },
           ] as const
         ).map((tab) => (
           <button

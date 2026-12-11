@@ -22,7 +22,7 @@ import { Input } from '../../../shared/ui/input';
 import { Skeleton } from '../../../shared/ui/skeleton';
 import { ApiError } from '../../../shared/lib/http-client';
 import { HOSPITAL } from '../../../shared/config/hospital';
-import { estadoVisible, fechaHospital, horaHospital, ordenarCitas } from '../lib/estado-cita';
+import { conMayusculaInicial, estadoVisible, fechaHospital, horaHospital, ordenarCitas } from '../lib/estado-cita';
 
 export function MyAppointmentsPage(): React.JSX.Element {
   const navigate = useNavigate();
@@ -93,7 +93,7 @@ export function MyAppointmentsPage(): React.JSX.Element {
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
           <span className="page-header__eyebrow">Atención ambulatoria</span>
-          <h1>Mis Citas Médicas</h1>
+          <h1>Mis citas médicas</h1>
           <p className="page-header__desc">
             Revise sus consultas programadas, descargue su comprobante o reprograme con
             anticipación.
@@ -102,7 +102,7 @@ export function MyAppointmentsPage(): React.JSX.Element {
         <div className="page-header__actions">
           <Button variant="primary" onClick={() => void navigate('/app/appointments/book')}>
             <CalendarPlusIcon size={17} />
-            <span>Reservar Nueva Cita</span>
+            <span>Reservar nueva cita</span>
           </Button>
         </div>
       </header>
@@ -135,7 +135,7 @@ export function MyAppointmentsPage(): React.JSX.Element {
             la ventanilla de Admisión o al {HOSPITAL.telefonoCitas}.
           </p>
           {ordenarCitas(data.items).map((cita) => {
-            const fechaLegible = fechaHospital(cita.dateTime);
+            const fechaLegible = conMayusculaInicial(fechaHospital(cita.dateTime));
             const hora = horaHospital(cita.dateTime);
             const estado = estadoVisible(cita);
             const esActiva = estado.vigente;
@@ -163,7 +163,7 @@ export function MyAppointmentsPage(): React.JSX.Element {
                   <div className="appointment-meta">
                     <span className="appointment-meta__item">
                       <CalendarIcon size={15} />
-                      <span style={{ textTransform: 'capitalize' }}>{fechaLegible}</span>
+                      <span>{fechaLegible}</span>
                     </span>
                     <span className="appointment-meta__item tabular-nums">
                       <ClockIcon size={15} />
@@ -189,7 +189,7 @@ export function MyAppointmentsPage(): React.JSX.Element {
                   {esActiva ? (
                     cita.canCancel ? (
                       <Button
-                        variant="danger"
+                        variant="danger-outline"
                         size="sm"
                         onClick={() => {
                           setAppointmentToCancel(cita);

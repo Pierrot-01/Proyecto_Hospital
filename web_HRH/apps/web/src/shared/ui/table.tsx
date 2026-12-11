@@ -28,7 +28,7 @@ export function Table<T>({
 
   return (
     <div className="table-wrap">
-      <table className="table">
+      <table className="table table--apilable">
         {caption !== undefined ? <caption>{caption}</caption> : null}
         <thead>
           <tr>
@@ -43,7 +43,9 @@ export function Table<T>({
           {items.map((item) => (
             <tr key={getKey(item)}>
               {columns.map((column) => (
-                <td key={column.key}>{column.render(item)}</td>
+                <td key={column.key} data-label={column.header}>
+                  {column.render(item)}
+                </td>
               ))}
             </tr>
           ))}

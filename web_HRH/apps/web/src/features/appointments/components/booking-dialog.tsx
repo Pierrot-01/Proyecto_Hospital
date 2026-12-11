@@ -4,6 +4,7 @@ import { Dialog } from '../../../shared/ui/dialog';
 import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon } from '../../../shared/ui/icons';
+import { fechaLargaHospital, horaHospital } from '../lib/estado-cita';
 
 export interface RepresentadoOpcion {
   patientId: string;
@@ -36,13 +37,8 @@ export function BookingDialog({
     return <></>;
   }
 
-  const hora = slot.dateTime.split('T')[1]?.substring(0, 5) ?? '';
-  const fechaLegible = new Date(slot.dateTime).toLocaleDateString('es-PE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const hora = horaHospital(slot.dateTime);
+  const fechaLegible = fechaLargaHospital(slot.dateTime);
 
   const handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
@@ -71,7 +67,7 @@ export function BookingDialog({
             </dd>
 
             <dt>Fecha</dt>
-            <dd style={{ textTransform: 'capitalize' }}>{fechaLegible}</dd>
+            <dd>{fechaLegible}</dd>
 
             <dt>Hora</dt>
             <dd className="tabular-nums">

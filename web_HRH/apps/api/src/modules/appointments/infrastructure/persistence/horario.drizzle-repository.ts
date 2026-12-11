@@ -10,6 +10,7 @@ import type {
   SpecialtyData,
 } from '../../application/ports/disponibilidad.repository';
 import { appointments, doctorScheduleBlocks, doctorSchedules, doctors, specialties } from './schema';
+import { nombreVisibleMedico } from '../../domain/services/nombre-medico';
 
 @Injectable()
 export class HorarioDrizzleRepository implements DisponibilidadRepository {
@@ -124,7 +125,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
     return {
       id: filas[0].id,
       userId: filas[0].userId,
-      fullName: `Dr. ${filas[0].firstName} ${filas[0].lastName}`,
+      fullName: nombreVisibleMedico(filas[0].firstName, filas[0].lastName),
       cmpNumber: filas[0].cmpNumber,
       rneNumber: filas[0].rneNumber,
       specialtyId: filas[0].specialtyId,
@@ -158,7 +159,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
     return {
       id: filas[0].id,
       userId: filas[0].userId,
-      fullName: `Dr. ${filas[0].firstName} ${filas[0].lastName}`,
+      fullName: nombreVisibleMedico(filas[0].firstName, filas[0].lastName),
       cmpNumber: filas[0].cmpNumber,
       rneNumber: filas[0].rneNumber,
       specialtyId: filas[0].specialtyId,
@@ -192,7 +193,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
     return {
       id: filas[0].id,
       userId: filas[0].userId,
-      fullName: `Dr. ${filas[0].firstName} ${filas[0].lastName}`,
+      fullName: nombreVisibleMedico(filas[0].firstName, filas[0].lastName),
       cmpNumber: filas[0].cmpNumber,
       rneNumber: filas[0].rneNumber,
       specialtyId: filas[0].specialtyId,
@@ -231,7 +232,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
     return filas.map((f) => ({
       id: f.id,
       userId: f.userId,
-      fullName: `Dr. ${f.firstName} ${f.lastName}`,
+      fullName: nombreVisibleMedico(f.firstName, f.lastName),
       cmpNumber: f.cmpNumber,
       rneNumber: f.rneNumber,
       specialtyId: f.specialtyId,
@@ -299,7 +300,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
     return filas.map((f) => ({
       scheduleId: f.scheduleId,
       doctorId: f.doctorId,
-      doctorName: `Dr. ${f.firstName} ${f.lastName}`,
+      doctorName: nombreVisibleMedico(f.firstName, f.lastName),
       cmpNumber: f.cmpNumber,
       specialtyId: f.specialtyId,
       specialtyName: f.specialtyName,
@@ -353,7 +354,7 @@ export class HorarioDrizzleRepository implements DisponibilidadRepository {
     return filas.map((f) => ({
       scheduleId: f.scheduleId,
       doctorId: f.doctorId,
-      doctorName: `Dr. ${f.firstName} ${f.lastName}`,
+      doctorName: nombreVisibleMedico(f.firstName, f.lastName),
       cmpNumber: f.cmpNumber,
       specialtyId: f.specialtyId,
       specialtyName: f.specialtyName,

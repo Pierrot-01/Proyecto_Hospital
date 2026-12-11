@@ -248,11 +248,11 @@ export function UsersAdminPage(): React.JSX.Element {
     <div className="stack">
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="page-header__eyebrow">Gobierno de Identidad</span>
-          <h1>Administración de Cuentas y Roles</h1>
+          <span className="page-header__eyebrow">Administración</span>
+          <h1>Cuentas y roles</h1>
           <p className="page-header__desc">
-            Alta en estado INACTIVO, activación con primer acceso por correo, asignación de roles y
-            revocación inmediata de sesiones (protección del último administrador).
+            Cree cuentas, asigne roles y bloquee o cierre las sesiones de un usuario cuando sea
+            necesario.
           </p>
         </div>
         <div className="page-header__actions">
@@ -391,7 +391,7 @@ export function UsersAdminPage(): React.JSX.Element {
                       </span>
                     </td>
                     <td>
-                      <div className="row" style={{ gap: 'var(--space-2)' }}>
+                      <div className="row" style={{ gap: 'var(--space-2)', flexWrap: 'nowrap' }}>
                         {u.status === 'BLOQUEADO' ? (
                           <Button
                             type="button"
@@ -416,7 +416,7 @@ export function UsersAdminPage(): React.JSX.Element {
                             <Button
                               type="button"
                               size="sm"
-                              variant="danger"
+                              variant="danger-outline"
                               loading={statusMutation.isPending}
                               onClick={() =>
                                 statusMutation.mutate({ id: u.id, status: 'BLOQUEADO' })
@@ -441,7 +441,7 @@ export function UsersAdminPage(): React.JSX.Element {
                             <Button
                               type="button"
                               size="sm"
-                              variant="danger"
+                              variant="danger-outline"
                               loading={statusMutation.isPending}
                               onClick={() =>
                                 statusMutation.mutate({ id: u.id, status: 'BLOQUEADO' })

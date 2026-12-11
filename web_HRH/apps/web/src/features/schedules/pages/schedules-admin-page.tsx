@@ -208,7 +208,7 @@ export function SchedulesAdminPage(): React.JSX.Element {
       <header className="page-header" style={{ marginBottom: 0 }}>
         <div>
           <span className="page-header__eyebrow">Gestión de Oferta Asistencial</span>
-          <h1>Programación Médica, Especialidades y Agendas</h1>
+          <h1>Programación médica</h1>
           <p className="page-header__desc">
             Gestión de especialidades, vinculación de médicos (CMP), configuración de turnos
             semanales y bloqueos por fuerza mayor.

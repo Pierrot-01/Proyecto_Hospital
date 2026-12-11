@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SessionSummary } from '@hhrh/contracts';
-import { Link } from 'react-router-dom';
 import { ApiError } from '../../../shared/lib/http-client';
 import { authApi } from '../api/auth.api';
 import { useToast } from '../../../shared/ui/toast-context';
@@ -8,6 +7,35 @@ import { Button } from '../../../shared/ui/button';
 import { AlertCircleIcon, CheckCircleIcon, LaptopIcon } from '../../../shared/ui/icons';
 import { Skeleton } from '../../../shared/ui/skeleton';
 import { Table, type Column } from '../../../shared/ui/table';
+
+/** Resume el agente de usuario en «Navegador · Sistema» para que se lea de un vistazo. */
+function describirDispositivo(agente: string | null | undefined): string {
+  if (!agente) return 'No disponible';
+  const navegador = /Edg\//.test(agente)
+    ? 'Edge'
+    : /OPR\//.test(agente)
+      ? 'Opera'
+      : /Firefox\//.test(agente)
+        ? 'Firefox'
+        : /Chrome\//.test(agente)
+          ? 'Chrome'
+          : /Safari\//.test(agente)
+            ? 'Safari'
+            : null;
+  const sistema = /Android/.test(agente)
+    ? 'Android'
+    : /iPhone|iPad/.test(agente)
+      ? 'iOS'
+      : /Windows/.test(agente)
+        ? 'Windows'
+        : /Mac OS X/.test(agente)
+          ? 'macOS'
+          : /Linux/.test(agente)
+            ? 'Linux'
+            : null;
+  if (navegador && sistema) return `${navegador} · ${sistema}`;
+  return navegador ?? sistema ?? agente.split(/[\s(]/)[0] ?? agente;
+}
 
 const formatoFecha = new Intl.DateTimeFormat('es-PE', {
   dateStyle: 'medium',
@@ -51,7 +79,11 @@ export function SessionsPage(): React.JSX.Element {
     {
       key: 'dispositivo',
       header: 'Dispositivo',
-      render: (sesion) => <span className="small">{sesion.userAgent ?? 'No disponible'}</span>,
+      render: (sesion) => (
+        <span className="small" title={sesion.userAgent ?? undefined}>
+          {describirDispositivo(sesion.userAgent)}
+        </span>
+      ),
     },
     {
       key: 'actividad',
@@ -86,7 +118,7 @@ export function SessionsPage(): React.JSX.Element {
       header: 'Acciones',
       render: (sesion) => (
         <Button
-          variant="danger"
+          variant="danger-outline"
           size="sm"
           disabled={sesion.current || revocar.isPending}
           onClick={() => revocar.mutate(sesion.id)}
@@ -111,11 +143,6 @@ export function SessionsPage(): React.JSX.Element {
           <p className="page-header__desc">
             Revise los dispositivos con acceso abierto a su cuenta y cierre los que no reconozca.
           </p>
-        </div>
-        <div className="page-header__actions">
-          <Link className="btn btn--secondary btn--sm" to="/app">
-            Volver
-          </Link>
         </div>
       </header>
 

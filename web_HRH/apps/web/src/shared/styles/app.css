@@ -495,7 +495,8 @@ a:hover {
 
 .app-content {
   min-width: 0;
-  padding: var(--space-6) var(--space-6) var(--space-8);
+  /* Espacio inferior para que el botón flotante «¿Dudas?» no tape la última fila. */
+  padding: var(--space-6) var(--space-6) calc(var(--space-8) + 72px);
 }
 
 .app-content__inner {
@@ -806,6 +807,8 @@ a:hover {
   display: grid;
   gap: 6px;
   min-width: 0;
+  /* Evita que el control se estire cuando un vecino de la fila tiene ayuda o error. */
+  align-content: start;
 }
 
 .field__label {
@@ -1038,6 +1041,19 @@ a:hover {
   color: #ffffff;
 }
 
+/* Acción destructiva dentro de una fila o lista: visible sin competir con el contenido. */
+.btn--danger-outline {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-danger-700);
+}
+
+.btn--danger-outline:hover:not(:disabled) {
+  background: var(--color-danger-100);
+  border-color: var(--color-danger-600);
+  color: var(--color-danger-700);
+}
+
 .btn--sm {
   min-height: 36px;
   padding: 0.4rem 0.75rem;
@@ -1192,6 +1208,49 @@ a:hover {
 
 .table tr:last-child td {
   border-bottom: none;
+}
+
+/* En celular, cada fila se muestra como tarjeta con su etiqueta para no desplazarse de lado. */
+@media (max-width: 640px) {
+  .table--apilable {
+    min-width: 0;
+  }
+
+  .table--apilable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .table--apilable tbody tr {
+    display: block;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table--apilable tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .table--apilable td {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-1) var(--space-4);
+    border-bottom: none;
+  }
+
+  .table--apilable td::before {
+    content: attr(data-label);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
 }
 
 .pagination {
@@ -1963,7 +2022,7 @@ a:hover {
   }
 
   .app-content {
-    padding: var(--space-5) var(--space-4) var(--space-7);
+    padding: var(--space-5) var(--space-4) calc(var(--space-7) + 72px);
   }
 }
 
