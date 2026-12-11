@@ -66,6 +66,8 @@ async function servirWeb(
     root: raiz,
     wildcard: false,
     index: false,
+    // Entrega las versiones .br/.gz generadas en el build según Accept-Encoding del navegador.
+    preCompressed: true,
     // Los archivos de /assets/ llevan un hash en el nombre (Vite): si cambian, cambia el nombre.
     // Por eso el navegador y la CDN pueden guardarlos un año sin volver a pedirlos.
     setHeaders: (res, ruta) => {
