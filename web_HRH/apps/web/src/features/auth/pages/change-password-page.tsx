@@ -11,13 +11,17 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, AlertTriangleIcon } from '../../../shared/ui/icons';
 import { PasswordInput } from '../../../shared/ui/password-input';
-import { PasswordRequirements } from '../../../shared/ui/password-requirements';
+import { PasswordMatch, PasswordRequirements } from '../../../shared/ui/password-requirements';
 
 const FormularioCambioSchema = z
   .object({
     currentPassword: PasswordSchema,
     newPassword: NewPasswordSchema,
     confirmPassword: z.string().min(1, 'Confirme la nueva contraseña.'),
+  })
+  .refine((values) => values.newPassword !== values.currentPassword, {
+    path: ['newPassword'],
+    message: 'La nueva contraseña debe ser distinta a la actual.',
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
     path: ['confirmPassword'],
@@ -139,7 +143,7 @@ export function ChangePasswordPage(): React.JSX.Element {
           <Field
             id="cambio-nueva"
             label="Nueva contraseña"
-                        required
+            required
             {...(errors.newPassword?.message !== undefined
               ? { error: errors.newPassword.message }
               : {})}
@@ -152,7 +156,11 @@ export function ChangePasswordPage(): React.JSX.Element {
               {...register('newPassword')}
             />
           </Field>
-          <PasswordRequirements valor={watch('newPassword') ?? ''} id="cambio-requisitos" />
+          <PasswordRequirements
+            valor={watch('newPassword') ?? ''}
+            actual={watch('currentPassword') ?? ''}
+            id="cambio-requisitos"
+          />
 
           <Field
             id="cambio-confirmar"
@@ -167,6 +175,10 @@ export function ChangePasswordPage(): React.JSX.Element {
               autoComplete="new-password"
               aria-invalid={errors.confirmPassword !== undefined}
               {...register('confirmPassword')}
+            />
+            <PasswordMatch
+              nueva={watch('newPassword') ?? ''}
+              confirmacion={watch('confirmPassword') ?? ''}
             />
           </Field>
 

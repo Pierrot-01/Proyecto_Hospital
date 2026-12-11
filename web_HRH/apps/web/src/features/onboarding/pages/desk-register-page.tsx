@@ -155,7 +155,7 @@ export function DeskRegisterPage(): React.JSX.Element {
               <Input id="dsk-correo" type="email" {...propsCorreo} {...register('email')} />
             </Field>
             <Field id="dsk-telefono" label="Celular (opcional)" {...err('phone')}>
-              <Input id="dsk-telefono" type="tel" {...propsCelular} placeholder="9XXXXXXXX" {...register('phone')} />
+              <Input id="dsk-telefono" type="tel" {...propsCelular} {...register('phone')} />
             </Field>
           </div>
           <div className="row">

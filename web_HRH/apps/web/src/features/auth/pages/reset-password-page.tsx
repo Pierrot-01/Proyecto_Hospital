@@ -11,7 +11,7 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { AlertCircleIcon, CheckCircleIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { PasswordInput } from '../../../shared/ui/password-input';
-import { PasswordRequirements } from '../../../shared/ui/password-requirements';
+import { PasswordMatch, PasswordRequirements } from '../../../shared/ui/password-requirements';
 import { HOSPITAL } from '../../../shared/config/hospital';
 
 const FormularioResetSchema = z
@@ -192,6 +192,10 @@ export function ResetPasswordPage(): React.JSX.Element {
                   autoComplete="new-password"
                   aria-invalid={errors.confirmPassword !== undefined}
                   {...register('confirmPassword')}
+                />
+                <PasswordMatch
+                  nueva={watch('newPassword') ?? ''}
+                  confirmacion={watch('confirmPassword') ?? ''}
                 />
               </Field>
 

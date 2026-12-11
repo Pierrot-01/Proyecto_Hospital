@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { asegurarCsrf, authApi } from '../api/auth.api';
+import { propsDocumento } from '../../../shared/lib/campos-formulario';
 import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { CheckCircleIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
@@ -18,6 +19,7 @@ export function ForgotPasswordPage(): React.JSX.Element {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordRequest>({
     resolver: zodResolver(ForgotPasswordRequestSchema),
@@ -134,8 +136,7 @@ export function ForgotPasswordPage(): React.JSX.Element {
                 <Input
                   id="forgot-document-number"
                   autoComplete="username"
-                  maxLength={20}
-                  placeholder="Ej. 45678912"
+                  {...propsDocumento(watch('documentType'))}
                   aria-invalid={errors.documentNumber !== undefined}
                   {...register('documentNumber')}
                 />

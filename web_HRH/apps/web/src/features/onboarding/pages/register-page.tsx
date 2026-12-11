@@ -141,8 +141,8 @@ export function RegisterPage(): React.JSX.Element {
                 <Field id="reg-correo" label="Correo electrónico" hint="Aquí recibirá el enlace para crear su contraseña." required {...err('email')}>
                   <Input id="reg-correo" type="email" {...propsCorreo} autoComplete="email" aria-invalid={errors.email !== undefined} {...register('email')} />
                 </Field>
-                <Field id="reg-telefono" label="Celular (opcional)" {...err('phone')}>
-                  <Input id="reg-telefono" type="tel" {...propsCelular} autoComplete="tel" placeholder="9XXXXXXXX" {...register('phone')} />
+                <Field id="reg-telefono" label="Celular (opcional)" hint="9 dígitos, empieza con 9." {...err('phone')}>
+                  <Input id="reg-telefono" type="tel" {...propsCelular} autoComplete="tel" {...register('phone')} />
                 </Field>
               </div>
 

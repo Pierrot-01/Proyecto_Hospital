@@ -2327,3 +2327,34 @@ a:hover {
   padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border, #e6dde3); border-radius: var(--radius-md, 10px);
 }
 .agenda-lista__item > div { display: grid; gap: 2px; }
+
+/* Aviso de Bloq Mayús y confirmación de contraseña */
+.password-input__aviso {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-warning-700, #92400e);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.password-input__aviso:empty {
+  /* Vacío no ocupa espacio, pero sigue en el DOM para que el lector lo anuncie. */
+  margin-top: -6px;
+}
+
+.pwd-coincide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-success-700, #047857);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.login-aviso-intentos {
+  margin: 0;
+  font-size: var(--text-sm);
+}
