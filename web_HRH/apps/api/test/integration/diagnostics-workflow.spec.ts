@@ -2351,7 +2351,7 @@ suite(
         const techImg = await crearUsuario('IMAGENES');
         const userPaciente = await crearUsuario('PACIENTE');
         const paciente = await crearPaciente({ userId: userPaciente.id });
-        const medico = await crearMedicoColegiado('MEDICO');
+        const medico = await crearMedicoColegiado('MEDICO', 'IMAGENES');
 
         const { agent: imgAgent, csrf: imgCsrf } = await autenticarAgente(techImg);
         const { agent: medAgent, csrf: medCsrf } = await autenticarAgente(medico.usuario);
