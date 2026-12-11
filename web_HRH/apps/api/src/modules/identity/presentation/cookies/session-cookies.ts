@@ -32,12 +32,34 @@ function dominioNormalizado(domain: string | undefined): string | undefined {
   return domain;
 }
 
+/**
+ * Dominio de la cookie para el host que atendió la solicitud.
+ *
+ * `COOKIE_DOMAIN` admite varios dominios separados por coma (por ejemplo, la dirección de
+ * Railway y un dominio propio). Se usa el que corresponde al host de la solicitud; si
+ * ninguno coincide, la cookie queda ligada solo a ese host (sin atributo Domain).
+ */
+export function dominioParaHost(configurado: string | undefined, host: string | undefined): string | undefined {
+  const hostname = (host ?? '').split(':')[0]?.toLowerCase() ?? '';
+  const candidatos = (configurado ?? '')
+    .split(',')
+    .map((d) => dominioNormalizado(d.trim().toLowerCase().replace(/^\./, '')))
+    .filter((d): d is string => d !== undefined);
+  return candidatos.find((d) => hostname === d || hostname.endsWith(`.${d}`));
+}
+
+function dominioDeRespuesta(reply: FastifyReply, opciones: OpcionesCookies): string | undefined {
+  const request = reply.request as FastifyRequest | undefined;
+  const host = request?.headers?.host ?? request?.hostname;
+  return dominioParaHost(opciones.domain, host);
+}
+
 export function establecerCookiesSesion(
   reply: FastifyReply,
   tokens: TokensCookies,
   opciones: OpcionesCookies,
 ): void {
-  const domain = dominioNormalizado(opciones.domain);
+  const domain = dominioDeRespuesta(reply, opciones);
   reply.setCookie('hr_session', tokens.accessToken, {
     httpOnly: true,
     sameSite: 'strict',
@@ -57,7 +79,7 @@ export function establecerCookiesSesion(
 }
 
 export function limpiarCookiesSesion(reply: FastifyReply, opciones: OpcionesCookies): void {
-  const domain = dominioNormalizado(opciones.domain);
+  const domain = dominioDeRespuesta(reply, opciones);
   reply.clearCookie('hr_session', {
     httpOnly: true,
     sameSite: 'strict',
