@@ -14,6 +14,8 @@ export const RagSourceItemSchema = z.object({
   category: z.string(),
   excerpt: z.string(),
   score: z.number(),
+  /** Enlace a la fuente oficial (gob.pe) o a la sección del portal de donde sale la respuesta. */
+  url: z.string().nullable().optional(),
 });
 
 export const RagSuggestedSpecialtySchema = z.object({
@@ -29,6 +31,11 @@ export const RagQueryResponseSchema = z.object({
   emergencyNotice: z.string().nullable().optional(),
   suggestedSpecialty: RagSuggestedSpecialtySchema.nullable().optional(),
   sources: z.array(RagSourceItemSchema),
+  /**
+   * Cómo se armó la respuesta: IA = redactada por el modelo solo con las fuentes citadas;
+   * TEXTO_OFICIAL = el texto verificado tal cual; REGLA = política fija (emergencia, fármacos, citas).
+   */
+  mode: z.enum(['IA', 'TEXTO_OFICIAL', 'REGLA']).optional(),
 });
 
 export type RagQueryInput = z.infer<typeof RagQueryInputSchema>;

@@ -63,6 +63,9 @@ export const EnvSchema = z.object({
   RESEND_API_KEY: z.string().min(1).optional(),
   /** Si está definida, tiene prioridad: los correos salen por la API HTTPS de Brevo. */
   BREVO_API_KEY: z.string().min(1).optional(),
+  /** Asistente RAG: si está definida, un modelo de Groq redacta la respuesta solo con las fuentes. */
+  GROQ_API_KEY: z.string().min(1).optional(),
+  GROQ_MODEL: z.string().min(1).default('llama-3.1-8b-instant'),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
 });
 

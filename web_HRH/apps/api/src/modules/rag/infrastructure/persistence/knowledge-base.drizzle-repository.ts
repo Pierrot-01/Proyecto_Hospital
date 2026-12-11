@@ -4,6 +4,31 @@ import { DRIZZLE, type Database } from '../../../../shared/database/database.mod
 import type { DocumentoGuia, KnowledgeBaseRepository } from '../../application/ports/knowledge-base.repository';
 import type { EmbeddingGatewayPort } from '../../application/ports/embedding-gateway.port';
 
+/** Palabras vacías del español que no aportan a la búsqueda. */
+const PALABRAS_VACIAS = new Set([
+  'que', 'cual', 'cuales', 'como', 'donde', 'cuando', 'quien', 'para', 'por', 'con', 'sin', 'los', 'las',
+  'una', 'uno', 'unos', 'unas', 'del', 'mas', 'muy', 'hay', 'tiene', 'tengo', 'puedo', 'debo', 'quiero',
+  'saber', 'necesito', 'hospital', 'regional', 'ayacucho', 'esta', 'este', 'eso', 'esa', 'son', 'ser',
+  'sus', 'mis', 'mi', 'me', 'nos', 'les', 'pero', 'porque', 'hola', 'favor', 'gracias', 'buenos', 'dias',
+]);
+
+function tokenizar(texto: string): string[] {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9ñ ]/g, ' ')
+    .split(/\s+/)
+    .filter((p) => p.length > 2 && !PALABRAS_VACIAS.has(p));
+}
+
+/** Coincidencia por raíz (5 letras): «reservar» encuentra «reserva», «citas» encuentra «cita». */
+function coincide(a: string, b: string): boolean {
+  if (a === b) return true;
+  const n = Math.min(5, a.length, b.length);
+  return n >= 4 && a.slice(0, n) === b.slice(0, n);
+}
+
 @Injectable()
 export class KnowledgeBaseDrizzleRepository implements KnowledgeBaseRepository {
   private readonly logger = new Logger(KnowledgeBaseDrizzleRepository.name);
@@ -34,10 +59,11 @@ export class KnowledgeBaseDrizzleRepository implements KnowledgeBaseRepository {
         keywords: string[];
         source_document: string;
         official_reference: string;
+        source_url: string;
         last_reviewed_at: string;
         score: number;
       }>(sql`
-        SELECT id, category, title, content, keywords, source_document, official_reference, last_reviewed_at,
+        SELECT id, category, title, content, keywords, source_document, official_reference, source_url, last_reviewed_at,
                (1 - (embedding <=> ${sqlVector}::vector)) AS score
           FROM document_embeddings
          WHERE embedding IS NOT NULL AND source_verified_at IS NOT NULL AND source_url IS NOT NULL
@@ -55,6 +81,7 @@ export class KnowledgeBaseDrizzleRepository implements KnowledgeBaseRepository {
           keywords: row.keywords ?? [],
           sourceDocument: row.source_document,
           officialReference: row.official_reference,
+          sourceUrl: row.source_url,
           ...(row.last_reviewed_at ? { lastReviewedAt: new Date(row.last_reviewed_at) } : {}),
           score: Number(row.score),
           retrievalMode: 'PGVECTOR_COSINE',
@@ -71,53 +98,45 @@ export class KnowledgeBaseDrizzleRepository implements KnowledgeBaseRepository {
   }
 
   async searchDegradedKeyword(query: string, limit = 3): Promise<DocumentoGuia[]> {
-    const palabrasQuery = query
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[¿?¡!,.]/g, '')
-      .split(/\s+/)
-      .filter((p) => p.length > 2);
-
+    const palabrasQuery = [...new Set(tokenizar(query))];
     if (palabrasQuery.length === 0) {
-      return Promise.resolve([]);
+      return [];
     }
 
     // Solo corpus revisado: nunca usar textos sintéticos ni metadatos de aprobación inventados.
     const rows = await this.db.execute<{
       id: string; category: string; title: string; content: string; keywords: string[];
-      source_document: string; official_reference: string;
-    }>(sql`SELECT id, category, title, content, keywords, source_document, official_reference
+      source_document: string; official_reference: string; source_url: string;
+    }>(sql`SELECT id, category, title, content, keywords, source_document, official_reference, source_url
       FROM document_embeddings WHERE source_verified_at IS NOT NULL AND source_url IS NOT NULL`);
+
     const resultadosConScore = rows.rows.map((row) => {
-      const doc: DocumentoGuia = { ...row, keywords: row.keywords ?? [],
-        sourceDocument: row.source_document, officialReference: row.official_reference };
-      let matches = 0;
-      const textoCompleto = `${doc.title} ${doc.content} ${doc.keywords.join(' ')}`
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-
-      for (const palabra of palabrasQuery) {
-        if (textoCompleto.includes(palabra)) {
-          matches += 1;
-        }
-      }
-
-      const score = Math.min(1, matches / palabrasQuery.length);
-      return {
-        ...doc,
-        score,
-        retrievalMode: 'DEGRADED_KEYWORD' as const,
+      const doc: DocumentoGuia = {
+        id: row.id,
+        category: row.category,
+        title: row.title,
+        content: row.content,
+        keywords: row.keywords ?? [],
+        sourceDocument: row.source_document,
+        officialReference: row.official_reference,
+        sourceUrl: row.source_url,
       };
+      // Las palabras clave y el título pesan el doble que el cuerpo del texto.
+      const fuertes = tokenizar(`${doc.title} ${doc.keywords.join(' ')}`);
+      const cuerpo = tokenizar(doc.content);
+      let puntos = 0;
+      for (const palabra of palabrasQuery) {
+        if (fuertes.some((t) => coincide(t, palabra))) puntos += 1;
+        else if (cuerpo.some((t) => coincide(t, palabra))) puntos += 0.6;
+      }
+      const score = Math.min(1, puntos / palabrasQuery.length);
+      return { ...doc, score, retrievalMode: 'DEGRADED_KEYWORD' as const };
     });
 
-    // Exigir al menos 0.5 de coincidencia en modo degradado
-    const filtrados = resultadosConScore
-      .filter((r) => (r.score ?? 0) >= 0.5)
-      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-
-    return Promise.resolve(filtrados.slice(0, limit));
+    return resultadosConScore
+      .filter((r) => (r.score ?? 0) >= 0.45)
+      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+      .slice(0, limit);
   }
 
   async search(query: string, limit = 3): Promise<DocumentoGuia[]> {

@@ -7,6 +7,7 @@ import {
   Inject,
   Post,
 } from '@nestjs/common';
+import { RouteConfig } from '@nestjs/platform-fastify';
 import {
   RagQueryInputSchema,
   type RagQueryResponse,
@@ -31,6 +32,8 @@ export class RagController {
   ) {}
 
   @OptionalAuth()
+  // Protege la cuota gratuita del modelo y evita abuso del endpoint público.
+  @RouteConfig({ rateLimit: { max: 20, timeWindow: '1 minute' } })
   @Post('query')
   @HttpCode(HttpStatus.OK)
   async consultar(

@@ -1,10 +1,12 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type {
   RagQueryInput,
   RagQueryResponse,
   RagSourceItem,
 } from '@hhrh/contracts';
-import type { KnowledgeBaseRepository } from '../ports/knowledge-base.repository';
+import type { DocumentoGuia, KnowledgeBaseRepository } from '../ports/knowledge-base.repository';
+import { GENERADOR_RESPUESTA, type GeneradorRespuestaPort } from '../ports/generador-respuesta.port';
+import { respuestaEsFiel } from '../../domain/policies/fidelidad-respuesta';
 import {
   DISCLAIMER_CLINICO_OBLIGATORIO,
   PoliticaRagEtico,
@@ -13,11 +15,32 @@ import { ConsultarProximasCitasAsistenteUseCase } from './consultar-proximas-cit
 
 @Injectable()
 export class ConsultarAsistenteUseCase {
+  private readonly logger = new Logger(ConsultarAsistenteUseCase.name);
+
   constructor(
     @Inject('KnowledgeBaseRepository')
     private readonly kbRepo: KnowledgeBaseRepository,
     private readonly citasAsistenteUseCase: ConsultarProximasCitasAsistenteUseCase,
+    @Optional() @Inject(GENERADOR_RESPUESTA)
+    private readonly generador?: GeneradorRespuestaPort | null,
   ) {}
+
+  /**
+   * La IA solo redacta con los documentos recuperados. Si no hay generador, falla, no encuentra
+   * la respuesta o menciona una cifra que no está en las fuentes, se usa el texto oficial.
+   */
+  private async redactarConIA(pregunta: string, documentos: DocumentoGuia[]): Promise<string | null> {
+    if (!this.generador) return null;
+    try {
+      const texto = await this.generador.redactar(pregunta, documentos);
+      if (texto && respuestaEsFiel(texto, documentos)) return texto;
+      if (texto) this.logger.warn('Respuesta de IA descartada: menciona cifras que no están en las fuentes.');
+      return null;
+    } catch (error) {
+      this.logger.warn(`IA no disponible, se usa el texto oficial: ${error instanceof Error ? error.message : String(error)}`);
+      return null;
+    }
+  }
 
   async ejecutar(input: RagQueryInput, actorUserId?: string): Promise<RagQueryResponse> {
     const evaluacion = PoliticaRagEtico.evaluar(input.query);
@@ -31,6 +54,7 @@ export class ConsultarAsistenteUseCase {
         emergencyNotice: evaluacion.alertaEmergencia ?? null,
         suggestedSpecialty: null,
         sources: [],
+        mode: 'REGLA',
       };
     }
 
@@ -44,18 +68,26 @@ export class ConsultarAsistenteUseCase {
         emergencyNotice: null,
         suggestedSpecialty: null,
         sources: [],
+        mode: 'REGLA',
       };
     }
 
     // 3. Búsqueda semántica en guías institucionales
-    const documentos = await this.kbRepo.search(input.query, 2);
+    const documentos = await this.kbRepo.search(input.query, 3);
 
     let answer = '';
+    let mode: 'IA' | 'TEXTO_OFICIAL' = 'TEXTO_OFICIAL';
     const sources: RagSourceItem[] = [];
 
     if (documentos.length > 0) {
       const mejorDoc = documentos[0]!;
-      answer = `Según la fuente documental verificada para "${mejorDoc.title}":\n\n${mejorDoc.content}`;
+      const redactada = await this.redactarConIA(input.query, documentos);
+      if (redactada) {
+        answer = redactada;
+        mode = 'IA';
+      } else {
+        answer = `Según la fuente documental verificada para "${mejorDoc.title}":\n\n${mejorDoc.content}`;
+      }
 
       for (const doc of documentos) {
         sources.push({
@@ -63,6 +95,7 @@ export class ConsultarAsistenteUseCase {
           category: doc.category,
           excerpt: doc.content.slice(0, 160) + '...',
           score: Number((doc.score ?? 0).toFixed(2)),
+          url: doc.sourceUrl ?? null,
         });
       }
     } else {
@@ -87,6 +120,7 @@ export class ConsultarAsistenteUseCase {
       emergencyNotice: null,
       suggestedSpecialty,
       sources,
+      mode,
     };
   }
 }

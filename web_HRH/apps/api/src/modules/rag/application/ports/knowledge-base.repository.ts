@@ -6,6 +6,7 @@ export interface DocumentoGuia {
   keywords: string[];
   sourceDocument?: string | undefined;
   officialReference?: string | undefined;
+  sourceUrl?: string | undefined;
   lastReviewedAt?: Date | undefined;
   score?: number | undefined;
   retrievalMode?: 'PGVECTOR_COSINE' | 'DEGRADED_KEYWORD' | undefined;
