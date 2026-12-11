@@ -1,3 +1,4 @@
+/* global process, console */
 // Genera versiones precomprimidas (Brotli y gzip) de los archivos de dist/assets.
 // El servidor (@fastify/static con preCompressed) las entrega según Accept-Encoding,
 // sin gastar CPU en comprimir en cada petición.

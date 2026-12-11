@@ -1,80 +1,2079 @@
-{"total": {"lines":{"total":6635,"covered":5611,"skipped":0,"pct":84.56},"statements":{"total":6635,"covered":5611,"skipped":0,"pct":84.56},"functions":{"total":410,"covered":383,"skipped":0,"pct":93.41},"branches":{"total":1402,"covered":1143,"skipped":0,"pct":81.52},"branchesTrue":{"total":0,"covered":0,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\services\\cache-disponibilidad.ts": {"lines":{"total":18,"covered":14,"skipped":0,"pct":77.77},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":18,"covered":14,"skipped":0,"pct":77.77},"branches":{"total":5,"covered":3,"skipped":0,"pct":60}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\bloquear-agenda-fuerza-mayor.usecase.ts": {"lines":{"total":100,"covered":87,"skipped":0,"pct":87},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":100,"covered":87,"skipped":0,"pct":87},"branches":{"total":13,"covered":10,"skipped":0,"pct":76.92}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\cancelar-cita.usecase.ts": {"lines":{"total":119,"covered":92,"skipped":0,"pct":77.31},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":119,"covered":92,"skipped":0,"pct":77.31},"branches":{"total":23,"covered":13,"skipped":0,"pct":56.52}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\configurar-agenda-semanal.usecase.ts": {"lines":{"total":129,"covered":101,"skipped":0,"pct":78.29},"functions":{"total":3,"covered":2,"skipped":0,"pct":66.66},"statements":{"total":129,"covered":101,"skipped":0,"pct":78.29},"branches":{"total":10,"covered":7,"skipped":0,"pct":70}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\consultar-disponibilidad.usecase.ts": {"lines":{"total":118,"covered":102,"skipped":0,"pct":86.44},"functions":{"total":4,"covered":4,"skipped":0,"pct":100},"statements":{"total":118,"covered":102,"skipped":0,"pct":86.44},"branches":{"total":26,"covered":21,"skipped":0,"pct":80.76}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\desbloquear-agenda.usecase.ts": {"lines":{"total":56,"covered":49,"skipped":0,"pct":87.5},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":56,"covered":49,"skipped":0,"pct":87.5},"branches":{"total":6,"covered":4,"skipped":0,"pct":66.66}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\gestionar-especialidades.usecase.ts": {"lines":{"total":105,"covered":103,"skipped":0,"pct":98.09},"functions":{"total":4,"covered":4,"skipped":0,"pct":100},"statements":{"total":105,"covered":103,"skipped":0,"pct":98.09},"branches":{"total":20,"covered":7,"skipped":0,"pct":35}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\gestionar-mi-agenda.usecase.ts": {"lines":{"total":66,"covered":59,"skipped":0,"pct":89.39},"functions":{"total":6,"covered":6,"skipped":0,"pct":100},"statements":{"total":66,"covered":59,"skipped":0,"pct":89.39},"branches":{"total":12,"covered":11,"skipped":0,"pct":91.66}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\listar-citas-paciente.usecase.ts": {"lines":{"total":53,"covered":52,"skipped":0,"pct":98.11},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":53,"covered":52,"skipped":0,"pct":98.11},"branches":{"total":8,"covered":4,"skipped":0,"pct":50}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\obtener-ticket-cita.usecase.ts": {"lines":{"total":63,"covered":56,"skipped":0,"pct":88.88},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":63,"covered":56,"skipped":0,"pct":88.88},"branches":{"total":11,"covered":2,"skipped":0,"pct":18.18}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\reservar-cita.usecase.ts": {"lines":{"total":225,"covered":203,"skipped":0,"pct":90.22},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":225,"covered":203,"skipped":0,"pct":90.22},"branches":{"total":49,"covered":38,"skipped":0,"pct":77.55}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\vincular-medico.usecase.ts": {"lines":{"total":109,"covered":14,"skipped":0,"pct":12.84},"functions":{"total":3,"covered":1,"skipped":0,"pct":33.33},"statements":{"total":109,"covered":14,"skipped":0,"pct":12.84},"branches":{"total":1,"covered":1,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\cita.ts": {"lines":{"total":98,"covered":92,"skipped":0,"pct":93.87},"functions":{"total":23,"covered":22,"skipped":0,"pct":95.65},"statements":{"total":98,"covered":92,"skipped":0,"pct":93.87},"branches":{"total":36,"covered":32,"skipped":0,"pct":88.88}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\especialidad.ts": {"lines":{"total":72,"covered":60,"skipped":0,"pct":83.33},"functions":{"total":13,"covered":13,"skipped":0,"pct":100},"statements":{"total":72,"covered":60,"skipped":0,"pct":83.33},"branches":{"total":19,"covered":13,"skipped":0,"pct":68.42}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\horario-medico.ts": {"lines":{"total":68,"covered":66,"skipped":0,"pct":97.05},"functions":{"total":12,"covered":12,"skipped":0,"pct":100},"statements":{"total":68,"covered":66,"skipped":0,"pct":97.05},"branches":{"total":29,"covered":28,"skipped":0,"pct":96.55}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\medico.ts": {"lines":{"total":50,"covered":50,"skipped":0,"pct":100},"functions":{"total":11,"covered":11,"skipped":0,"pct":100},"statements":{"total":50,"covered":50,"skipped":0,"pct":100},"branches":{"total":19,"covered":18,"skipped":0,"pct":94.73}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\policies\\politica-cancelacion.ts": {"lines":{"total":35,"covered":35,"skipped":0,"pct":100},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":35,"covered":35,"skipped":0,"pct":100},"branches":{"total":8,"covered":8,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\policies\\politica-reserva.ts": {"lines":{"total":37,"covered":37,"skipped":0,"pct":100},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":37,"covered":37,"skipped":0,"pct":100},"branches":{"total":11,"covered":11,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\policies\\politica-solapamiento.ts": {"lines":{"total":35,"covered":35,"skipped":0,"pct":100},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":35,"covered":35,"skipped":0,"pct":100},"branches":{"total":10,"covered":10,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\services\\hospital-time.ts": {"lines":{"total":87,"covered":85,"skipped":0,"pct":97.7},"functions":{"total":5,"covered":5,"skipped":0,"pct":100},"statements":{"total":87,"covered":85,"skipped":0,"pct":97.7},"branches":{"total":15,"covered":7,"skipped":0,"pct":46.66}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\value-objects\\rango-horario.ts": {"lines":{"total":39,"covered":35,"skipped":0,"pct":89.74},"functions":{"total":4,"covered":4,"skipped":0,"pct":100},"statements":{"total":39,"covered":35,"skipped":0,"pct":89.74},"branches":{"total":10,"covered":8,"skipped":0,"pct":80}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\aprobar-resultado.usecase.ts": {"lines":{"total":114,"covered":111,"skipped":0,"pct":97.36},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":114,"covered":111,"skipped":0,"pct":97.36},"branches":{"total":23,"covered":19,"skipped":0,"pct":82.6}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\cargar-estudio-imagenes.usecase.ts": {"lines":{"total":151,"covered":125,"skipped":0,"pct":82.78},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":151,"covered":125,"skipped":0,"pct":82.78},"branches":{"total":26,"covered":22,"skipped":0,"pct":84.61}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\cargar-resultado-laboratorio.usecase.ts": {"lines":{"total":100,"covered":91,"skipped":0,"pct":91},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":100,"covered":91,"skipped":0,"pct":91},"branches":{"total":15,"covered":14,"skipped":0,"pct":93.33}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\diagnosticar-objetos-historicos.usecase.ts": {"lines":{"total":56,"covered":47,"skipped":0,"pct":83.92},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":56,"covered":47,"skipped":0,"pct":83.92},"branches":{"total":10,"covered":7,"skipped":0,"pct":70}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\generar-enlace-descarga-asset.usecase.ts": {"lines":{"total":97,"covered":93,"skipped":0,"pct":95.87},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":97,"covered":93,"skipped":0,"pct":95.87},"branches":{"total":18,"covered":15,"skipped":0,"pct":83.33}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\generar-url-descarga.usecase.ts": {"lines":{"total":84,"covered":80,"skipped":0,"pct":95.23},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":84,"covered":80,"skipped":0,"pct":95.23},"branches":{"total":14,"covered":11,"skipped":0,"pct":78.57}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\listar-bandeja-validacion.usecase.ts": {"lines":{"total":67,"covered":62,"skipped":0,"pct":92.53},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":67,"covered":62,"skipped":0,"pct":92.53},"branches":{"total":14,"covered":14,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\listar-resultados-paciente.usecase.ts": {"lines":{"total":76,"covered":72,"skipped":0,"pct":94.73},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":76,"covered":72,"skipped":0,"pct":94.73},"branches":{"total":31,"covered":26,"skipped":0,"pct":83.87}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\listar-resultados-servicio.usecase.ts": {"lines":{"total":83,"covered":13,"skipped":0,"pct":15.66},"functions":{"total":2,"covered":1,"skipped":0,"pct":50},"statements":{"total":83,"covered":13,"skipped":0,"pct":15.66},"branches":{"total":1,"covered":1,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\previsualizar-resultado-validacion.usecase.ts": {"lines":{"total":85,"covered":83,"skipped":0,"pct":97.64},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":85,"covered":83,"skipped":0,"pct":97.64},"branches":{"total":7,"covered":6,"skipped":0,"pct":85.71}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\procesar-limpieza-borradores.usecase.ts": {"lines":{"total":153,"covered":125,"skipped":0,"pct":81.69},"functions":{"total":6,"covered":6,"skipped":0,"pct":100},"statements":{"total":153,"covered":125,"skipped":0,"pct":81.69},"branches":{"total":34,"covered":21,"skipped":0,"pct":61.76}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\rechazar-resultado.usecase.ts": {"lines":{"total":107,"covered":93,"skipped":0,"pct":86.91},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":107,"covered":93,"skipped":0,"pct":86.91},"branches":{"total":23,"covered":18,"skipped":0,"pct":78.26}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\rectificar-resultado.usecase.ts": {"lines":{"total":319,"covered":254,"skipped":0,"pct":79.62},"functions":{"total":4,"covered":4,"skipped":0,"pct":100},"statements":{"total":319,"covered":254,"skipped":0,"pct":79.62},"branches":{"total":86,"covered":72,"skipped":0,"pct":83.72}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\entities\\estudio-asset.ts": {"lines":{"total":46,"covered":44,"skipped":0,"pct":95.65},"functions":{"total":11,"covered":11,"skipped":0,"pct":100},"statements":{"total":46,"covered":44,"skipped":0,"pct":95.65},"branches":{"total":20,"covered":19,"skipped":0,"pct":95}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\entities\\resultado-diagnostico.ts": {"lines":{"total":174,"covered":160,"skipped":0,"pct":91.95},"functions":{"total":25,"covered":25,"skipped":0,"pct":100},"statements":{"total":174,"covered":160,"skipped":0,"pct":91.95},"branches":{"total":61,"covered":48,"skipped":0,"pct":78.68}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\policies\\politica-acceso-resultado.ts": {"lines":{"total":64,"covered":60,"skipped":0,"pct":93.75},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":64,"covered":60,"skipped":0,"pct":93.75},"branches":{"total":30,"covered":27,"skipped":0,"pct":90}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\policies\\politica-informe-diagnostico.ts": {"lines":{"total":26,"covered":26,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":26,"covered":26,"skipped":0,"pct":100},"branches":{"total":4,"covered":4,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\value-objects\\tiempo-expiracion.ts": {"lines":{"total":18,"covered":18,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":18,"covered":18,"skipped":0,"pct":100},"branches":{"total":8,"covered":8,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\actualizar-usuario.usecase.ts": {"lines":{"total":157,"covered":131,"skipped":0,"pct":83.43},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":157,"covered":131,"skipped":0,"pct":83.43},"branches":{"total":44,"covered":31,"skipped":0,"pct":70.45}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\asignar-roles.usecase.ts": {"lines":{"total":67,"covered":58,"skipped":0,"pct":86.56},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":67,"covered":58,"skipped":0,"pct":86.56},"branches":{"total":15,"covered":12,"skipped":0,"pct":80}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\autenticar-usuario.usecase.ts": {"lines":{"total":163,"covered":163,"skipped":0,"pct":100},"functions":{"total":6,"covered":6,"skipped":0,"pct":100},"statements":{"total":163,"covered":163,"skipped":0,"pct":100},"branches":{"total":24,"covered":24,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\autorizar-acceso.usecase.ts": {"lines":{"total":50,"covered":10,"skipped":0,"pct":20},"functions":{"total":3,"covered":2,"skipped":0,"pct":66.66},"statements":{"total":50,"covered":10,"skipped":0,"pct":20},"branches":{"total":2,"covered":2,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\autorregistrar-paciente.usecase.ts": {"lines":{"total":123,"covered":122,"skipped":0,"pct":99.18},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":123,"covered":122,"skipped":0,"pct":99.18},"branches":{"total":14,"covered":11,"skipped":0,"pct":78.57}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\cambiar-password.usecase.ts": {"lines":{"total":60,"covered":13,"skipped":0,"pct":21.66},"functions":{"total":3,"covered":2,"skipped":0,"pct":66.66},"statements":{"total":60,"covered":13,"skipped":0,"pct":21.66},"branches":{"total":2,"covered":2,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\cerrar-sesion.usecase.ts": {"lines":{"total":38,"covered":38,"skipped":0,"pct":100},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":38,"covered":38,"skipped":0,"pct":100},"branches":{"total":2,"covered":2,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\consultar-auditoria.usecase.ts": {"lines":{"total":13,"covered":13,"skipped":0,"pct":100},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":13,"covered":13,"skipped":0,"pct":100},"branches":{"total":2,"covered":2,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\crear-usuario.usecase.ts": {"lines":{"total":107,"covered":93,"skipped":0,"pct":86.91},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":107,"covered":93,"skipped":0,"pct":86.91},"branches":{"total":24,"covered":21,"skipped":0,"pct":87.5}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\gestionar-representacion.usecase.ts": {"lines":{"total":559,"covered":422,"skipped":0,"pct":75.49},"functions":{"total":8,"covered":8,"skipped":0,"pct":100},"statements":{"total":559,"covered":422,"skipped":0,"pct":75.49},"branches":{"total":118,"covered":87,"skipped":0,"pct":73.72}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\listar-sesiones.usecase.ts": {"lines":{"total":13,"covered":6,"skipped":0,"pct":46.15},"functions":{"total":2,"covered":1,"skipped":0,"pct":50},"statements":{"total":13,"covered":6,"skipped":0,"pct":46.15},"branches":{"total":1,"covered":1,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\listar-usuarios.usecase.ts": {"lines":{"total":25,"covered":9,"skipped":0,"pct":36},"functions":{"total":2,"covered":1,"skipped":0,"pct":50},"statements":{"total":25,"covered":9,"skipped":0,"pct":36},"branches":{"total":1,"covered":1,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\obtener-perfil.usecase.ts": {"lines":{"total":17,"covered":11,"skipped":0,"pct":64.7},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":17,"covered":11,"skipped":0,"pct":64.7},"branches":{"total":3,"covered":2,"skipped":0,"pct":66.66}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\recuperar-password.usecase.ts": {"lines":{"total":52,"covered":52,"skipped":0,"pct":100},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":52,"covered":52,"skipped":0,"pct":100},"branches":{"total":6,"covered":6,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\registrar-paciente-ventanilla.usecase.ts": {"lines":{"total":176,"covered":162,"skipped":0,"pct":92.04},"functions":{"total":6,"covered":6,"skipped":0,"pct":100},"statements":{"total":176,"covered":162,"skipped":0,"pct":92.04},"branches":{"total":29,"covered":20,"skipped":0,"pct":68.96}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\renovar-sesion.usecase.ts": {"lines":{"total":92,"covered":92,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":92,"covered":92,"skipped":0,"pct":100},"branches":{"total":14,"covered":10,"skipped":0,"pct":71.42}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\restablecer-password.usecase.ts": {"lines":{"total":57,"covered":50,"skipped":0,"pct":87.71},"functions":{"total":4,"covered":4,"skipped":0,"pct":100},"statements":{"total":57,"covered":50,"skipped":0,"pct":87.71},"branches":{"total":11,"covered":9,"skipped":0,"pct":81.81}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\revocar-sesion.usecase.ts": {"lines":{"total":47,"covered":45,"skipped":0,"pct":95.74},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":47,"covered":45,"skipped":0,"pct":95.74},"branches":{"total":4,"covered":3,"skipped":0,"pct":75}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\verificacion-identidad.usecase.ts": {"lines":{"total":166,"covered":125,"skipped":0,"pct":75.3},"functions":{"total":9,"covered":7,"skipped":0,"pct":77.77},"statements":{"total":166,"covered":125,"skipped":0,"pct":75.3},"branches":{"total":33,"covered":28,"skipped":0,"pct":84.84}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\alcance-auditoria.ts": {"lines":{"total":27,"covered":27,"skipped":0,"pct":100},"functions":{"total":9,"covered":9,"skipped":0,"pct":100},"statements":{"total":27,"covered":27,"skipped":0,"pct":100},"branches":{"total":9,"covered":9,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\evento-auditoria.ts": {"lines":{"total":51,"covered":47,"skipped":0,"pct":92.15},"functions":{"total":17,"covered":15,"skipped":0,"pct":88.23},"statements":{"total":51,"covered":47,"skipped":0,"pct":92.15},"branches":{"total":15,"covered":15,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\permiso.ts": {"lines":{"total":21,"covered":21,"skipped":0,"pct":100},"functions":{"total":7,"covered":7,"skipped":0,"pct":100},"statements":{"total":21,"covered":21,"skipped":0,"pct":100},"branches":{"total":7,"covered":7,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\representacion.ts": {"lines":{"total":139,"covered":127,"skipped":0,"pct":91.36},"functions":{"total":27,"covered":26,"skipped":0,"pct":96.29},"statements":{"total":139,"covered":127,"skipped":0,"pct":91.36},"branches":{"total":49,"covered":41,"skipped":0,"pct":83.67}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\rol.ts": {"lines":{"total":29,"covered":29,"skipped":0,"pct":100},"functions":{"total":6,"covered":6,"skipped":0,"pct":100},"statements":{"total":29,"covered":29,"skipped":0,"pct":100},"branches":{"total":6,"covered":6,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\sesion.ts": {"lines":{"total":71,"covered":46,"skipped":0,"pct":64.78},"functions":{"total":18,"covered":14,"skipped":0,"pct":77.77},"statements":{"total":71,"covered":46,"skipped":0,"pct":64.78},"branches":{"total":14,"covered":14,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\usuario.ts": {"lines":{"total":198,"covered":195,"skipped":0,"pct":98.48},"functions":{"total":31,"covered":31,"skipped":0,"pct":100},"statements":{"total":198,"covered":195,"skipped":0,"pct":98.48},"branches":{"total":66,"covered":55,"skipped":0,"pct":83.33}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\cadena-auditoria.ts": {"lines":{"total":45,"covered":35,"skipped":0,"pct":77.77},"functions":{"total":4,"covered":3,"skipped":0,"pct":75},"statements":{"total":45,"covered":35,"skipped":0,"pct":77.77},"branches":{"total":12,"covered":12,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\matriz-permisos.ts": {"lines":{"total":99,"covered":99,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":99,"covered":99,"skipped":0,"pct":100},"branches":{"total":6,"covered":6,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\politica-acceso-paciente.ts": {"lines":{"total":38,"covered":38,"skipped":0,"pct":100},"functions":{"total":1,"covered":1,"skipped":0,"pct":100},"statements":{"total":38,"covered":38,"skipped":0,"pct":100},"branches":{"total":11,"covered":11,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\politica-bloqueo.ts": {"lines":{"total":22,"covered":22,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":22,"covered":22,"skipped":0,"pct":100},"branches":{"total":7,"covered":7,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\politica-representacion.ts": {"lines":{"total":29,"covered":29,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":29,"covered":29,"skipped":0,"pct":100},"branches":{"total":12,"covered":12,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\correo.ts": {"lines":{"total":20,"covered":14,"skipped":0,"pct":70},"functions":{"total":5,"covered":3,"skipped":0,"pct":60},"statements":{"total":20,"covered":14,"skipped":0,"pct":70},"branches":{"total":4,"covered":3,"skipped":0,"pct":75}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\documento-identidad.ts": {"lines":{"total":28,"covered":20,"skipped":0,"pct":71.42},"functions":{"total":6,"covered":4,"skipped":0,"pct":66.66},"statements":{"total":28,"covered":20,"skipped":0,"pct":71.42},"branches":{"total":6,"covered":4,"skipped":0,"pct":66.66}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\politica-password.ts": {"lines":{"total":29,"covered":22,"skipped":0,"pct":75.86},"functions":{"total":2,"covered":1,"skipped":0,"pct":50},"statements":{"total":29,"covered":22,"skipped":0,"pct":75.86},"branches":{"total":6,"covered":5,"skipped":0,"pct":83.33}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\politica-sesion.ts": {"lines":{"total":29,"covered":25,"skipped":0,"pct":86.2},"functions":{"total":6,"covered":4,"skipped":0,"pct":66.66},"statements":{"total":29,"covered":25,"skipped":0,"pct":86.2},"branches":{"total":8,"covered":8,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\application\\use-cases\\consultar-asistente.usecase.ts": {"lines":{"total":93,"covered":93,"skipped":0,"pct":100},"functions":{"total":4,"covered":4,"skipped":0,"pct":100},"statements":{"total":93,"covered":93,"skipped":0,"pct":100},"branches":{"total":26,"covered":24,"skipped":0,"pct":92.3}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\application\\use-cases\\consultar-proximas-citas-asistente.usecase.ts": {"lines":{"total":73,"covered":13,"skipped":0,"pct":17.8},"functions":{"total":2,"covered":1,"skipped":0,"pct":50},"statements":{"total":73,"covered":13,"skipped":0,"pct":17.8},"branches":{"total":1,"covered":1,"skipped":0,"pct":100}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\domain\\policies\\fidelidad-respuesta.ts": {"lines":{"total":7,"covered":7,"skipped":0,"pct":100},"functions":{"total":2,"covered":2,"skipped":0,"pct":100},"statements":{"total":7,"covered":7,"skipped":0,"pct":100},"branches":{"total":5,"covered":4,"skipped":0,"pct":80}}
-,"C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\domain\\policies\\politica-rag-etico.ts": {"lines":{"total":103,"covered":103,"skipped":0,"pct":100},"functions":{"total":3,"covered":3,"skipped":0,"pct":100},"statements":{"total":103,"covered":103,"skipped":0,"pct":100},"branches":{"total":17,"covered":17,"skipped":0,"pct":100}}
+{
+  "total": {
+    "lines": {
+      "total": 6635,
+      "covered": 5611,
+      "skipped": 0,
+      "pct": 84.56
+    },
+    "statements": {
+      "total": 6635,
+      "covered": 5611,
+      "skipped": 0,
+      "pct": 84.56
+    },
+    "functions": {
+      "total": 410,
+      "covered": 383,
+      "skipped": 0,
+      "pct": 93.41
+    },
+    "branches": {
+      "total": 1402,
+      "covered": 1143,
+      "skipped": 0,
+      "pct": 81.52
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\services\\cache-disponibilidad.ts": {
+    "lines": {
+      "total": 18,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 77.77
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 18,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 77.77
+    },
+    "branches": {
+      "total": 5,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 60
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\bloquear-agenda-fuerza-mayor.usecase.ts": {
+    "lines": {
+      "total": 100,
+      "covered": 87,
+      "skipped": 0,
+      "pct": 87
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 100,
+      "covered": 87,
+      "skipped": 0,
+      "pct": 87
+    },
+    "branches": {
+      "total": 13,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 76.92
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\cancelar-cita.usecase.ts": {
+    "lines": {
+      "total": 119,
+      "covered": 92,
+      "skipped": 0,
+      "pct": 77.31
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 119,
+      "covered": 92,
+      "skipped": 0,
+      "pct": 77.31
+    },
+    "branches": {
+      "total": 23,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 56.52
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\configurar-agenda-semanal.usecase.ts": {
+    "lines": {
+      "total": 129,
+      "covered": 101,
+      "skipped": 0,
+      "pct": 78.29
+    },
+    "functions": {
+      "total": 3,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 129,
+      "covered": 101,
+      "skipped": 0,
+      "pct": 78.29
+    },
+    "branches": {
+      "total": 10,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 70
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\consultar-disponibilidad.usecase.ts": {
+    "lines": {
+      "total": 118,
+      "covered": 102,
+      "skipped": 0,
+      "pct": 86.44
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 118,
+      "covered": 102,
+      "skipped": 0,
+      "pct": 86.44
+    },
+    "branches": {
+      "total": 26,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 80.76
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\desbloquear-agenda.usecase.ts": {
+    "lines": {
+      "total": 56,
+      "covered": 49,
+      "skipped": 0,
+      "pct": 87.5
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 56,
+      "covered": 49,
+      "skipped": 0,
+      "pct": 87.5
+    },
+    "branches": {
+      "total": 6,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 66.66
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\gestionar-especialidades.usecase.ts": {
+    "lines": {
+      "total": 105,
+      "covered": 103,
+      "skipped": 0,
+      "pct": 98.09
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 105,
+      "covered": 103,
+      "skipped": 0,
+      "pct": 98.09
+    },
+    "branches": {
+      "total": 20,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 35
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\gestionar-mi-agenda.usecase.ts": {
+    "lines": {
+      "total": 66,
+      "covered": 59,
+      "skipped": 0,
+      "pct": 89.39
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 66,
+      "covered": 59,
+      "skipped": 0,
+      "pct": 89.39
+    },
+    "branches": {
+      "total": 12,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 91.66
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\listar-citas-paciente.usecase.ts": {
+    "lines": {
+      "total": 53,
+      "covered": 52,
+      "skipped": 0,
+      "pct": 98.11
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 53,
+      "covered": 52,
+      "skipped": 0,
+      "pct": 98.11
+    },
+    "branches": {
+      "total": 8,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 50
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\obtener-ticket-cita.usecase.ts": {
+    "lines": {
+      "total": 63,
+      "covered": 56,
+      "skipped": 0,
+      "pct": 88.88
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 63,
+      "covered": 56,
+      "skipped": 0,
+      "pct": 88.88
+    },
+    "branches": {
+      "total": 11,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 18.18
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\reservar-cita.usecase.ts": {
+    "lines": {
+      "total": 225,
+      "covered": 203,
+      "skipped": 0,
+      "pct": 90.22
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 225,
+      "covered": 203,
+      "skipped": 0,
+      "pct": 90.22
+    },
+    "branches": {
+      "total": 49,
+      "covered": 38,
+      "skipped": 0,
+      "pct": 77.55
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\application\\use-cases\\vincular-medico.usecase.ts": {
+    "lines": {
+      "total": 109,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 12.84
+    },
+    "functions": {
+      "total": 3,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 33.33
+    },
+    "statements": {
+      "total": 109,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 12.84
+    },
+    "branches": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\cita.ts": {
+    "lines": {
+      "total": 98,
+      "covered": 92,
+      "skipped": 0,
+      "pct": 93.87
+    },
+    "functions": {
+      "total": 23,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 95.65
+    },
+    "statements": {
+      "total": 98,
+      "covered": 92,
+      "skipped": 0,
+      "pct": 93.87
+    },
+    "branches": {
+      "total": 36,
+      "covered": 32,
+      "skipped": 0,
+      "pct": 88.88
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\especialidad.ts": {
+    "lines": {
+      "total": 72,
+      "covered": 60,
+      "skipped": 0,
+      "pct": 83.33
+    },
+    "functions": {
+      "total": 13,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 72,
+      "covered": 60,
+      "skipped": 0,
+      "pct": 83.33
+    },
+    "branches": {
+      "total": 19,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 68.42
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\horario-medico.ts": {
+    "lines": {
+      "total": 68,
+      "covered": 66,
+      "skipped": 0,
+      "pct": 97.05
+    },
+    "functions": {
+      "total": 12,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 68,
+      "covered": 66,
+      "skipped": 0,
+      "pct": 97.05
+    },
+    "branches": {
+      "total": 29,
+      "covered": 28,
+      "skipped": 0,
+      "pct": 96.55
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\entities\\medico.ts": {
+    "lines": {
+      "total": 50,
+      "covered": 50,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 50,
+      "covered": 50,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 19,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 94.73
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\policies\\politica-cancelacion.ts": {
+    "lines": {
+      "total": 35,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 35,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 8,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\policies\\politica-reserva.ts": {
+    "lines": {
+      "total": 37,
+      "covered": 37,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 37,
+      "covered": 37,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\policies\\politica-solapamiento.ts": {
+    "lines": {
+      "total": 35,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 35,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 10,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\services\\hospital-time.ts": {
+    "lines": {
+      "total": 87,
+      "covered": 85,
+      "skipped": 0,
+      "pct": 97.7
+    },
+    "functions": {
+      "total": 5,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 87,
+      "covered": 85,
+      "skipped": 0,
+      "pct": 97.7
+    },
+    "branches": {
+      "total": 15,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 46.66
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\appointments\\domain\\value-objects\\rango-horario.ts": {
+    "lines": {
+      "total": 39,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 89.74
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 39,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 89.74
+    },
+    "branches": {
+      "total": 10,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 80
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\aprobar-resultado.usecase.ts": {
+    "lines": {
+      "total": 114,
+      "covered": 111,
+      "skipped": 0,
+      "pct": 97.36
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 114,
+      "covered": 111,
+      "skipped": 0,
+      "pct": 97.36
+    },
+    "branches": {
+      "total": 23,
+      "covered": 19,
+      "skipped": 0,
+      "pct": 82.6
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\cargar-estudio-imagenes.usecase.ts": {
+    "lines": {
+      "total": 151,
+      "covered": 125,
+      "skipped": 0,
+      "pct": 82.78
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 151,
+      "covered": 125,
+      "skipped": 0,
+      "pct": 82.78
+    },
+    "branches": {
+      "total": 26,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 84.61
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\cargar-resultado-laboratorio.usecase.ts": {
+    "lines": {
+      "total": 100,
+      "covered": 91,
+      "skipped": 0,
+      "pct": 91
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 100,
+      "covered": 91,
+      "skipped": 0,
+      "pct": 91
+    },
+    "branches": {
+      "total": 15,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 93.33
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\diagnosticar-objetos-historicos.usecase.ts": {
+    "lines": {
+      "total": 56,
+      "covered": 47,
+      "skipped": 0,
+      "pct": 83.92
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 56,
+      "covered": 47,
+      "skipped": 0,
+      "pct": 83.92
+    },
+    "branches": {
+      "total": 10,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 70
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\generar-enlace-descarga-asset.usecase.ts": {
+    "lines": {
+      "total": 97,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 95.87
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 97,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 95.87
+    },
+    "branches": {
+      "total": 18,
+      "covered": 15,
+      "skipped": 0,
+      "pct": 83.33
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\generar-url-descarga.usecase.ts": {
+    "lines": {
+      "total": 84,
+      "covered": 80,
+      "skipped": 0,
+      "pct": 95.23
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 84,
+      "covered": 80,
+      "skipped": 0,
+      "pct": 95.23
+    },
+    "branches": {
+      "total": 14,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 78.57
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\listar-bandeja-validacion.usecase.ts": {
+    "lines": {
+      "total": 67,
+      "covered": 62,
+      "skipped": 0,
+      "pct": 92.53
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 67,
+      "covered": 62,
+      "skipped": 0,
+      "pct": 92.53
+    },
+    "branches": {
+      "total": 14,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\listar-resultados-paciente.usecase.ts": {
+    "lines": {
+      "total": 76,
+      "covered": 72,
+      "skipped": 0,
+      "pct": 94.73
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 76,
+      "covered": 72,
+      "skipped": 0,
+      "pct": 94.73
+    },
+    "branches": {
+      "total": 31,
+      "covered": 26,
+      "skipped": 0,
+      "pct": 83.87
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\listar-resultados-servicio.usecase.ts": {
+    "lines": {
+      "total": 83,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 15.66
+    },
+    "functions": {
+      "total": 2,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 83,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 15.66
+    },
+    "branches": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\previsualizar-resultado-validacion.usecase.ts": {
+    "lines": {
+      "total": 85,
+      "covered": 83,
+      "skipped": 0,
+      "pct": 97.64
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 85,
+      "covered": 83,
+      "skipped": 0,
+      "pct": 97.64
+    },
+    "branches": {
+      "total": 7,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 85.71
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\procesar-limpieza-borradores.usecase.ts": {
+    "lines": {
+      "total": 153,
+      "covered": 125,
+      "skipped": 0,
+      "pct": 81.69
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 153,
+      "covered": 125,
+      "skipped": 0,
+      "pct": 81.69
+    },
+    "branches": {
+      "total": 34,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 61.76
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\rechazar-resultado.usecase.ts": {
+    "lines": {
+      "total": 107,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 86.91
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 107,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 86.91
+    },
+    "branches": {
+      "total": 23,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 78.26
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\application\\use-cases\\rectificar-resultado.usecase.ts": {
+    "lines": {
+      "total": 319,
+      "covered": 254,
+      "skipped": 0,
+      "pct": 79.62
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 319,
+      "covered": 254,
+      "skipped": 0,
+      "pct": 79.62
+    },
+    "branches": {
+      "total": 86,
+      "covered": 72,
+      "skipped": 0,
+      "pct": 83.72
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\entities\\estudio-asset.ts": {
+    "lines": {
+      "total": 46,
+      "covered": 44,
+      "skipped": 0,
+      "pct": 95.65
+    },
+    "functions": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 46,
+      "covered": 44,
+      "skipped": 0,
+      "pct": 95.65
+    },
+    "branches": {
+      "total": 20,
+      "covered": 19,
+      "skipped": 0,
+      "pct": 95
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\entities\\resultado-diagnostico.ts": {
+    "lines": {
+      "total": 174,
+      "covered": 160,
+      "skipped": 0,
+      "pct": 91.95
+    },
+    "functions": {
+      "total": 25,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 174,
+      "covered": 160,
+      "skipped": 0,
+      "pct": 91.95
+    },
+    "branches": {
+      "total": 61,
+      "covered": 48,
+      "skipped": 0,
+      "pct": 78.68
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\policies\\politica-acceso-resultado.ts": {
+    "lines": {
+      "total": 64,
+      "covered": 60,
+      "skipped": 0,
+      "pct": 93.75
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 64,
+      "covered": 60,
+      "skipped": 0,
+      "pct": 93.75
+    },
+    "branches": {
+      "total": 30,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 90
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\policies\\politica-informe-diagnostico.ts": {
+    "lines": {
+      "total": 26,
+      "covered": 26,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 26,
+      "covered": 26,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\diagnostics\\domain\\value-objects\\tiempo-expiracion.ts": {
+    "lines": {
+      "total": 18,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 18,
+      "covered": 18,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 8,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\actualizar-usuario.usecase.ts": {
+    "lines": {
+      "total": 157,
+      "covered": 131,
+      "skipped": 0,
+      "pct": 83.43
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 157,
+      "covered": 131,
+      "skipped": 0,
+      "pct": 83.43
+    },
+    "branches": {
+      "total": 44,
+      "covered": 31,
+      "skipped": 0,
+      "pct": 70.45
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\asignar-roles.usecase.ts": {
+    "lines": {
+      "total": 67,
+      "covered": 58,
+      "skipped": 0,
+      "pct": 86.56
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 67,
+      "covered": 58,
+      "skipped": 0,
+      "pct": 86.56
+    },
+    "branches": {
+      "total": 15,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 80
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\autenticar-usuario.usecase.ts": {
+    "lines": {
+      "total": 163,
+      "covered": 163,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 163,
+      "covered": 163,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 24,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\autorizar-acceso.usecase.ts": {
+    "lines": {
+      "total": 50,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 20
+    },
+    "functions": {
+      "total": 3,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 50,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 20
+    },
+    "branches": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\autorregistrar-paciente.usecase.ts": {
+    "lines": {
+      "total": 123,
+      "covered": 122,
+      "skipped": 0,
+      "pct": 99.18
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 123,
+      "covered": 122,
+      "skipped": 0,
+      "pct": 99.18
+    },
+    "branches": {
+      "total": 14,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 78.57
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\cambiar-password.usecase.ts": {
+    "lines": {
+      "total": 60,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 21.66
+    },
+    "functions": {
+      "total": 3,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 60,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 21.66
+    },
+    "branches": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\cerrar-sesion.usecase.ts": {
+    "lines": {
+      "total": 38,
+      "covered": 38,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 38,
+      "covered": 38,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\consultar-auditoria.usecase.ts": {
+    "lines": {
+      "total": 13,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 13,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\crear-usuario.usecase.ts": {
+    "lines": {
+      "total": 107,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 86.91
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 107,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 86.91
+    },
+    "branches": {
+      "total": 24,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 87.5
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\gestionar-representacion.usecase.ts": {
+    "lines": {
+      "total": 559,
+      "covered": 422,
+      "skipped": 0,
+      "pct": 75.49
+    },
+    "functions": {
+      "total": 8,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 559,
+      "covered": 422,
+      "skipped": 0,
+      "pct": 75.49
+    },
+    "branches": {
+      "total": 118,
+      "covered": 87,
+      "skipped": 0,
+      "pct": 73.72
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\listar-sesiones.usecase.ts": {
+    "lines": {
+      "total": 13,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 46.15
+    },
+    "functions": {
+      "total": 2,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 13,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 46.15
+    },
+    "branches": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\listar-usuarios.usecase.ts": {
+    "lines": {
+      "total": 25,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 36
+    },
+    "functions": {
+      "total": 2,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 25,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 36
+    },
+    "branches": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\obtener-perfil.usecase.ts": {
+    "lines": {
+      "total": 17,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 64.7
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 17,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 64.7
+    },
+    "branches": {
+      "total": 3,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 66.66
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\recuperar-password.usecase.ts": {
+    "lines": {
+      "total": 52,
+      "covered": 52,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 52,
+      "covered": 52,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\registrar-paciente-ventanilla.usecase.ts": {
+    "lines": {
+      "total": 176,
+      "covered": 162,
+      "skipped": 0,
+      "pct": 92.04
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 176,
+      "covered": 162,
+      "skipped": 0,
+      "pct": 92.04
+    },
+    "branches": {
+      "total": 29,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 68.96
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\renovar-sesion.usecase.ts": {
+    "lines": {
+      "total": 92,
+      "covered": 92,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 92,
+      "covered": 92,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 14,
+      "covered": 10,
+      "skipped": 0,
+      "pct": 71.42
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\restablecer-password.usecase.ts": {
+    "lines": {
+      "total": 57,
+      "covered": 50,
+      "skipped": 0,
+      "pct": 87.71
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 57,
+      "covered": 50,
+      "skipped": 0,
+      "pct": 87.71
+    },
+    "branches": {
+      "total": 11,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 81.81
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\revocar-sesion.usecase.ts": {
+    "lines": {
+      "total": 47,
+      "covered": 45,
+      "skipped": 0,
+      "pct": 95.74
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 47,
+      "covered": 45,
+      "skipped": 0,
+      "pct": 95.74
+    },
+    "branches": {
+      "total": 4,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 75
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\application\\use-cases\\verificacion-identidad.usecase.ts": {
+    "lines": {
+      "total": 166,
+      "covered": 125,
+      "skipped": 0,
+      "pct": 75.3
+    },
+    "functions": {
+      "total": 9,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 77.77
+    },
+    "statements": {
+      "total": 166,
+      "covered": 125,
+      "skipped": 0,
+      "pct": 75.3
+    },
+    "branches": {
+      "total": 33,
+      "covered": 28,
+      "skipped": 0,
+      "pct": 84.84
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\alcance-auditoria.ts": {
+    "lines": {
+      "total": 27,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 9,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 27,
+      "covered": 27,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 9,
+      "covered": 9,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\evento-auditoria.ts": {
+    "lines": {
+      "total": 51,
+      "covered": 47,
+      "skipped": 0,
+      "pct": 92.15
+    },
+    "functions": {
+      "total": 17,
+      "covered": 15,
+      "skipped": 0,
+      "pct": 88.23
+    },
+    "statements": {
+      "total": 51,
+      "covered": 47,
+      "skipped": 0,
+      "pct": 92.15
+    },
+    "branches": {
+      "total": 15,
+      "covered": 15,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\permiso.ts": {
+    "lines": {
+      "total": 21,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 21,
+      "covered": 21,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\representacion.ts": {
+    "lines": {
+      "total": 139,
+      "covered": 127,
+      "skipped": 0,
+      "pct": 91.36
+    },
+    "functions": {
+      "total": 27,
+      "covered": 26,
+      "skipped": 0,
+      "pct": 96.29
+    },
+    "statements": {
+      "total": 139,
+      "covered": 127,
+      "skipped": 0,
+      "pct": 91.36
+    },
+    "branches": {
+      "total": 49,
+      "covered": 41,
+      "skipped": 0,
+      "pct": 83.67
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\rol.ts": {
+    "lines": {
+      "total": 29,
+      "covered": 29,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 29,
+      "covered": 29,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\sesion.ts": {
+    "lines": {
+      "total": 71,
+      "covered": 46,
+      "skipped": 0,
+      "pct": 64.78
+    },
+    "functions": {
+      "total": 18,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 77.77
+    },
+    "statements": {
+      "total": 71,
+      "covered": 46,
+      "skipped": 0,
+      "pct": 64.78
+    },
+    "branches": {
+      "total": 14,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\entities\\usuario.ts": {
+    "lines": {
+      "total": 198,
+      "covered": 195,
+      "skipped": 0,
+      "pct": 98.48
+    },
+    "functions": {
+      "total": 31,
+      "covered": 31,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 198,
+      "covered": 195,
+      "skipped": 0,
+      "pct": 98.48
+    },
+    "branches": {
+      "total": 66,
+      "covered": 55,
+      "skipped": 0,
+      "pct": 83.33
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\cadena-auditoria.ts": {
+    "lines": {
+      "total": 45,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 77.77
+    },
+    "functions": {
+      "total": 4,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 75
+    },
+    "statements": {
+      "total": 45,
+      "covered": 35,
+      "skipped": 0,
+      "pct": 77.77
+    },
+    "branches": {
+      "total": 12,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\matriz-permisos.ts": {
+    "lines": {
+      "total": 99,
+      "covered": 99,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 99,
+      "covered": 99,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 6,
+      "covered": 6,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\politica-acceso-paciente.ts": {
+    "lines": {
+      "total": 38,
+      "covered": 38,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 38,
+      "covered": 38,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 11,
+      "covered": 11,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\politica-bloqueo.ts": {
+    "lines": {
+      "total": 22,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 22,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\services\\politica-representacion.ts": {
+    "lines": {
+      "total": 29,
+      "covered": 29,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 29,
+      "covered": 29,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 12,
+      "covered": 12,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\correo.ts": {
+    "lines": {
+      "total": 20,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 70
+    },
+    "functions": {
+      "total": 5,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 60
+    },
+    "statements": {
+      "total": 20,
+      "covered": 14,
+      "skipped": 0,
+      "pct": 70
+    },
+    "branches": {
+      "total": 4,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 75
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\documento-identidad.ts": {
+    "lines": {
+      "total": 28,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 71.42
+    },
+    "functions": {
+      "total": 6,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 28,
+      "covered": 20,
+      "skipped": 0,
+      "pct": 71.42
+    },
+    "branches": {
+      "total": 6,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 66.66
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\politica-password.ts": {
+    "lines": {
+      "total": 29,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 75.86
+    },
+    "functions": {
+      "total": 2,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 29,
+      "covered": 22,
+      "skipped": 0,
+      "pct": 75.86
+    },
+    "branches": {
+      "total": 6,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 83.33
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\identity\\domain\\value-objects\\politica-sesion.ts": {
+    "lines": {
+      "total": 29,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 86.2
+    },
+    "functions": {
+      "total": 6,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 66.66
+    },
+    "statements": {
+      "total": 29,
+      "covered": 25,
+      "skipped": 0,
+      "pct": 86.2
+    },
+    "branches": {
+      "total": 8,
+      "covered": 8,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\application\\use-cases\\consultar-asistente.usecase.ts": {
+    "lines": {
+      "total": 93,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 4,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 93,
+      "covered": 93,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 26,
+      "covered": 24,
+      "skipped": 0,
+      "pct": 92.3
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\application\\use-cases\\consultar-proximas-citas-asistente.usecase.ts": {
+    "lines": {
+      "total": 73,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 17.8
+    },
+    "functions": {
+      "total": 2,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 50
+    },
+    "statements": {
+      "total": 73,
+      "covered": 13,
+      "skipped": 0,
+      "pct": 17.8
+    },
+    "branches": {
+      "total": 1,
+      "covered": 1,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\domain\\policies\\fidelidad-respuesta.ts": {
+    "lines": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 2,
+      "covered": 2,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 7,
+      "covered": 7,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 5,
+      "covered": 4,
+      "skipped": 0,
+      "pct": 80
+    }
+  },
+  "C:\\Users\\Jhony\\Desktop\\semestre actual\\arquitectura\\hrh-correo\\web_HRH\\apps\\api\\src\\modules\\rag\\domain\\policies\\politica-rag-etico.ts": {
+    "lines": {
+      "total": 103,
+      "covered": 103,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 3,
+      "covered": 3,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 103,
+      "covered": 103,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 17,
+      "covered": 17,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "fecha": "2026-12-10",
+  "unitariasMasIntegracion": {
+    "alcance": "dominio + aplicación (sin puertos)",
+    "pruebas": "506 aprobadas, 2 omitidas",
+    "lineas": 90.27,
+    "sentencias": 90.27,
+    "ramas": 82.77,
+    "funciones": 95.62
+  },
+  "soloUnitariasCI": {
+    "alcance": "dominio de identity, appointments, diagnostics y rag",
+    "pruebas": "403 aprobadas",
+    "lineas": 91.93,
+    "umbralLineas": 90,
+    "umbralRamas": 85,
+    "umbralFunciones": 85
+  }
 }
