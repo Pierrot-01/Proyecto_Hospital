@@ -1,8 +1,9 @@
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { HOSPITAL } from '../../../shared/config/hospital';
 import { CheckIcon, HospitalMarkIcon } from '../../../shared/ui/icons';
 import { useCsrf } from '../hooks/use-csrf';
+import { useSession } from '../hooks/use-session';
 import { LoginForm } from '../components/login-form';
 
 const BENEFICIOS = [
@@ -14,6 +15,12 @@ const BENEFICIOS = [
 export function LoginPage(): React.JSX.Element {
   // Mantiene un token CSRF en memoria antes del primer envío.
   useCsrf();
+  // Con una sesión vigente (por ejemplo, al volver desde la página de inicio) no se pide
+  // ingresar de nuevo: se lleva al usuario directo a su portal.
+  const sesion = useSession();
+  if (sesion.data !== undefined && !sesion.isError) {
+    return <Navigate to="/app" replace />;
+  }
 
   return (
     <div className="auth-shell">

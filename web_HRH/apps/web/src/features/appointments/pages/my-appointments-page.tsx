@@ -21,6 +21,8 @@ import {
 import { Input } from '../../../shared/ui/input';
 import { Skeleton } from '../../../shared/ui/skeleton';
 import { ApiError } from '../../../shared/lib/http-client';
+import { HOSPITAL } from '../../../shared/config/hospital';
+import { estadoVisible, fechaHospital, horaHospital, ordenarCitas } from '../lib/estado-cita';
 
 export function MyAppointmentsPage(): React.JSX.Element {
   const navigate = useNavigate();
@@ -128,16 +130,15 @@ export function MyAppointmentsPage(): React.JSX.Element {
 
       {!isLoading && data && data.items.length > 0 ? (
         <div className="stack">
-          {data.items.map((cita) => {
-            const fechaObj = new Date(cita.dateTime);
-            const fechaLegible = fechaObj.toLocaleDateString('es-PE', {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-            });
-            const hora = cita.dateTime.split('T')[1]?.substring(0, 5) ?? '';
-            const esActiva = cita.status === 'RESERVADA';
+          <p className="small muted" style={{ margin: 0 }}>
+            Puede cancelar una cita aquí hasta 24 horas antes. Después, la cancelación se hace en
+            la ventanilla de Admisión o al {HOSPITAL.telefonoCitas}.
+          </p>
+          {ordenarCitas(data.items).map((cita) => {
+            const fechaLegible = fechaHospital(cita.dateTime);
+            const hora = horaHospital(cita.dateTime);
+            const estado = estadoVisible(cita);
+            const esActiva = estado.vigente;
 
             return (
               <article
@@ -151,7 +152,7 @@ export function MyAppointmentsPage(): React.JSX.Element {
                     </h2>
                     <span className={esActiva ? 'badge badge--success' : 'badge'}>
                       {esActiva ? <CheckCircleIcon size={13} /> : null}
-                      <span>{cita.status}</span>
+                      <span>{estado.etiqueta}</span>
                     </span>
                   </div>
 
@@ -202,7 +203,7 @@ export function MyAppointmentsPage(): React.JSX.Element {
                         variant="ghost"
                         size="sm"
                         disabled
-                        title="Las citas dentro de las 24 horas solo pueden ser canceladas en ventanilla de Admisión."
+                        title="Faltan menos de 24 horas: la cancelación se hace en la ventanilla de Admisión."
                       >
                         <LockIcon size={14} />
                         <span>Cancelar en Admisión</span>

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useSession } from '../hooks/use-session';
+import { useQueryClient } from '@tanstack/react-query';
+import { SESSION_QUERY_KEY, useSession } from '../hooks/use-session';
 import { Skeleton } from '../../../shared/ui/skeleton';
 
 export function ProtectedRoute({
@@ -13,9 +14,12 @@ export function ProtectedRoute({
   const { data, isPending, isError } = useSession();
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const alExpirar = (): void => {
+      // Olvida la sesión guardada para que /login no reenvíe al portal con datos vencidos.
+      queryClient.removeQueries({ queryKey: SESSION_QUERY_KEY });
       void navigate('/login', {
         replace: true,
         state: { from: location.pathname },
@@ -23,7 +27,7 @@ export function ProtectedRoute({
     };
     window.addEventListener('hhrh:session-expired', alExpirar);
     return () => window.removeEventListener('hhrh:session-expired', alExpirar);
-  }, [navigate, location.pathname]);
+  }, [navigate, location.pathname, queryClient]);
 
   if (isPending) {
     return (
