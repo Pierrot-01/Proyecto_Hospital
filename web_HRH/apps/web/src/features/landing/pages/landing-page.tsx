@@ -34,6 +34,7 @@ import {
   VALORES,
 } from '../content';
 import '../landing.css';
+import { AsistenteWidget } from '../../asistente/components/asistente-widget';
 
 const SECCIONES = [
   { id: 'hospital', etiqueta: 'El hospital' },
@@ -512,6 +513,7 @@ export function LandingPage(): React.JSX.Element {
           </p>
         </div>
       </footer>
+      <AsistenteWidget />
     </div>
   );
 }

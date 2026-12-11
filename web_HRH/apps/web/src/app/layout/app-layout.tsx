@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AsistenteWidget } from '../../features/asistente/components/asistente-widget';
 import { useLogout } from '../../features/auth/hooks/use-logout';
 import { useSession } from '../../features/auth/hooks/use-session';
 import { Button } from '../../shared/ui/button';
@@ -315,6 +316,8 @@ export function AppLayout(): React.JSX.Element {
           <Outlet />
         </motion.div>
       </main>
+      {/* Asistente informativo solo para pacientes y representantes */}
+      {esPacienteORep ? <AsistenteWidget enPortal /> : null}
     </div>
   );
 }
