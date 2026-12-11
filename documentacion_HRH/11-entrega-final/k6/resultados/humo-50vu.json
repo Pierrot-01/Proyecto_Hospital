@@ -1,0 +1,234 @@
+{
+    "metrics": {
+        "http_req_receiving": {
+            "p(90)": 74.89920620000001,
+            "p(95)": 601.3062630000001,
+            "p(99)": 925.3533475199991,
+            "max": 1062.510205,
+            "avg": 61.22289435467968,
+            "med": 0.088804
+        },
+        "http_req_duration": {
+            "avg": 94.75576095238097,
+            "med": 9.309014,
+            "p(90)": 243.49267840000005,
+            "p(95)": 874.1905388000001,
+            "p(99)": 1079.3547544399996,
+            "max": 1131.769286,
+            "thresholds": {
+                "p(95)<3000": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 0.015514213464696221,
+            "med": 0.0041,
+            "p(90)": 0.010440800000000009,
+            "p(95)": 0.08412460000000027,
+            "p(99)": 0.27492591999999916,
+            "max": 0.460223
+        },
+        "vus": {
+            "min": 3,
+            "max": 50,
+            "value": 3
+        },
+        "group_duration": {
+            "p(95)": 1097.57230705,
+            "p(99)": 1147.9246371299998,
+            "max": 1230.301738,
+            "avg": 191.14139347666668,
+            "med": 30.0772045,
+            "p(90)": 990.9245963000002
+        },
+        "errores_funcionales": {
+            "passes": 0,
+            "fails": 600,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "data_sent": {
+            "count": 190633,
+            "rate": 4337.02202636269
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 609,
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 609,
+            "rate": 13.855137431897301
+        },
+        "http_req_connecting": {
+            "p(95)": 0.053823000000000024,
+            "p(99)": 0.2169669199999991,
+            "max": 0.421921,
+            "avg": 0.008684674876847294,
+            "med": 0,
+            "p(90)": 0
+        },
+        "recorrido_completo_ms": {
+            "avg": 10724.89,
+            "med": 10818,
+            "p(90)": 12930.1,
+            "p(95)": 13108.15,
+            "p(99)": 13765.200000000004,
+            "max": 14577
+        },
+        "vus_max": {
+            "max": 50,
+            "value": 50,
+            "min": 50
+        },
+        "data_received": {
+            "count": 88003131,
+            "rate": 2002127.2158329422
+        },
+        "iteration_duration": {
+            "max": 23919.297632,
+            "avg": 18334.040077340003,
+            "med": 18264.7509805,
+            "p(90)": 20991.7791816,
+            "p(95)": 21749.4917667,
+            "p(99)": 23429.51831681
+        },
+        "checks": {
+            "passes": 600,
+            "fails": 0,
+            "value": 1
+        },
+        "iterations": {
+            "count": 100,
+            "rate": 2.2750636177171266
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 874.1905388000001,
+            "p(99)": 1079.3547544399996,
+            "max": 1131.769286,
+            "avg": 94.75576095238097,
+            "med": 9.309014,
+            "p(90)": 243.49267840000005
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "http_req_waiting": {
+            "med": 8.365016,
+            "p(90)": 53.747341800000086,
+            "p(95)": 243.01331439999998,
+            "p(99)": 418.49633939999933,
+            "max": 625.732751,
+            "avg": 33.510196114942474
+        },
+        "http_req_sending": {
+            "med": 0.019401,
+            "p(90)": 0.03802200000000001,
+            "p(95)": 0.045223000000000006,
+            "p(99)": 0.09285691999999977,
+            "max": 0.522326,
+            "avg": 0.02267048275862068
+        }
+    },
+    "setup_data": {
+        "especialidades": [
+            "52321c8f-5eed-4daf-96d6-853467a0a80f",
+            "f6b92a89-c63a-4512-8068-d9a870ef659d",
+            "a883463f-c109-4e0c-98af-4bb0179cda5a",
+            "c126c3c2-eae3-4c23-932f-7467aad24e48",
+            "cdffc2a9-da16-4504-ba7e-76ec40d0a783",
+            "723c522b-31a3-4b0c-b91e-10d49290a6f5",
+            "7090fa30-0c98-465c-95fa-f00aa37ac1cc",
+            "cfaab89b-5f6d-4dcc-8d76-0977ce6572e3",
+            "f923731f-3157-4e6d-9bcd-8862be7d34c5",
+            "d2a97423-4ab7-48bb-8414-425147f211d1"
+        ],
+        "sesiones": [
+            "hr_session=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiIzYzU2ZGRlNi03MzQzLTQxZGEtODJiNi1mMTMxN2U3ZTU0ODEiLCJyb2xlcyI6WyJQQUNJRU5URSJdLCJzdWIiOiIyODcyYmM4NS04NDY3LTQ0NjEtYjI5MC0xZmUzYTBmYmFkZDkiLCJqdGkiOiJjMGMyMjcxNi00ZTRjLTRmZTAtYjFiNS02ZTM0ZTM2YTk4YjMiLCJpc3MiOiJoaHJoLWFwaSIsImF1ZCI6Imhocmgtd2ViIiwiaWF0IjoxNzk2OTYxODY0LCJleHAiOjE3OTY5NjI3NjR9.A_CEVMcWtwULal_-4GH4Cfu90CNhZumUgkkRZ9xqWKE",
+            "hr_session=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiIxODg0NTMwNC1mMzNlLTQ3YzctOGM1MC1jMmM2YmZlOTk2YWQiLCJyb2xlcyI6WyJQQUNJRU5URSJdLCJzdWIiOiI1NWQwYzZlOS1mZjM0LTQ1ZTEtOTQ3Zi03OTE1ZTI0M2Y4ZTYiLCJqdGkiOiI3YmJiZWJkMy1hODM2LTRmZTktYjVjOC0zMjcxY2M5MmY0ZTAiLCJpc3MiOiJoaHJoLWFwaSIsImF1ZCI6Imhocmgtd2ViIiwiaWF0IjoxNzk2OTYxODY0LCJleHAiOjE3OTY5NjI3NjR9.3NQJ6F8KgvoJRA3LAGb2nJOj360igQgPXvqP3dHlVXg",
+            "hr_session=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uSWQiOiI4OTk5NmY3ZC03MzI2LTQzMDUtYWE1MS1hMTdmN2MwYzA3YWQiLCJyb2xlcyI6WyJQQUNJRU5URSJdLCJzdWIiOiJhZDdlNTU2Zi00YmUzLTQwMGMtOWY0Ny1mZDYyMzk1ODgxZDgiLCJqdGkiOiIyMjcyZjk2ZC0wNGU3LTQ0NDUtOWEyNS1lZWQ4YmE5ZjAwNGUiLCJpc3MiOiJoaHJoLWFwaSIsImF1ZCI6Imhocmgtd2ViIiwiaWF0IjoxNzk2OTYxODY0LCJleHAiOjE3OTY5NjI3NjR9.lsuBTRR8DqaJRtm96MaIHke2icmUPlbt8sqNDeNurpU"
+        ],
+        "asset": "/assets/index-BkVRSGh5.js",
+        "contextosOk": true
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "1. Portada pública": {
+                "name": "1. Portada pública",
+                "path": "::1. Portada pública",
+                "id": "59418cbe6126484a322a7ae8c1e251f8",
+                "groups": {},
+                "checks": {
+                    "portada responde 200": {
+                        "passes": 100,
+                        "fails": 0,
+                        "name": "portada responde 200",
+                        "path": "::1. Portada pública::portada responde 200",
+                        "id": "9c9f20ef99584ea749057ef284816a7f"
+                    },
+                    "estáticos responde 200": {
+                        "id": "a82fa38ca658dfc67d145f74e92a1581",
+                        "passes": 100,
+                        "fails": 0,
+                        "name": "estáticos responde 200",
+                        "path": "::1. Portada pública::estáticos responde 200"
+                    }
+                }
+            },
+            "2. Consulta de disponibilidad": {
+                "path": "::2. Consulta de disponibilidad",
+                "id": "857523ad13d344276314100da9804299",
+                "groups": {},
+                "checks": {
+                    "disponibilidad responde 200": {
+                        "passes": 100,
+                        "fails": 0,
+                        "name": "disponibilidad responde 200",
+                        "path": "::2. Consulta de disponibilidad::disponibilidad responde 200",
+                        "id": "21ae35b27c76aa1973fce64e216a784c"
+                    }
+                },
+                "name": "2. Consulta de disponibilidad"
+            },
+            "3. Área del paciente": {
+                "path": "::3. Área del paciente",
+                "id": "38f62b907c4aa5b54ecb8a6cb0c695a4",
+                "groups": {},
+                "checks": {
+                    "mis datos responde 200": {
+                        "path": "::3. Área del paciente::mis datos responde 200",
+                        "id": "e42a33ead462ff6aafbade9dc01efa33",
+                        "passes": 100,
+                        "fails": 0,
+                        "name": "mis datos responde 200"
+                    },
+                    "mis citas responde 200": {
+                        "fails": 0,
+                        "name": "mis citas responde 200",
+                        "path": "::3. Área del paciente::mis citas responde 200",
+                        "id": "9ccfbbc022646f88fa9a9d9685329864",
+                        "passes": 100
+                    },
+                    "mis resultados responde 200": {
+                        "passes": 100,
+                        "fails": 0,
+                        "name": "mis resultados responde 200",
+                        "path": "::3. Área del paciente::mis resultados responde 200",
+                        "id": "dc3d41931e9f9952d84e6d4b951a3b77"
+                    }
+                },
+                "name": "3. Área del paciente"
+            }
+        },
+        "checks": {}
+    }
+}
