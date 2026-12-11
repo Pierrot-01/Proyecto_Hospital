@@ -10,6 +10,7 @@ import { REDIS } from '../../../../shared/redis/redis.module';
 import type { AuditoriaServicePort } from '../../../identity/application/ports/auditoria.service.port';
 import type { DisponibilidadRepository } from '../ports/disponibilidad.repository';
 import { ConfigurarAgendaSemanalUseCase } from './configurar-agenda-semanal.usecase';
+import { invalidarCacheDisponibilidad } from '../services/cache-disponibilidad';
 
 /**
  * El médico gestiona su propia agenda semanal desde el portal.
@@ -72,14 +73,8 @@ export class GestionarMiAgendaUseCase {
     if (!ok) {
       throw new AppException(ERRORES.NOT_FOUND, 404, 'El horario no existe o no pertenece a su agenda.');
     }
-    if (this.redis) {
-      try {
-        const keys = await this.redis.keys('cache:availability:*');
-        if (keys.length > 0) await this.redis.del(...keys);
-      } catch {
-        // La invalidación de caché no revierte la desactivación.
-      }
-    }
+    // La invalidación de caché no revierte la desactivación (la función no lanza errores).
+    await invalidarCacheDisponibilidad(this.redis);
     await this.auditService.append({
       tipoEvento: 'SCHEDULE_DEACTIVATED',
       actorUsuarioId: userId,

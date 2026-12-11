@@ -57,6 +57,23 @@ export class ConsultarDisponibilidadUseCase {
       }
     }
 
+    // Single-flight: si llegan muchas consultas iguales mientras la caché está vacía (por ejemplo,
+    // justo al vencer), solo la primera calcula; las demás esperan ese mismo resultado.
+    const enCurso = ConsultarDisponibilidadUseCase.calculosEnCurso.get(cacheKey);
+    if (enCurso) return enCurso;
+    const calculo = this.calcularYGuardar(input, cacheKey).finally(() => {
+      ConsultarDisponibilidadUseCase.calculosEnCurso.delete(cacheKey);
+    });
+    ConsultarDisponibilidadUseCase.calculosEnCurso.set(cacheKey, calculo);
+    return calculo;
+  }
+
+  private static readonly calculosEnCurso = new Map<string, Promise<ConsultarDisponibilidadResultado>>();
+
+  private async calcularYGuardar(
+    input: ConsultarDisponibilidadInput,
+    cacheKey: string,
+  ): Promise<ConsultarDisponibilidadResultado> {
     const schedules = await this.disponibilidadRepo.findSchedules({
       specialtyId: input.specialtyId,
       doctorId: input.doctorId,

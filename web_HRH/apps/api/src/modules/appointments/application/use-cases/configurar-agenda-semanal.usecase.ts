@@ -13,6 +13,7 @@ import type { DisponibilidadRepository } from '../ports/disponibilidad.repositor
 import { HorarioMedico } from '../../domain/entities/horario-medico';
 import { PoliticaSolapamientoHorario } from '../../domain/policies/politica-solapamiento';
 import { RangoHorario } from '../../domain/value-objects/rango-horario';
+import { invalidarCacheDisponibilidad } from '../services/cache-disponibilidad';
 
 @Injectable()
 export class ConfigurarAgendaSemanalUseCase {
@@ -91,10 +92,7 @@ export class ConfigurarAgendaSemanalUseCase {
 
     if (this.redis) {
       try {
-        const keys = await this.redis.keys('cache:availability:*');
-        if (keys.length > 0) {
-          await this.redis.del(...keys);
-        }
+        await invalidarCacheDisponibilidad(this.redis);
       } catch {
         // La invalidación de cache no revierte el horario creado en BD.
       }

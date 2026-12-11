@@ -4,6 +4,7 @@ import { AppException, ERRORES } from '../../../../shared/http/app.exception';
 import { REDIS } from '../../../../shared/redis/redis.module';
 import type { AuditoriaServicePort } from '../../../identity/application/ports/auditoria.service.port';
 import type { DisponibilidadRepository } from '../ports/disponibilidad.repository';
+import { invalidarCacheDisponibilidad } from '../services/cache-disponibilidad';
 
 export interface UnblockScheduleInput {
   doctorId: string;
@@ -48,10 +49,7 @@ export class DesbloquearAgendaUseCase {
 
     if (this.redis) {
       try {
-        const keys = await this.redis.keys('cache:availability:*');
-        if (keys.length > 0) {
-          await this.redis.del(...keys);
-        }
+        await invalidarCacheDisponibilidad(this.redis);
       } catch {
         // La invalidación de cache no revierte el desbloqueo confirmado en BD.
       }

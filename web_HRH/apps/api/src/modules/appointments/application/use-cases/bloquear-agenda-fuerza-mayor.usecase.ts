@@ -5,6 +5,7 @@ import { AppException, ERRORES } from '../../../../shared/http/app.exception';
 import { REDIS } from '../../../../shared/redis/redis.module';
 import type { BlockScheduleInput, BlockScheduleResponse } from '@hhrh/contracts';
 import type { AgendaUnitOfWork } from '../ports/agenda-unit-of-work.port';
+import { invalidarCacheDisponibilidad } from '../services/cache-disponibilidad';
 
 @Injectable()
 export class BloquearAgendaFuerzaMayorUseCase {
@@ -116,10 +117,7 @@ export class BloquearAgendaFuerzaMayorUseCase {
 
     if (this.redis) {
       try {
-        const keys = await this.redis.keys('cache:availability:*');
-        if (keys.length > 0) {
-          await this.redis.del(...keys);
-        }
+        await invalidarCacheDisponibilidad(this.redis);
       } catch {
         // La invalidación de cache no debe revertir el bloqueo ya confirmado en BD.
       }
